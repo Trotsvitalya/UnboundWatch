@@ -461,7 +461,7 @@ class WatchModel(private val app: Application) {
 
     fun diagnostics() =
         (listOf(
-                "UnboundWatch 0.3.12 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
+                "UnboundWatch 0.3.13 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
             ) +
                 state.info.filterKeys { it in listOf("2a26", "2a28") }.values +
                 state.services +
@@ -502,14 +502,14 @@ class WatchModel(private val app: Application) {
             else -> null
         }
 
-    internal fun installFace(file: X20FacePackage) {
+    internal fun installFace(file: X20FacePackage, catalogueFaceId: Int? = null) {
         if (faceInstallBlock() != null || state.busy || active != null || queue.isNotEmpty()) {
             notice = R.string.not_ready
             return
         }
         val checksumOrder =
             faceChecksumOrder(reportedWatchFirmware(), state.info.values, link.profile)
-        val upload = FaceUpload(file, checksumOrder)
+        val upload = FaceUpload(file, checksumOrder, catalogueFaceId)
         faceUpload = upload
         faceResult = null
         facePhase = upload.phase
@@ -546,7 +546,24 @@ class WatchModel(private val app: Application) {
             is FaceUpload.Step.Command -> {
                 step.detail?.let { trace("Face checksum verified · $it") }
                 val control = tx ?: return fail(R.string.command_failed)
-                queue.add(Operation(control, step.frame, faceTraffic = true))
+                val written =
+                    step.followUpMs?.let { delay ->
+                        {
+                            handler.postDelayed(
+                                {
+                                    if (faceUpload === upload) {
+                                        upload
+                                            .afterControlWrite(step.frame[4].u())
+                                            ?.let(::advanceFace)
+                                        guarded { pump() }
+                                    }
+                                },
+                                delay,
+                            )
+                            Unit
+                        }
+                    }
+                queue.add(Operation(control, step.frame, faceTraffic = true, written = written))
             }
             is FaceUpload.Step.Block -> {
                 val channel = faceData ?: return fail(R.string.command_failed)
@@ -1157,7 +1174,7 @@ class WatchModel(private val app: Application) {
 
     private fun incoming(code: Int, data: ByteArray) {
         val upload = faceUpload
-        if (upload != null && code in listOf(0x74, 0x84, 0xb4, 0xba)) {
+        if (upload != null && code in listOf(0x29, 0x74, 0x84, 0xb4, 0xba)) {
             if (upload.phase == FaceUpload.Phase.END) return
             when {
                 code == 0xba && data.size >= 7 && data[0].u() == 0 -> {
@@ -1184,6 +1201,7 @@ class WatchModel(private val app: Application) {
                 }
                 code == 0xb4 && data.size >= 2 && data[0].u() == 2 ->
                     trace("Face install result · ${data[1].u()}")
+                code == 0x29 -> activeFace(data)?.let { trace("Face upload active slot · $it") }
             }
             if (faceReplies.size >= 8) {
                 trace("Face reply queue exceeded · ${upload.phase.name}")

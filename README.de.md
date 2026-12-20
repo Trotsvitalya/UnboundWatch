@@ -26,6 +26,8 @@ Version **0.3.11** zeigt unter **Gesundheit → Schlaf** eine Zeitleiste der Sch
 
 Version **0.3.12** fragt bis zu sechs frühere Nächte von der Uhr ab und zeigt Details zu Schlafphasen und Gesundheitsmesswerten. Lies unter **Gesundheit** das Intervall der Uhr aus, um bei unterstützten Geräten den Puls oder die SpO₂ automatisch zu messen. Synchronisiere gespeicherte Messwerte für die Diagramme.
 
+Version **0.3.13** zeigt Messwerte und Schlafintervalle direkt an der ausgewählten Diagrammposition. Beim gemeldeten JieLi-X20-Modell sendet eine Kataloginstallation nach der CRC-Prüfung die Zifferblatt-ID, aktiviert den Katalogplatz und liest beide Werte zurück.
+
 UnboundWatch 0.3 ist eine unabhängige Android-App für die Blackview X20. Bluetooth-Synchronisierung, Diagramme und Verlauf funktionieren offline ohne Konto. Wetter, Zifferblattvorschau, Updatesuche und Home Assistant benötigen eine Netzwerkverbindung.
 
 **Gerätetest** — Die vorherige Version zeigte Akkustand und Schritte auf einer X20 mit `MOY-J602-2.0.0` an. Neue Befehle, Maßeinheiten und Ersteinrichtung müssen noch getestet werden.

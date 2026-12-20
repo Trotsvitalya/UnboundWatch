@@ -317,5 +317,5 @@ private fun CatalogueSelection(
     }
     if (loading) LinearProgressIndicator()
     if (error != 0) Hint(tr(error))
-    ready?.let { InstallFaceAction(w, it, home) }
+    ready?.let { InstallFaceAction(w, it, home, catalogueFaceId = face.id) }
 }

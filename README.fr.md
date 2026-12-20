@@ -26,6 +26,8 @@ La version **0.3.11** ajoute une frise des phases dans **Santé → Sommeil**. T
 
 La version **0.3.12** demande jusqu’à six nuits précédentes à la montre et affiche le détail des phases du sommeil et des mesures. Dans **Santé**, lisez l’intervalle de la montre pour régler les mesures programmées du pouls ou de la SpO₂ si elle les prend en charge. Synchronisez les mesures enregistrées pour les voir dans les graphiques.
 
+La version **0.3.13** affiche les mesures et les intervalles de sommeil directement sur le repère sélectionné. Sur la révision JieLi du X20 signalée, l’installation depuis le catalogue envoie l’identifiant du cadran après le contrôle CRC, active son emplacement et relit les deux valeurs.
+
 UnboundWatch 0.3 est une application Android indépendante pour la Blackview X20. La synchronisation Bluetooth, les graphiques et l’historique fonctionnent hors ligne sans compte. La météo, le catalogue de cadrans, la recherche de mises à jour et Home Assistant utilisent le réseau.
 
 **Essai sur la montre** — La version précédente a affiché la batterie et les pas sur une X20 sous `MOY-J602-2.0.0`. Les nouvelles commandes, les unités et la configuration initiale restent à vérifier.

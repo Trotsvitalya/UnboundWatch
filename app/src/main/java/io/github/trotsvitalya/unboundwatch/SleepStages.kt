@@ -110,7 +110,7 @@ internal fun SleepStages(w: WatchModel, summary: Point?, readings: Map<String, L
     var selectedStage by remember(night) { mutableStateOf<SleepStage?>(null) }
     Text(tr(R.string.sleep_asleep, duration(timeline.summary.total)))
     SleepTimelineChart(timeline, selected) { interval ->
-        selected = interval
+        selected = interval.takeUnless { it == selected }
         selectedStage = null
     }
     val percent = remember(locale) { NumberFormat.getPercentInstance(locale) }
@@ -142,24 +142,19 @@ internal fun SleepStages(w: WatchModel, summary: Point?, readings: Map<String, L
             }
         }
     val stage = selectedStage
-    val interval = selected
-    if (stage != null || interval != null) {
+    if (stage != null) {
         fun dismiss() {
-            selected = null
             selectedStage = null
         }
-        val intervals =
-            if (stage != null) timeline.intervals.filter { it.stage == stage }
-            else listOfNotNull(interval)
+        val intervals = timeline.intervals.filter { it.stage == stage }
         AlertDialog(
             onDismissRequest = ::dismiss,
-            title = { Text((stage ?: interval?.stage)?.label().orEmpty()) },
+            title = { Text(stage.label()) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (intervals.isEmpty()) Hint(tr(R.string.empty_data))
                     else {
-                        if (stage != null)
-                            Hint(tr(R.string.sleep_stage_total, duration(timeline.minutes(stage))))
+                        Hint(tr(R.string.sleep_stage_total, duration(timeline.minutes(stage))))
                         LazyColumn(
                             Modifier.heightIn(max = 300.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -198,7 +193,7 @@ private fun SleepTimelineChart(
             }
         }
         Column(Modifier.weight(1f)) {
-            Canvas(
+            Box(
                 Modifier.fillMaxWidth().height(108.dp).pointerInput(timeline) {
                     detectTapGestures { point ->
                         val minute = timeline.start + (span * point.x / size.width).toInt()
@@ -208,29 +203,52 @@ private fun SleepTimelineChart(
                     }
                 }
             ) {
-                val laneHeight = size.height / lanes.size
-                fun x(minute: Int) = (minute - timeline.start) * size.width / span
-                for (tick in 0..4) {
-                    val position = size.width * tick / 4
-                    drawLine(divider, Offset(position, 0f), Offset(position, size.height))
+                Canvas(Modifier.matchParentSize()) {
+                    val laneHeight = size.height / lanes.size
+                    fun x(minute: Int) = (minute - timeline.start) * size.width / span
+                    for (tick in 0..4) {
+                        val position = size.width * tick / 4
+                        drawLine(divider, Offset(position, 0f), Offset(position, size.height))
+                    }
+                    val midnight = (timeline.start / 1440 + 1) * 1440
+                    if (midnight < timeline.end) {
+                        val position = x(midnight)
+                        drawLine(
+                            selection.copy(alpha = 0.45f),
+                            Offset(position, 0f),
+                            Offset(position, size.height),
+                        )
+                    }
+                    timeline.intervals.forEach { interval ->
+                        val lane = lanes.indexOf(interval.stage)
+                        val top = lane * laneHeight + laneHeight * 0.24f
+                        val left = x(interval.start)
+                        drawRect(
+                            color = if (selected == interval) selection else colors[lane],
+                            topLeft = Offset(left, top),
+                            size = Size(x(interval.end) - left, laneHeight * 0.52f),
+                        )
+                    }
+                    selected?.let { interval ->
+                        val position = (x(interval.start) + x(interval.end)) / 2f
+                        drawLine(
+                            selection.copy(alpha = .55f),
+                            Offset(position, 0f),
+                            Offset(position, size.height),
+                        )
+                    }
                 }
-                val midnight = (timeline.start / 1440 + 1) * 1440
-                if (midnight < timeline.end) {
-                    val position = x(midnight)
-                    drawLine(
-                        selection.copy(alpha = 0.45f),
-                        Offset(position, 0f),
-                        Offset(position, size.height),
-                    )
-                }
-                timeline.intervals.forEach { interval ->
-                    val lane = lanes.indexOf(interval.stage)
-                    val top = lane * laneHeight + laneHeight * 0.24f
-                    val left = x(interval.start)
-                    drawRect(
-                        color = if (selected == interval) selection else colors[lane],
-                        topLeft = Offset(left, top),
-                        size = Size(x(interval.end) - left, laneHeight * 0.52f),
+                selected?.let { interval ->
+                    val midpoint = (interval.start + interval.end) / 2f
+                    val anchor = (midpoint - timeline.start) / span
+                    val lane = (lanes.indexOf(interval.stage) + .5f) / lanes.size
+                    ChartTooltip(
+                        ChartLabel(
+                            interval.stage.label() + " · " + duration(interval.minutes),
+                            sleepTime(interval.start) + "–" + sleepTime(interval.end),
+                        ),
+                        anchor,
+                        lane,
                     )
                 }
             }

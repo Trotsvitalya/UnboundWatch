@@ -74,6 +74,9 @@ internal data class JieliFaceSupport(val maxBytes: Long, val templates: List<Int
     }
 }
 
+private fun downloadedFaceId(data: ByteArray): Int? =
+    JieliFaceSupport.read(data)?.let { data.le32(1) }
+
 // CRC-16 used by the vendor for accidental transfer errors.
 internal fun faceChecksum(data: ByteArray): Int {
     var crc = 0xfeea
@@ -111,6 +114,7 @@ internal fun faceChecksumOrder(
 internal class FaceUpload(
     private val file: X20FacePackage,
     private val checksumOrder: FaceChecksumOrder = FaceChecksumOrder.LITTLE_ENDIAN,
+    catalogueFaceId: Int? = null,
 ) {
     enum class Phase {
         DEVICE,
@@ -119,6 +123,9 @@ internal class FaceUpload(
         BLOCK_SIZE,
         RECEIVE,
         INSTALL,
+        REGISTER,
+        ACTIVATE,
+        VERIFY,
         END,
     }
 
@@ -136,7 +143,11 @@ internal class FaceUpload(
     }
 
     sealed interface Step {
-        data class Command(val frame: ByteArray, val detail: String? = null) : Step
+        data class Command(
+            val frame: ByteArray,
+            val detail: String? = null,
+            val followUpMs: Long? = null,
+        ) : Step
 
         data class Block(val index: Int, val repeat: Int, val data: ByteArray) : Step
 
@@ -156,6 +167,13 @@ internal class FaceUpload(
     private var blockSize = 0
     private var served = IntArray(0)
     private var servedBytes = 0
+    // The J6O configuration has seven built-in faces and one catalogue slot.
+    private val catalogueId =
+        catalogueFaceId?.takeIf { it > 0 && checksumOrder == FaceChecksumOrder.BIG_ENDIAN }
+    private val catalogueSlot = 8
+    private var confirmedJieli = false
+    private var matchedSlot = false
+    private var matchedId = false
     val percent
         get() = (servedBytes * 100 / file.size).coerceAtMost(100)
 
@@ -163,7 +181,7 @@ internal class FaceUpload(
         get() = file.size
 
     val canCancel
-        get() = phase != Phase.INSTALL && phase != Phase.END
+        get() = phase < Phase.INSTALL
 
     fun start() = Step.Command(Protocol.command(0xba, 0))
 
@@ -199,6 +217,7 @@ internal class FaceUpload(
                 if (88 !in info.templates) return end(Result.INCOMPATIBLE)
                 if (info.maxBytes > 0 && file.size.toLong() > info.maxBytes)
                     return end(Result.TOO_LARGE)
+                confirmedJieli = true
                 afterTemplate()
             }
             Phase.BLOCK_SIZE -> {
@@ -226,7 +245,11 @@ internal class FaceUpload(
                     if (servedBytes != file.size) return end(Result.INCOMPLETE, detail)
                     if (actual != file.checksum) return end(Result.CHECKSUM_MISMATCH, detail)
                     phase = Phase.INSTALL
-                    Step.Command(Protocol.command(0x74, 0, 0, 0, 0), detail)
+                    Step.Command(
+                        Protocol.command(0x74, 0, 0, 0, 0),
+                        detail,
+                        followUpMs = if (confirmedJieli && catalogueId != null) 1000 else null,
+                    )
                 } else {
                     // The companion decodes only the first two bytes of a block request.
                     if (block !in served.indices)
@@ -238,12 +261,10 @@ internal class FaceUpload(
                     Step.Block(block, repeat, chunk)
                 }
             }
-            Phase.INSTALL -> {
-                if (code != 0xb4 || data.size < 2 || data[0].u() != 2) return null
-                val status = data[1].u()
-                if (status == 0) end(Result.INSTALLED)
-                else end(Result.DEVICE_REJECTED, "status $status")
-            }
+            Phase.INSTALL,
+            Phase.REGISTER,
+            Phase.ACTIVATE,
+            Phase.VERIFY -> receiveInstallation(code, data)
             Phase.END -> null
         }
     }
@@ -256,9 +277,44 @@ internal class FaceUpload(
         return Step.End(result, stop, detail)
     }
 
-    fun interrupted() = if (phase == Phase.INSTALL) Result.UNCONFIRMED else Result.FAILED
+    fun interrupted() =
+        if (phase in Phase.INSTALL..Phase.VERIFY) Result.UNCONFIRMED else Result.FAILED
 
     fun timedOut() = if (!started) Result.PREFLIGHT_TIMEOUT else interrupted()
+
+    fun afterControlWrite(code: Int): Step? =
+        when {
+            phase == Phase.INSTALL && code == 0x74 && confirmedJieli && catalogueId != null -> {
+                phase = Phase.REGISTER
+                Step.Command(Protocol.frame(0xb4, bytes(0x11) + catalogueId.le()), followUpMs = 350)
+            }
+            phase == Phase.REGISTER && code == 0xb4 -> {
+                phase = Phase.ACTIVATE
+                Step.Command(Protocol.command(0x19, catalogueSlot), followUpMs = 700)
+            }
+            phase == Phase.ACTIVATE && code == 0x19 -> {
+                phase = Phase.VERIFY
+                Step.Command(Protocol.command(0x29), followUpMs = 350)
+            }
+            phase == Phase.VERIFY && code == 0x29 -> Step.Command(Protocol.command(0xb4, 0x10))
+            else -> null
+        }
+
+    private fun receiveInstallation(code: Int, data: ByteArray): Step? {
+        if (code == 0xb4 && data.size >= 2 && data[0].u() == 2) {
+            val status = data[1].u()
+            if (status != 0) return end(Result.DEVICE_REJECTED, "status $status")
+            if (catalogueId == null || !confirmedJieli) return end(Result.INSTALLED)
+        }
+        if (phase != Phase.VERIFY) return null
+        if (code == 0x29) matchedSlot = activeFace(data) == catalogueSlot
+        if (code == 0xb4 && data.firstOrNull()?.u() == 0x10) {
+            matchedId = downloadedFaceId(data) == catalogueId
+        }
+        return if (matchedSlot && matchedId) {
+            end(Result.INSTALLED, "active slot $catalogueSlot · catalogue face $catalogueId")
+        } else null
+    }
 
     private fun ByteArray.blockLength() = if (size == 3) le16(1) else 0
 

@@ -26,6 +26,8 @@ W **0.3.11** dodano wykres faz snu w sekcji **Zdrowie → Sen**. Dotknij fazy, a
 
 W **0.3.12** można pobrać z zegarka do sześciu poprzednich nocy i wyświetlić szczegóły faz snu oraz pomiarów. W sekcji **Zdrowie** odczytaj interwał z zegarka, aby ustawić automatyczne pomiary tętna lub SpO₂ na urządzeniu, które je obsługuje. Zsynchronizuj zapisane pomiary, aby wyświetlić je na wykresach.
 
+W **0.3.13** pomiary i przedziały snu pojawiają się przy wybranym punkcie wykresu. W zgłoszonej wersji JieLi X20 aplikacja po sprawdzeniu CRC przesyła ID wybranej tarczy z katalogu, aktywuje jej pozycję i odczytuje obie wartości.
+
 UnboundWatch 0.3 to niezależna aplikacja na Androida do zegarka Blackview X20. Synchronizacja Bluetooth, wykresy i historia działają bez konta i internetu. Pogoda, katalog tarcz, sprawdzanie aktualizacji i Home Assistant wymagają sieci.
 
 **Test urządzenia** — poprzednia wersja odczytała baterię i kroki na X20 z oprogramowaniem `MOY-J602-2.0.0`. Nowe polecenia, jednostki i pierwsza konfiguracja wymagają sprawdzenia.

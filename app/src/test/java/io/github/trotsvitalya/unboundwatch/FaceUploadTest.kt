@@ -54,6 +54,67 @@ class FaceUploadTest {
     }
 
     @Test
+    fun catalogueFaceRegistersAfterChecksumAndRequiresBothReadbacks() {
+        val (upload, file) = jieliCatalogueUpload()
+        val terminal = bytes(255, 255, file.checksum ushr 8, file.checksum)
+        assertNull(upload.afterControlWrite(0x74))
+        val acknowledgement = upload.receive(0x74, terminal) as FaceUpload.Step.Command
+        assertArrayEquals(Protocol.command(0x74, 0, 0, 0, 0), acknowledgement.frame)
+        assertEquals(1000L, acknowledgement.followUpMs)
+        assertNull(upload.receive(0xb4, bytes(2, 0)))
+
+        assertArrayEquals(
+            Protocol.command(0xb4, 0x11, 0x73, 2, 0, 0),
+            (upload.afterControlWrite(0x74) as FaceUpload.Step.Command).frame,
+        )
+        assertArrayEquals(
+            Protocol.command(0x19, 8),
+            (upload.afterControlWrite(0xb4) as FaceUpload.Step.Command).frame,
+        )
+        assertArrayEquals(
+            Protocol.command(0x29),
+            (upload.afterControlWrite(0x19) as FaceUpload.Step.Command).frame,
+        )
+        assertArrayEquals(
+            Protocol.command(0xb4, 0x10),
+            (upload.afterControlWrite(0x29) as FaceUpload.Step.Command).frame,
+        )
+        assertNull(upload.receive(0x29, bytes(6)))
+        assertNull(upload.receive(0xb4, jieliSupport(627)))
+        assertEquals(FaceUpload.Result.UNCONFIRMED, upload.timedOut())
+        val end = upload.receive(0x29, bytes(8)) as FaceUpload.Step.End
+        assertEquals(FaceUpload.Result.INSTALLED, end.result)
+    }
+
+    @Test
+    fun catalogueCommandsStayBlockedOnInvalidCrcOrDeviceRejection() {
+        val (corrupt, file) = jieliCatalogueUpload()
+        val wrong = file.checksum xor 1
+        val result =
+            corrupt.receive(0x74, bytes(255, 255, wrong ushr 8, wrong)) as FaceUpload.Step.End
+        assertEquals(FaceUpload.Result.CHECKSUM_MISMATCH, result.result)
+        assertNull(corrupt.afterControlWrite(0x74))
+
+        val (rejected, _) = jieliCatalogueUpload()
+        rejected.receive(0x74, bytes(255, 255, file.checksum ushr 8, file.checksum))
+        val end = rejected.receive(0xb4, bytes(2, 1)) as FaceUpload.Step.End
+        assertEquals(FaceUpload.Result.DEVICE_REJECTED, end.result)
+        assertNull(rejected.afterControlWrite(0x74))
+    }
+
+    private fun jieliSupport(activeId: Int) = bytes(0x10) + activeId.le() + bytes(0, 0, 16, 0, 88)
+
+    private fun jieliCatalogueUpload(): Pair<FaceUpload, X20FacePackage> {
+        val file = X20FacePackage.read(fixture())!!
+        val upload = FaceUpload(file, FaceChecksumOrder.BIG_ENDIAN, catalogueFaceId = 627)
+        upload.receive(0xba, bytes(1, 0, 40))
+        upload.receive(0x84, bytes())
+        upload.receive(0xb4, jieliSupport(0))
+        upload.receive(0x74, bytes(0, 0))
+        return upload to file
+    }
+
+    @Test
     fun acceptsBlockRequestsWithTrailingMetadataAndReportsInstallRejection() {
         val data = fixture()
         val (upload, file) = ready(data, 10_240)

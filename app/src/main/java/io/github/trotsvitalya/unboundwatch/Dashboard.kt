@@ -306,11 +306,13 @@ fun Mini(w: WatchModel, navigate: (Int) -> Unit) {
 }
 
 @Composable
-fun Chart(
+internal fun Chart(
     values: List<Int?>,
     color: Color,
     height: Int = 105,
     bars: Boolean = true,
+    selectedIndex: Int? = null,
+    selectedLabel: ChartLabel? = null,
     select: ((Int) -> Unit)? = null,
 ) {
     val onSelect by rememberUpdatedState(select)
@@ -323,37 +325,53 @@ fun Chart(
                     if (values.getOrNull(index) != null) onSelect?.invoke(index)
                 }
             }
-    Canvas(Modifier.fillMaxWidth().height(height.dp).then(tap)) {
-        repeat(3) {
-            val y = size.height * it / 2
-            drawLine(color.copy(alpha = .15f), Offset(0f, y), Offset(size.width, y))
+    val real = values.filterNotNull()
+    val top = max(1, real.maxOrNull() ?: 1)
+    val bottom = if (bars) 0 else ((real.minOrNull() ?: 0) - 5).coerceAtLeast(0)
+    val valueSpan = max(1, top - bottom)
+    val selection = MaterialTheme.colorScheme.onSurface
+    Box(Modifier.fillMaxWidth().height(height.dp).then(tap)) {
+        Canvas(Modifier.matchParentSize()) {
+            repeat(3) {
+                val y = size.height * it / 2
+                drawLine(color.copy(alpha = .15f), Offset(0f, y), Offset(size.width, y))
+            }
+            if (real.isEmpty()) return@Canvas
+            val dx = size.width / values.size
+            if (selectedIndex != null) {
+                val x = (selectedIndex + .5f) * dx
+                drawLine(selection.copy(alpha = .55f), Offset(x, 0f), Offset(x, size.height))
+            }
+            var prev: Offset? = null
+            values.forEachIndexed { i, v ->
+                if (v == null) {
+                    prev = null
+                    return@forEachIndexed
+                }
+                val h = (size.height - 6.dp.toPx()).coerceAtLeast(0f) * (v - bottom) / valueSpan
+                val p = Offset((i + .5f) * dx, size.height - h - 2.dp.toPx())
+                if (bars) {
+                    val b = min(dx * .72f, 30.dp.toPx())
+                    drawRoundRect(
+                        if (i == selectedIndex) selection
+                        else if (i == values.lastIndex) color else color.copy(alpha = .62f),
+                        Offset(p.x - b / 2, p.y),
+                        Size(b, h + 1),
+                        CornerRadius(4.dp.toPx()),
+                    )
+                } else {
+                    prev?.let { drawLine(color, it, p, 2.dp.toPx()) }
+                    if (i == selectedIndex) drawCircle(selection, 5.dp.toPx(), p)
+                    drawCircle(color, 2.4.dp.toPx(), p)
+                    prev = p
+                }
+            }
         }
-        val real = values.filterNotNull()
-        if (real.isEmpty()) return@Canvas
-        val top = max(1, real.max())
-        val bottom = if (bars) 0 else (real.min() - 5).coerceAtLeast(0)
-        val dx = size.width / values.size
-        var prev: Offset? = null
-        values.forEachIndexed { i, v ->
-            if (v == null) {
-                prev = null
-                return@forEachIndexed
-            }
-            val h = (size.height - 6.dp.toPx()) * (v - bottom) / max(1, top - bottom)
-            val p = Offset((i + .5f) * dx, size.height - h - 2.dp.toPx())
-            if (bars) {
-                val b = min(dx * .72f, 30.dp.toPx())
-                drawRoundRect(
-                    if (i == values.lastIndex) color else color.copy(alpha = .62f),
-                    Offset(p.x - b / 2, p.y),
-                    Size(b, h + 1),
-                    CornerRadius(4.dp.toPx()),
-                )
-            } else {
-                prev?.let { drawLine(color, it, p, 2.dp.toPx()) }
-                drawCircle(color, 2.4.dp.toPx(), p)
-                prev = p
-            }
+        if (selectedIndex != null && selectedLabel != null) {
+            val value = values[selectedIndex] ?: return@Box
+            val valueFraction = (value - bottom).toFloat() / valueSpan
+            val y = 1f - (valueFraction * (height - 6) + 2) / height
+            ChartTooltip(selectedLabel, (selectedIndex + .5f) / values.size, y)
         }
     }
 }
@@ -374,7 +392,6 @@ internal fun buckets(points: List<Point>, days: Int, today: LocalDate): List<Poi
 fun Health(w: WatchModel) {
     var range by rememberSaveable { mutableIntStateOf(1) }
     var details by rememberSaveable { mutableStateOf<String?>(null) }
-    var selectedAt by rememberSaveable { mutableStateOf<Long?>(null) }
     Choices(
         listOf(tr(R.string.day), tr(R.string.week), tr(R.string.month), tr(R.string.year)),
         range,
@@ -436,10 +453,7 @@ fun Health(w: WatchModel) {
         val text = healthValue(key, p?.value)
         Tile {
             Row(
-                Modifier.fillMaxWidth().clickable(enabled = p != null) {
-                    selectedAt = null
-                    details = key
-                },
+                Modifier.fillMaxWidth().clickable(enabled = p != null) { details = key },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -459,13 +473,23 @@ fun Health(w: WatchModel) {
                         else -> primary
                     }
                 val chart = remember(pts, days, now) { buckets(pts, days, now) }
+                var selectedAt by rememberSaveable(key, days) { mutableStateOf<Long?>(null) }
+                val selection =
+                    chart.indexOfFirst { it != null && it.at == selectedAt }.takeIf { it >= 0 }
+                val marker =
+                    selection?.let { index ->
+                        chart[index]?.let {
+                            ChartLabel(healthValue(key, it.value), timestamp(it.at))
+                        }
+                    }
                 Chart(
                     chart.map { it?.value },
                     color,
                     bars = key !in listOf("pulse", "battery", "oxygen"),
+                    selectedIndex = selection,
+                    selectedLabel = marker,
                 ) { index ->
-                    selectedAt = chart[index]?.at
-                    details = key
+                    selectedAt = chart[index]?.at?.takeUnless { it == selectedAt }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     if (days == 1) {
@@ -495,7 +519,7 @@ fun Health(w: WatchModel) {
         }
     }
     details?.let { key ->
-        val records = data[key].orEmpty().filter { selectedAt == null || it.at == selectedAt }
+        val records = data[key].orEmpty()
         val label = labels[key]
         if (label != null) {
             AlertDialog(

@@ -234,6 +234,7 @@ internal fun InstallFaceAction(
     candidate: X20FacePackage,
     home: () -> Unit,
     enabled: Boolean = true,
+    catalogueFaceId: Int? = null,
 ) {
     var confirmInstall by remember(candidate) { mutableStateOf(false) }
     var confirmControls by remember { mutableStateOf(false) }
@@ -268,7 +269,7 @@ internal fun InstallFaceAction(
             confirmControls = false
         }
     if (confirmInstall)
-        Confirm(tr(R.string.face_install_confirm), { w.installFace(candidate) }) {
+        Confirm(tr(R.string.face_install_confirm), { w.installFace(candidate, catalogueFaceId) }) {
             confirmInstall = false
         }
 }
@@ -282,12 +283,15 @@ private fun FaceTransferStatus(w: WatchModel) {
         FaceUpload.Phase.BLOCK_SIZE -> Hint(tr(R.string.face_install_check))
         FaceUpload.Phase.RECEIVE -> Hint(tr(R.string.face_install_progress, w.facePercent))
         FaceUpload.Phase.INSTALL,
+        FaceUpload.Phase.REGISTER,
+        FaceUpload.Phase.ACTIVATE,
+        FaceUpload.Phase.VERIFY,
         FaceUpload.Phase.END -> Hint(tr(R.string.face_install_wait))
         null -> Unit
     }
     if (w.facePhase != null) {
         LinearProgressIndicator()
-        if (w.facePhase !in listOf(FaceUpload.Phase.INSTALL, FaceUpload.Phase.END)) {
+        if ((w.facePhase ?: FaceUpload.Phase.END) < FaceUpload.Phase.INSTALL) {
             Line(tr(R.string.cancel), click = w::cancelFaceUpload)
         }
     }
