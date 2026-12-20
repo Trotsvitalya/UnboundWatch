@@ -15,7 +15,6 @@
     <string name="face_templates">Шаблони каталогу · %1$s</string>
     <string name="face_install">Встановити BIN на годинник</string>
     <string name="face_install_size">Розпізнано формат X20 · %1$d B</string>
-    <string name="face_install_unavailable">Підключіть X20 із прошивкою %1$s і ввімкніть команди годинника для перевірки сумісності.</string>
     <string name="face_install_confirm">Встановити цей BIN? Годинник може замінити завантажений циферблат. Залиште застосунок відкритим, а годинник поруч.</string>
     <string name="face_install_check">Перевіряємо варіант X20, шаблон і розмір блока…</string>
     <string name="face_install_progress">Передавання циферблата · %1$d%%</string>
@@ -26,4 +25,12 @@
     <string name="face_install_done">Годинник підтвердив встановлення. Перевірте список циферблатів.</string>
     <string name="face_install_unconfirmed">Файл надіслано, але підтвердження встановлення немає. Перевірте годинник перед повтором.</string>
     <string name="face_install_format">Формат цього пакета не підтримується для встановлення.</string>
+    <string name="face_catalogue_input">Введіть версію прошивки або скористайтеся параметрами каталогу X20.</string>
+    <string name="face_catalogue_x20">Використати параметри X20</string>
+    <string name="face_catalogue_download">Завантажити циферблат</string>
+    <string name="face_catalogue_download_error">Не вдалося завантажити пакет MoYoung. Спробуйте ще раз.</string>
+    <string name="face_install_connect">Для встановлення підключіть годинник.</string>
+    <string name="face_install_controls">Увімкніть команди годинника, щоб встановити завантажений циферблат.</string>
+    <string name="face_install_firmware">Годинник повідомив версію %1$s. Ця збірка підтримує встановлення на сумісній прошивці X20.</string>
+    <string name="face_install_link">Підключений годинник не має сумісного Bluetooth-каналу для передавання файлів.</string>
 </resources>

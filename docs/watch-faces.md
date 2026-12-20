@@ -27,18 +27,18 @@ Iowofit uses MoYoung’s `api-cdn.moyoung.com` for the store. On the JieLi path,
 
 A read-only check with template `88` and firmware `MOY-J602-2.0.0` returned six categories from the newer endpoint. The old `/faces/v3/list` endpoint still returned `empty face` for the same firmware and template. Face ID `627` is Green Time. Its official `file` link points to `qn-hscdn2.moyoung.com`, and the 90,708 downloaded bytes exactly matched the cached `627.bin`. The requests used no device address or app account.
 
-UnboundWatch 0.3.6 uses the category endpoint for the X20. It requests the catalogue capability versions from the connected watch through `BA 02` when controls are available. For previewing without a reply, it uses the public catalogue values 0/0 that returned results during testing. The app still installs from a local BIN, subject to the live compatibility checks below.
+UnboundWatch 0.3.6 uses the category endpoint for the X20. It requests the catalogue capability versions from the connected watch through `BA 02` when controls are available. For previewing without a reply, it uses the public catalogue values 0/0 that returned results during testing. Since 0.3.7 you can select a catalogue card and download its BIN in the app. UnboundWatch retrieves the file link for the selected face through the official detail endpoint. The signed link is followed over HTTPS to a MoYoung or CRREPA host. The app bounds the file size and validates the package before exposing the install action. A downloaded package stays in memory while its details are open.
 
 Open **Local watch face files** to browse up to 12 images or inspect a local BIN. The eight distinct cached BINs have matching 280 × 280 thumbnail and 466 × 466 background scanline tables. The importer checks those two tables, expected header fields and bounds. It accepts a file up to 1 MiB and sends its bytes unchanged. The importer does not verify who made a file. Use a package from your X20 cache.
 
-## Installing a local BIN with 0.3.5
+## Installing a face
 
-1. Copy the BIN from your device backup to a folder such as Downloads on the phone.
-2. Connect the X20 and enable watch controls. Go to **Watch → Watch faces → Local watch face files → Inspect BIN header** and choose the file.
+1. Go to **Watch → Watch faces → MoYoung catalogue**, select a face and tap **Download watch face**. To use your own copy, choose **Local watch face files → Inspect BIN header** instead.
+2. Connect the X20 and enable watch controls. The app shows the blocking condition if the install action is unavailable.
 3. Select **Install BIN on watch** and confirm. Keep the watch nearby and the app open. The watch may replace a previously downloaded face.
 4. After the watch confirms installation, check the installed faces list. UnboundWatch does not select a slot automatically.
 
-The app requires the reported firmware `MOY-J602-2.0.0`, a modern MoYoung link and a writable FEE6 characteristic. Before announcing any file, it reads the board with `BA 00`, checks that `84` reports template `88`, and reads the block size with `BA 01`. The app accepts the JieLi platform and the supported X20 variant codes listed above. Other variants stop at preflight.
+The app requires the reported firmware `MOY-J602-2.0.0` or its `J6O2` spelling, a modern MoYoung link and a writable FEE6 characteristic. You can use the X20 catalogue settings independently of the connection. Manually entered catalogue firmware does not authorize an install. Before announcing any file, it reads the board with `BA 00`, checks that `84` reports template `88`, and reads the block size with `BA 01`. The app accepts the JieLi platform and the supported X20 variant codes listed above. Other variants stop at preflight.
 
 The transfer follows the block requests from the watch. The control messages go through FEE2, the requested data blocks go through FEE6, and replies arrive through FEE3. Data writes use the negotiated size. The app checks the file CRC before acknowledging transfer completion and waits for the watch’s installation reply. When the connection is lost after the final acknowledgement, the app reports that installation is unconfirmed. There is no automatic retry after a disconnect.
 

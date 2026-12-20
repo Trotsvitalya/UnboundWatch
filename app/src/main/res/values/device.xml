@@ -1,6 +1,6 @@
 <resources>
     <string name="catalogue">Browse MoYoung faces</string>
-    <string name="catalogue_tip">MoYoung receives the firmware version and template IDs. Preview only.</string>
+    <string name="catalogue_tip">MoYoung receives the firmware version and template IDs when you open the catalogue.</string>
     <string name="calendar_tip">Choose an event from the next seven days. Sending replaces slot 1.</string>
     <string name="read_calendar">Show events</string>
     <string name="version">Firmware version</string>

@@ -5,6 +5,42 @@ import org.junit.Test
 
 class WatchFacesTest {
     @Test
+    fun normalizesX20CatalogueAliasWithoutChangingOtherModels() {
+        assertEquals(x20SampleFirmware, catalogueFirmware(" moy-j6o2-2.0.0 "))
+        assertEquals(listOf(88), catalogueTemplates("MOY-J6O2-2.0.0", emptyList()))
+        assertTrue(
+            faceCatalogueUrl("MOY-J6O2-2.0.0", listOf(88), null)!!.contains("fv=$x20SampleFirmware")
+        )
+        assertEquals("MOY-OTHER-2.0.0", catalogueFirmware("MOY-OTHER-2.0.0"))
+    }
+
+    @Test
+    fun detailRequestsUseSelectedFaceAndCatalogueVersions() {
+        val url = faceDetailUrl(627, "MOY-J6O2-2.0.0", true, 4 to 7)!!
+        assertTrue(
+            url.endsWith(
+                "id=627&lang=en&fv=$x20SampleFirmware&max_size=1048576&api_ver=4&func_ver=7"
+            )
+        )
+        assertTrue(url.contains("/faces/new/face-detail?"))
+        assertTrue(
+            faceDetailUrl(627, x20SampleFirmware, false, null)!!.contains("/faces/v3/face-detail?")
+        )
+        assertNull(faceDetailUrl(0, x20SampleFirmware, true, null))
+        assertNull(faceDetailUrl(627, "MOY-J602-2.0.0&id=8", true, null))
+    }
+
+    @Test
+    fun assetDownloadsKeepVendorQueryAndRejectForeignUrls() {
+        val url = "https://qn-hscdn2.moyoung.com/green.bin?token=a%2Bb%3D"
+        assertEquals(url, faceAssetUrl(url)!!.toExternalForm())
+        assertNull(faceAssetUrl("http://qn-hscdn2.moyoung.com/green.bin"))
+        assertNull(faceAssetUrl("https://moyoung.com.example.org/green.bin"))
+        assertNull(faceAssetUrl("https://other.example@qn-hscdn2.moyoung.com/green.bin"))
+        assertNull(faceAssetUrl("https://qn-hscdn2.moyoung.com:8080/green.bin"))
+    }
+
+    @Test
     fun x20CatalogueUsesTaggedEndpointAndDeviceCapabilityVersions() {
         val url = faceCatalogueUrl(x20SampleFirmware, listOf(88), 4 to 7)!!
         assertTrue(url.contains("/faces/new/tag-face-list?"))

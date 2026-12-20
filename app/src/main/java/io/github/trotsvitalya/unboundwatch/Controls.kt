@@ -154,7 +154,7 @@ fun Controls(w: WatchModel, home: () -> Unit) {
         }
         FirmwareCheck(w)
     }
-    Fold(tr(R.string.faces)) { WatchFaces(w) }
+    Fold(tr(R.string.faces)) { WatchFaces(w, home) }
     if (enabled) {
         Fold(tr(R.string.screen)) {
             Text(tr(R.string.brightness))

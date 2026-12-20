@@ -16,16 +16,25 @@ import androidx.compose.ui.res.stringResource as tr
 import androidx.compose.ui.unit.dp
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.util.Locale
 import kotlinx.coroutines.*
 
 internal const val x20SampleFirmware = "MOY-J602-2.0.0"
+
+internal fun catalogueFirmware(raw: String): String {
+    val clean = raw.trim().uppercase(Locale.ROOT).replace('–', '-').replace('‑', '-')
+    // Some reports and manually entered versions use a letter O in J602.
+    return if (clean.startsWith("MOY-J6O2-")) "MOY-J602-" + clean.substring(9) else clean
+}
 
 internal fun catalogueTemplates(firmware: String, reported: List<Int>): List<Int> =
     reported
         .filter { it in 1..255 }
         .distinct()
         .ifEmpty {
-            if (firmware.matches(Regex("MOY-J602-[0-9]+(\\.[0-9]+)+"))) listOf(88) else emptyList()
+            if (catalogueFirmware(firmware).matches(Regex("MOY-J602-[0-9]+(\\.[0-9]+)+")))
+                listOf(88)
+            else emptyList()
         }
 
 internal fun activeFace(payload: ByteArray): Int? = payload.firstOrNull()?.u()?.takeIf { it != 255 }
@@ -52,7 +61,7 @@ internal data class FaceHeader(val width: Int, val height: Int) {
 }
 
 @Composable
-internal fun WatchFaces(w: WatchModel) {
+internal fun WatchFaces(w: WatchModel, home: () -> Unit) {
     val state = w.state
     var choice by remember(state.selected) { mutableStateOf<Int?>(null) }
     var requested by remember(state.selected) { mutableIntStateOf(0) }
@@ -105,21 +114,19 @@ internal fun WatchFaces(w: WatchModel) {
         if (pendingSlot != null) LinearProgressIndicator()
         if (result != 0 && (result != R.string.face_no_slots || slots == null)) Hint(tr(result))
     } else Hint(tr(R.string.sync_hint))
-    FaceTransferStatus(w)
-    Fold(tr(R.string.catalogue)) { Catalogue(w) }
-    Fold(tr(R.string.face_local)) { LocalFaceFiles(w) }
+    Fold(tr(R.string.catalogue)) { Catalogue(w, home) }
+    Fold(tr(R.string.face_local)) { LocalFaceFiles(w, home) }
     Fold(tr(R.string.photo)) { PhotoPreview() }
 }
 
 @Composable
-private fun LocalFaceFiles(w: WatchModel) {
+private fun LocalFaceFiles(w: WatchModel, home: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var images by remember { mutableStateOf(emptyList<ImageBitmap>()) }
     var selected by remember { mutableIntStateOf(0) }
     var header by remember { mutableStateOf<FaceHeader?>(null) }
     var file by remember { mutableStateOf<X20FacePackage?>(null) }
-    var confirm by remember { mutableStateOf(false) }
     var inspected by remember { mutableStateOf(false) }
     var imported by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
@@ -200,22 +207,11 @@ private fun LocalFaceFiles(w: WatchModel) {
     Line(tr(R.string.face_inspect), !loading && w.facePhase == null) {
         packageFile.launch(arrayOf("*/*"))
     }
-    file?.let { candidate ->
-        Hint(tr(R.string.face_install_size, candidate.size))
-        if (!w.faceUploadAvailable() && w.facePhase == null)
-            Hint(tr(R.string.face_install_unavailable, x20SampleFirmware))
-        Action(R.string.face_install, !loading && !w.state.busy && w.faceUploadAvailable()) {
-            confirm = true
-        }
-        if (confirm)
-            Confirm(tr(R.string.face_install_confirm), { w.installFace(candidate) }) {
-                confirm = false
-            }
-    }
+    file?.let { candidate -> InstallFaceAction(w, candidate, home, !loading) }
     if (loading) LinearProgressIndicator()
 }
 
-private fun inspectFace(input: InputStream): Pair<FaceHeader?, X20FacePackage?> {
+internal fun readFaceBytes(input: InputStream): ByteArray {
     val sink = ByteArrayOutputStream()
     val buffer = ByteArray(8192)
     while (sink.size() <= X20FacePackage.MAX_SIZE) {
@@ -224,8 +220,57 @@ private fun inspectFace(input: InputStream): Pair<FaceHeader?, X20FacePackage?> 
         if (size <= 0) break
         sink.write(buffer, 0, size)
     }
-    val data = sink.toByteArray()
+    return sink.toByteArray()
+}
+
+private fun inspectFace(input: InputStream): Pair<FaceHeader?, X20FacePackage?> {
+    val data = readFaceBytes(input)
     return FaceHeader.read(data) to X20FacePackage.read(data)
+}
+
+@Composable
+internal fun InstallFaceAction(
+    w: WatchModel,
+    candidate: X20FacePackage,
+    home: () -> Unit,
+    enabled: Boolean = true,
+) {
+    var confirmInstall by remember(candidate) { mutableStateOf(false) }
+    var confirmControls by remember { mutableStateOf(false) }
+    val block = w.faceInstallBlock()
+    Hint(tr(R.string.face_install_size, candidate.size))
+    if (w.facePhase == null) {
+        when (block) {
+            FaceInstallBlock.DISCONNECTED -> {
+                Hint(tr(R.string.face_install_connect))
+                if (w.saved != null)
+                    Line(tr(R.string.reconnect), !w.state.busy) { w.reconnectSaved() }
+                else Line(tr(R.string.home), click = home)
+            }
+            FaceInstallBlock.CONTROLS -> {
+                Hint(tr(R.string.face_install_controls))
+                if (w.state.commands && w.link.known && !w.state.authorized) {
+                    Line(tr(R.string.allow_controls), !w.state.busy) { confirmControls = true }
+                }
+            }
+            FaceInstallBlock.FIRMWARE ->
+                Hint(tr(R.string.face_install_firmware, w.reportedWatchFirmware() ?: "—"))
+            FaceInstallBlock.LINK -> Hint(tr(R.string.face_install_link))
+            null -> Unit
+        }
+        Action(R.string.face_install, enabled && block == null && !w.state.busy) {
+            confirmInstall = true
+        }
+    }
+    FaceTransferStatus(w)
+    if (confirmControls)
+        Confirm(tr(R.string.experimental), { w.authorize(remember = true) }) {
+            confirmControls = false
+        }
+    if (confirmInstall)
+        Confirm(tr(R.string.face_install_confirm), { w.installFace(candidate) }) {
+            confirmInstall = false
+        }
 }
 
 @Composable

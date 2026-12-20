@@ -1,6 +1,6 @@
 <resources>
     <string name="catalogue">Cadrans MoYoung</string>
-    <string name="catalogue_tip">MoYoung recevra la version et les modèles. Aperçu uniquement.</string>
+    <string name="catalogue_tip">À l’ouverture du catalogue, MoYoung reçoit la version du micrologiciel et les identifiants des modèles.</string>
     <string name="calendar_tip">Choisissez un événement des sept prochains jours. Remplace la première entrée.</string>
     <string name="read_calendar">Voir les événements</string>
     <string name="version">Version du micrologiciel</string>

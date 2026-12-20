@@ -418,7 +418,7 @@ class WatchModel(private val app: Application) {
 
     fun diagnostics() =
         (listOf(
-                "UnboundWatch 0.3.6 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
+                "UnboundWatch 0.3.7 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
             ) +
                 state.info.filterKeys { it in listOf("2a26", "2a28") }.values +
                 state.services +
@@ -442,15 +442,25 @@ class WatchModel(private val app: Application) {
         return send(Protocol.command(0xba, 2), silent = true)
     }
 
-    fun faceUploadAvailable(): Boolean =
-        trusted() &&
-            link.modern &&
-            faceData != null &&
-            state.selected?.name?.trim()?.equals("X20", ignoreCase = true) == true &&
-            state.info.values.any { it.trim() == x20SampleFirmware }
+    fun reportedWatchFirmware(): String? {
+        val reported =
+            state.info.values.map(String::trim).filter { it.startsWith("MOY-", ignoreCase = true) }
+        return reported.firstOrNull { catalogueFirmware(it) == x20SampleFirmware }
+            ?: reported.firstOrNull()
+    }
+
+    internal fun faceInstallBlock(): FaceInstallBlock? =
+        when {
+            state.percent == null -> FaceInstallBlock.DISCONNECTED
+            !trusted() -> FaceInstallBlock.CONTROLS
+            reportedWatchFirmware()?.let(::catalogueFirmware) != x20SampleFirmware ->
+                FaceInstallBlock.FIRMWARE
+            !link.modern || faceData == null -> FaceInstallBlock.LINK
+            else -> null
+        }
 
     internal fun installFace(file: X20FacePackage) {
-        if (!faceUploadAvailable() || state.busy || active != null || queue.isNotEmpty()) {
+        if (faceInstallBlock() != null || state.busy || active != null || queue.isNotEmpty()) {
             notice = R.string.not_ready
             return
         }

@@ -15,7 +15,6 @@
     <string name="face_templates">Plantillas del catálogo · %1$s</string>
     <string name="face_install">Instalar BIN en el reloj</string>
     <string name="face_install_size">Formato X20 detectado · %1$d B</string>
-    <string name="face_install_unavailable">Conecta un X20 con %1$s y activa los controles para comprobar la compatibilidad.</string>
     <string name="face_install_confirm">¿Instalar este BIN? El reloj puede reemplazar la esfera descargada. Mantén la aplicación abierta y el reloj cerca.</string>
     <string name="face_install_check">Comprobando variante, plantilla y tamaño de bloque…</string>
     <string name="face_install_progress">Enviando esfera · %1$d%%</string>
@@ -26,4 +25,12 @@
     <string name="face_install_done">El reloj confirmó la instalación. Comprueba las esferas instaladas.</string>
     <string name="face_install_unconfirmed">Archivo enviado. Comprueba la instalación en el reloj antes de volver a intentarlo.</string>
     <string name="face_install_format">El formato de este paquete no es compatible con la instalación.</string>
+    <string name="face_catalogue_input">Introduce una versión de firmware válida o usa los ajustes del catálogo X20.</string>
+    <string name="face_catalogue_x20">Usar ajustes del X20</string>
+    <string name="face_catalogue_download">Descargar esfera</string>
+    <string name="face_catalogue_download_error">No se pudo descargar el paquete de MoYoung. Vuelve a intentarlo.</string>
+    <string name="face_install_connect">Conecta el reloj antes de instalar.</string>
+    <string name="face_install_controls">Activa los controles del reloj para instalar la esfera descargada.</string>
+    <string name="face_install_firmware">El reloj indica la versión %1$s. La instalación requiere un firmware X20 compatible.</string>
+    <string name="face_install_link">El reloj conectado carece de un canal Bluetooth compatible para archivos.</string>
 </resources>

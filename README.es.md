@@ -14,6 +14,8 @@ En **0.3.5** se pueden instalar archivos BIN locales en una variante X20 compati
 
 La versión **0.3.6** recupera las categorías y vistas previas del catálogo actual de MoYoung para el X20.
 
+En **0.3.7** puedes seleccionar una esfera de MoYoung, descargar el BIN en la aplicación e instalarlo tras comprobar la compatibilidad del reloj.
+
 UnboundWatch 0.3 es una aplicación independiente para el Blackview X20. La sincronización Bluetooth, los gráficos y el historial funcionan sin cuenta ni conexión. El tiempo, el catálogo de esferas, las consultas de actualizaciones y Home Assistant requieren red.
 
 **Prueba física** — La versión anterior mostró batería y pasos en un X20 con `MOY-J602-2.0.0`. Falta comprobar los comandos nuevos, las unidades y la configuración inicial.

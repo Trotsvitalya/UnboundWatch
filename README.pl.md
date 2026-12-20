@@ -14,6 +14,8 @@ W **0.3.5** można zainstalować lokalny plik BIN na zgodnym wariancie X20 z pla
 
 W **0.3.6** przywrócono kategorie i podglądy tarcz z aktualnego katalogu MoYoung dla X20.
 
+W **0.3.7** można wybrać tarczę MoYoung, pobrać plik BIN w aplikacji i zainstalować go po sprawdzeniu zgodności zegarka.
+
 UnboundWatch 0.3 to niezależna aplikacja na Androida do zegarka Blackview X20. Synchronizacja Bluetooth, wykresy i historia działają bez konta i internetu. Pogoda, katalog tarcz, sprawdzanie aktualizacji i Home Assistant wymagają sieci.
 
 **Test urządzenia** — poprzednia wersja odczytała baterię i kroki na X20 z oprogramowaniem `MOY-J602-2.0.0`. Nowe polecenia, jednostki i pierwsza konfiguracja wymagają sprawdzenia.

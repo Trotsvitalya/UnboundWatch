@@ -14,6 +14,8 @@ Dans la version **0.3.5**, un fichier BIN local peut être installé sur une var
 
 La version **0.3.6** rétablit les catégories et les aperçus du catalogue MoYoung actuel pour la X20.
 
+Dans la version **0.3.7**, vous pouvez choisir un cadran MoYoung, télécharger son BIN dans l’application et l’installer après vérification de la compatibilité.
+
 UnboundWatch 0.3 est une application Android indépendante pour la Blackview X20. La synchronisation Bluetooth, les graphiques et l’historique fonctionnent hors ligne sans compte. La météo, le catalogue de cadrans, la recherche de mises à jour et Home Assistant utilisent le réseau.
 
 **Essai sur la montre** — La version précédente a affiché la batterie et les pas sur une X20 sous `MOY-J602-2.0.0`. Les nouvelles commandes, les unités et la configuration initiale restent à vérifier.

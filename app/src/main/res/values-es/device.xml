@@ -1,6 +1,6 @@
 <resources>
     <string name="catalogue">Esferas de MoYoung</string>
-    <string name="catalogue_tip">MoYoung recibirá la versión y los tipos de esfera. Solo vista previa.</string>
+    <string name="catalogue_tip">Al abrir el catálogo, MoYoung recibe la versión de firmware y los tipos de esfera.</string>
     <string name="calendar_tip">Elige un evento de los próximos siete días. Se sustituirá la entrada 1.</string>
     <string name="read_calendar">Ver eventos</string>
     <string name="version">Versión del firmware</string>

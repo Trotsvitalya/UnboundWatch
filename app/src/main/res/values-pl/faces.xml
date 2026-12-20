@@ -15,7 +15,6 @@
     <string name="face_templates">Szablony katalogu · %1$s</string>
     <string name="face_install">Zainstaluj BIN na zegarku</string>
     <string name="face_install_size">Wykryto układ X20 · %1$d B</string>
-    <string name="face_install_unavailable">Połącz X20 z %1$s i włącz sterowanie, aby sprawdzić zgodność.</string>
     <string name="face_install_confirm">Zainstalować ten BIN? Zegarek może zastąpić pobraną tarczę. Zostaw aplikację otwartą i miej zegarek w pobliżu.</string>
     <string name="face_install_check">Sprawdzanie wariantu, szablonu i rozmiaru bloku…</string>
     <string name="face_install_progress">Wysyłanie tarczy · %1$d%%</string>
@@ -26,4 +25,12 @@
     <string name="face_install_done">Zegarek potwierdził instalację. Sprawdź listę tarcz.</string>
     <string name="face_install_unconfirmed">Plik wysłano. Sprawdź wynik na zegarku przed ponowną próbą.</string>
     <string name="face_install_format">Ten format pakietu nie jest obsługiwany podczas instalacji.</string>
+    <string name="face_catalogue_input">Wpisz prawidłową wersję oprogramowania lub użyj ustawień katalogu X20.</string>
+    <string name="face_catalogue_x20">Użyj ustawień X20</string>
+    <string name="face_catalogue_download">Pobierz tarczę</string>
+    <string name="face_catalogue_download_error">Nie udało się pobrać pakietu MoYoung. Spróbuj ponownie.</string>
+    <string name="face_install_connect">Przed instalacją połącz zegarek.</string>
+    <string name="face_install_controls">Włącz sterowanie zegarkiem, aby zainstalować pobraną tarczę.</string>
+    <string name="face_install_firmware">Zegarek zgłasza wersję %1$s. Instalacja wymaga obsługiwanego oprogramowania X20.</string>
+    <string name="face_install_link">Połączony zegarek nie ma zgodnego kanału Bluetooth do przesyłania plików.</string>
 </resources>

@@ -1,5 +1,12 @@
 package io.github.trotsvitalya.unboundwatch
 
+internal enum class FaceInstallBlock {
+    DISCONNECTED,
+    CONTROLS,
+    FIRMWARE,
+    LINK,
+}
+
 // The file is kept unchanged. These checks cover the two scanline tables found in
 // the supplied X20 cache. They do not authenticate the publisher of a package.
 internal class X20FacePackage

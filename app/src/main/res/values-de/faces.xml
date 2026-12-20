@@ -15,7 +15,6 @@
     <string name="face_templates">Katalogvorlagen · %1$s</string>
     <string name="face_install">BIN auf der Uhr installieren</string>
     <string name="face_install_size">X20-Layout erkannt · %1$d B</string>
-    <string name="face_install_unavailable">Verbinden Sie eine X20 mit %1$s und aktivieren Sie die Steuerung für die Kompatibilitätsprüfung.</string>
     <string name="face_install_confirm">Diese BIN installieren? Die Uhr kann ihr heruntergeladenes Zifferblatt ersetzen. Lassen Sie die App offen und die Uhr in der Nähe.</string>
     <string name="face_install_check">Uhrvariante, Vorlage und Blockgröße werden geprüft…</string>
     <string name="face_install_progress">Zifferblatt wird übertragen · %1$d%%</string>
@@ -26,4 +25,12 @@
     <string name="face_install_done">Die Uhr hat die Installation bestätigt. Öffnen Sie die Liste der Zifferblätter.</string>
     <string name="face_install_unconfirmed">Die Datei wurde gesendet. Prüfen Sie vor einem erneuten Versuch die Installation auf der Uhr.</string>
     <string name="face_install_format">Dieses Paketformat unterstützt die Installation nicht.</string>
+    <string name="face_catalogue_input">Geben Sie eine gültige Firmwareversion ein oder verwenden Sie die X20-Katalogeinstellungen.</string>
+    <string name="face_catalogue_x20">X20-Einstellungen verwenden</string>
+    <string name="face_catalogue_download">Zifferblatt herunterladen</string>
+    <string name="face_catalogue_download_error">Das MoYoung-Paket konnte nicht geladen werden. Versuchen Sie es erneut.</string>
+    <string name="face_install_connect">Verbinden Sie die Uhr vor der Installation.</string>
+    <string name="face_install_controls">Aktivieren Sie die Steuerung für die Installation des heruntergeladenen Zifferblatts.</string>
+    <string name="face_install_firmware">Die Uhr meldet Firmware %1$s. Die Installation erfordert eine unterstützte X20-Firmware.</string>
+    <string name="face_install_link">Die verbundene Uhr hat keinen kompatiblen Bluetooth-Dateikanal.</string>
 </resources>
