@@ -1,0 +1,9 @@
+<resources>
+    <string name="catalogue">MoYoung-Katalog</string>
+    <string name="catalogue_tip">MoYoung erhält Version und Vorlagen-IDs. Nur Vorschau.</string>
+    <string name="calendar_tip">Termin der nächsten sieben Tage wählen. Ersetzt Eintrag 1.</string>
+    <string name="read_calendar">Termine anzeigen</string>
+    <string name="version">Firmwareversion</string>
+    <string name="no_faces">Keine Vorschau verfügbar</string>
+    <string name="history_chart">Letzter Wert je Stunde, Tag oder Monat</string>
+</resources>

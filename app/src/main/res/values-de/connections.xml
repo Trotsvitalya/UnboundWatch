@@ -1,0 +1,6 @@
+<resources>
+    <string name="auto_tasker">Nach Synchronisierung an Tasker senden</string>
+    <string name="check">Prüfen</string>
+    <string name="download">Vorhersage abrufen</string>
+    <string name="watch_label">Kamera steuern</string>
+</resources>

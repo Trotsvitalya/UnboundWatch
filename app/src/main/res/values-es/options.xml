@@ -1,0 +1,28 @@
+<resources>
+    <string name="arrange">Salud antes de pasos</string>
+    <string name="choose_area">Ciudad para Open-Meteo</string>
+    <string name="check_version">Consultar actualización en MoYoung</string>
+    <string name="share_notice">Envía la dirección Bluetooth y la versión a MoYoung por HTTPS. Sin instalación.</string>
+    <string name="no_update">Sin actualización disponible</string>
+    <string name="steps_share">Compartir pasos y batería con el servicio seleccionado.</string>
+    <string name="write_steps">Guardar pasos de hoy en Health Connect</string>
+    <string name="overwrite">¿Reemplazar esta entrada del reloj?</string>
+    <string name="pills">Recordatorio de medicación</string>
+    <string name="calendar">Evento de calendario</string>
+    <string name="camera">Cámara</string>
+    <string name="start">Iniciar</string>
+    <string name="finish">Terminar</string>
+    <string name="route">Caminata GPS</string>
+    <string name="gps_hint">Mantén esta pantalla abierta. Solo se guarda la distancia.</string>
+    <string name="minutes">min</string>
+    <string name="photo">Vista previa</string>
+    <string name="offline">Sin conexión</string>
+    <string name="search_apps">Buscar apps</string>
+    <string name="stop_measure">Detener medición</string>
+    <string name="only_selected">Selecciona calendario, llamadas o alertas. Solo se reenvían las apps elegidas.</string>
+    <string name="clear_warning">¿Borrar todos los datos locales? Es irreversible.</string>
+    <string name="health_privacy">Solo se comparten los pasos del día cuando lo solicitas. No se leen registros.</string>
+    <string name="reading_hint">Datos experimentales. Compara con el reloj.</string>
+    <string name="diag_note">Solo servicios, versiones y códigos</string>
+    <string name="goal_edit">Guardar en teléfono</string>
+</resources>

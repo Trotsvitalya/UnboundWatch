@@ -1,0 +1,28 @@
+<resources>
+    <string name="arrange">Картки здоров’я над кроками</string>
+    <string name="choose_area">Місто для Open-Meteo</string>
+    <string name="check_version">Перевірити оновлення в MoYoung</string>
+    <string name="share_notice">Надсилає адресу Bluetooth і версію годинника до MoYoung через HTTPS. Без встановлення.</string>
+    <string name="no_update">Оновлення не запропоновано</string>
+    <string name="steps_share">Передати останні показники кроків і заряду вибраному сервісу.</string>
+    <string name="write_steps">Записати сьогоднішні кроки в Health Connect</string>
+    <string name="overwrite">Замінити цей запис на годиннику?</string>
+    <string name="pills">Нагадування про ліки</string>
+    <string name="calendar">Подія календаря</string>
+    <string name="camera">Камера</string>
+    <string name="start">Почати</string>
+    <string name="finish">Завершити</string>
+    <string name="route">Прогулянка GPS</string>
+    <string name="gps_hint">Тримайте цей екран відкритим. Автоматично зберігається лише відстань.</string>
+    <string name="minutes">хв</string>
+    <string name="photo">Перегляд фото</string>
+    <string name="offline">Немає з’єднання</string>
+    <string name="search_apps">Пошук застосунків</string>
+    <string name="stop_measure">Зупинити вимірювання</string>
+    <string name="only_selected">Лише вибрані застосунки. Тут можна вибрати календар, телефон, сповіщення про тривогу чи світло.</string>
+    <string name="clear_warning">Видалити всі показники на телефоні? Відновити їх без копії буде неможливо.</string>
+    <string name="health_privacy">Передається лише кількість кроків за сьогодні за вашим запитом. Читання даних відсутнє.</string>
+    <string name="reading_hint">Тестові показники. Звірте з годинником.</string>
+    <string name="diag_note">Лише сервіси, версії та коди операцій</string>
+    <string name="goal_edit">Зберегти на телефоні</string>
+</resources>

@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.trotsvitalya.unboundwatch"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.2.0-dev"
+        versionCode = 2
+        versionName = "0.3.0-dev"
         resourceConfigurations += listOf("en", "uk", "de", "fr", "es")
     }
     bundle { language { enableSplit = false } }
@@ -31,6 +31,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.2")
     testImplementation("junit:junit:4.13.2")
 }

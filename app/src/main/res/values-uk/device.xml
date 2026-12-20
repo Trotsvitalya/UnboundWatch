@@ -1,0 +1,9 @@
+<resources>
+    <string name="catalogue">Каталог MoYoung</string>
+    <string name="catalogue_tip">MoYoung отримає версію прошивки та коди шаблонів. Лише перегляд.</string>
+    <string name="calendar_tip">Виберіть подію на наступні сім днів. Надсилання замінить запис № 1.</string>
+    <string name="read_calendar">Показати події</string>
+    <string name="version">Версія прошивки</string>
+    <string name="no_faces">Немає доступних ескізів для цього годинника</string>
+    <string name="history_chart">Останнє зчитування за годину, день або місяць</string>
+</resources>

@@ -1,0 +1,28 @@
+<resources>
+    <string name="arrange">Santé avant les pas</string>
+    <string name="choose_area">Ville pour Open-Meteo</string>
+    <string name="check_version">Vérifier la mise à jour MoYoung</string>
+    <string name="share_notice">Envoie l’adresse Bluetooth et la version à MoYoung via HTTPS. Aucune installation.</string>
+    <string name="no_update">Aucune mise à jour proposée</string>
+    <string name="steps_share">Partager les pas et la batterie avec le service choisi.</string>
+    <string name="write_steps">Enregistrer les pas du jour dans Health Connect</string>
+    <string name="overwrite">Remplacer cette entrée sur la montre ?</string>
+    <string name="pills">Rappel de médicaments</string>
+    <string name="calendar">Événement</string>
+    <string name="camera">Appareil photo</string>
+    <string name="start">Démarrer</string>
+    <string name="finish">Terminer</string>
+    <string name="route">Marche GPS</string>
+    <string name="gps_hint">Gardez cet écran ouvert. Seule la distance est enregistrée.</string>
+    <string name="minutes">min</string>
+    <string name="photo">Aperçu photo</string>
+    <string name="offline">Déconnectée</string>
+    <string name="search_apps">Rechercher une application</string>
+    <string name="stop_measure">Arrêter la mesure</string>
+    <string name="only_selected">Sélectionnez le calendrier, le téléphone ou les alertes. Seules les applis choisies sont transmises.</string>
+    <string name="clear_warning">Effacer définitivement toutes les mesures locales ?</string>
+    <string name="health_privacy">Seuls les pas du jour sont enregistrés à votre demande. Aucune lecture.</string>
+    <string name="reading_hint">Mesures expérimentales. Comparez avec la montre.</string>
+    <string name="diag_note">Services, versions et codes uniquement</string>
+    <string name="goal_edit">Enregistrer sur le téléphone</string>
+</resources>

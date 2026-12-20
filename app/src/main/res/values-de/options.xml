@@ -1,0 +1,28 @@
+<resources>
+    <string name="arrange">Gesundheit über Schritten</string>
+    <string name="choose_area">Stadt für Open-Meteo</string>
+    <string name="check_version">Update bei MoYoung prüfen</string>
+    <string name="share_notice">Sendet Bluetooth-Adresse und Version per HTTPS an MoYoung. Keine Installation.</string>
+    <string name="no_update">Kein Update angeboten</string>
+    <string name="steps_share">Schritte und Akkustand mit dem gewählten Dienst teilen.</string>
+    <string name="write_steps">Heutige Schritte in Health Connect schreiben</string>
+    <string name="overwrite">Diesen Eintrag auf der Uhr ersetzen?</string>
+    <string name="pills">Medikamentenerinnerung</string>
+    <string name="calendar">Kalendereintrag</string>
+    <string name="camera">Kamera</string>
+    <string name="start">Starten</string>
+    <string name="finish">Beenden</string>
+    <string name="route">GPS-Spaziergang</string>
+    <string name="gps_hint">Bildschirm offen lassen. Nur die Entfernung wird gespeichert.</string>
+    <string name="minutes">Min</string>
+    <string name="photo">Fotovorschau</string>
+    <string name="offline">Getrennt</string>
+    <string name="search_apps">Apps suchen</string>
+    <string name="stop_measure">Messung stoppen</string>
+    <string name="only_selected">Nur ausgewählte Apps, etwa Kalender, Telefon oder Warnmeldungen.</string>
+    <string name="clear_warning">Alle lokalen Messwerte endgültig löschen?</string>
+    <string name="health_privacy">Nur die heutigen Schritte werden auf Wunsch geschrieben. Kein Lesezugriff.</string>
+    <string name="reading_hint">Testwerte. Mit der Uhr vergleichen.</string>
+    <string name="diag_note">Nur Dienste, Versionen und Codes</string>
+    <string name="goal_edit">Auf Telefon speichern</string>
+</resources>

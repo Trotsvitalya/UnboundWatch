@@ -5,8 +5,11 @@ import java.nio.ByteOrder
 import java.time.*
 
 fun Byte.u() = toInt() and 255
+
 fun bytes(vararg values: Int) = ByteArray(values.size) { values[it].toByte() }
+
 fun Int.le() = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(this).array()
+
 fun String.utf8(limit: Int): ByteArray {
     val data = toByteArray()
     if (data.size <= limit) return data
@@ -16,13 +19,16 @@ fun String.utf8(limit: Int): ByteArray {
 }
 
 data class ActivitySample(val steps: Int, val metres: Int, val kcal: Int, val minutes: Int?)
+
 data class Sleep(val light: Int, val deep: Int, val rem: Int) {
-    val total get() = light + deep + rem
+    val total
+        get() = light + deep + rem
 }
 
 object Protocol {
     // Use the short-MTU framing variant and write at most 20 bytes at a time.
     fun command(id: Int, vararg payload: Int) = frame(id, bytes(*payload))
+
     fun frame(id: Int, payload: ByteArray): ByteArray {
         require(id in 0..255 && payload.size <= 250)
         return bytes(0xfe, 0xea, 0x10, payload.size + 5, id) + payload
@@ -32,12 +38,15 @@ object Protocol {
         val local = now.toLocalDateTime().toEpochSecond(ZoneOffset.ofHours(8)).toInt()
         return listOf(
             frame(49, ByteBuffer.allocate(4).putInt(local).array() + bytes(8)),
-            frame(187, bytes(7, 0) + now.offset.totalSeconds.le())
+            frame(187, bytes(7, 0) + now.offset.totalSeconds.le()),
         )
     }
 
-    fun goal(value: Int) = frame(22, ByteBuffer.allocate(4).putInt(value.coerceIn(100, 99999)).array())
+    fun goal(value: Int) =
+        frame(22, ByteBuffer.allocate(4).putInt(value.coerceIn(100, 99999)).array())
+
     fun message(text: String, type: Int = 128) = frame(65, bytes(type) + text.utf8(100))
+
     fun alarm(slot: Int, enabled: Boolean, time: LocalTime): ByteArray {
         require(slot in 0..2)
         return command(17, slot, if (enabled) 1 else 0, 1, time.hour, time.minute, 0, 0, 127)
@@ -45,20 +54,24 @@ object Protocol {
 
     fun activity(data: ByteArray): ActivitySample? {
         val steps = StepCount.decode(data) ?: return null
-        fun field(i: Int) = data[i].u() + (data[i+1].u() shl 8) + (data[i+2].u() shl 16)
+        fun field(i: Int) = data[i].u() + (data[i + 1].u() shl 8) + (data[i + 2].u() shl 16)
         return ActivitySample(steps, field(3), field(6), if (data.size == 12) field(9) else null)
     }
 
     fun sleep(data: ByteArray, nap: Boolean = false): Sleep? {
         val offset = if (nap) 2 else 0
-        if (nap && (data.size < 8 || data[0].u() != 1 || data[1].u() != 0 || (data.size - 2) % 6 != 0)) return null
+        if (
+            nap &&
+                (data.size < 8 || data[0].u() != 1 || data[1].u() != 0 || (data.size - 2) % 6 != 0)
+        )
+            return null
         if (data.size - offset < 6 || (data.size - offset) % 3 != 0) return null
         var last = -1
         var phase = 0
         val minutes = IntArray(4)
         for (i in offset until data.size step 3) {
-            val h = data[i+1].u()
-            val m = data[i+2].u()
+            val h = data[i + 1].u()
+            val m = data[i + 2].u()
             if (h > 47 || m > 59 || data[i].u() !in 0..3) return null
             val point = h % 24 * 60 + m
             if (last >= 0) minutes[phase] += (point - last + 1440) % 1440
@@ -69,24 +82,28 @@ object Protocol {
     }
 
     fun faces(data: ByteArray): List<Int>? {
-        if (data.size < 2 || data[0].u() != 1 || (data.size-2)%4 != 0) return null
+        if (data.size < 2 || data[0].u() != 1 || (data.size - 2) % 4 != 0) return null
         return (2 until data.size step 4).map { data[it].u() }.distinct()
     }
 
-    fun workouts(data: ByteArray, zone: ZoneId = ZoneId.systemDefault()): List<Pair<Long,Int>> {
+    fun workouts(data: ByteArray, zone: ZoneId = ZoneId.systemDefault()): List<Pair<Long, Int>> {
         if (data.isEmpty() || data[0].u() != 1 || data.size % 5 != 1) return emptyList()
         return (1 until data.size step 5).mapNotNull { i ->
-            val seconds = ByteBuffer.wrap(data, i, 4).order(ByteOrder.LITTLE_ENDIAN).int.toLong() and 0xffffffffL
-            if (seconds <= 1) null else {
+            val seconds =
+                ByteBuffer.wrap(data, i, 4).order(ByteOrder.LITTLE_ENDIAN).int.toLong() and
+                    0xffffffffL
+            if (seconds <= 1) null
+            else {
                 val local = LocalDateTime.ofEpochSecond(seconds, 0, ZoneOffset.ofHours(8))
-                local.atZone(zone).toInstant().toEpochMilli() to data[i+4].u()
+                local.atZone(zone).toInstant().toEpochMilli() to data[i + 4].u()
             }
         }
     }
 
     fun pulse(data: ByteArray): Int? {
         if (data.size < 2) return null
-        val bpm = if (data[0].u() and 1 == 0) data[1].u()
+        val bpm =
+            if (data[0].u() and 1 == 0) data[1].u()
             else data[1].u() + ((data.getOrNull(2)?.u() ?: return null) shl 8)
         return bpm.takeIf { it in 1..255 }
     }
@@ -94,7 +111,11 @@ object Protocol {
 
 class FrameReader {
     private var buffer = byteArrayOf()
-    fun clear() { buffer = byteArrayOf() }
+
+    fun clear() {
+        buffer = byteArrayOf()
+    }
+
     fun feed(part: ByteArray, receive: (Int, ByteArray) -> Unit) {
         if (part.size > 4096) return clear()
         buffer += part
@@ -104,7 +125,10 @@ class FrameReader {
                 continue
             }
             val length = (buffer[2].u() and 15) * 256 + buffer[3].u()
-            if (length < 5) { clear(); return }
+            if (length < 5) {
+                clear()
+                return
+            }
             if (buffer.size < length) return
             val id = buffer[4].u()
             val payload = buffer.copyOfRange(5, length)

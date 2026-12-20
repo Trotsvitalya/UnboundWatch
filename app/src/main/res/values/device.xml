@@ -1,0 +1,9 @@
+<resources>
+    <string name="catalogue">Browse MoYoung faces</string>
+    <string name="catalogue_tip">MoYoung receives the firmware version and template IDs. Preview only.</string>
+    <string name="calendar_tip">Choose an event from the next seven days. Sending replaces slot 1.</string>
+    <string name="read_calendar">Show events</string>
+    <string name="version">Firmware version</string>
+    <string name="no_faces">No previews available for this watch</string>
+    <string name="history_chart">Most recent reading per hour, day or month</string>
+</resources>

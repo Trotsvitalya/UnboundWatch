@@ -1,0 +1,28 @@
+<resources>
+    <string name="arrange">Move health cards above steps</string>
+    <string name="choose_area">City for Open-Meteo</string>
+    <string name="check_version">Check update with MoYoung</string>
+    <string name="share_notice">Sends the watch Bluetooth address and version to MoYoung over HTTPS. No installation.</string>
+    <string name="no_update">No update offered</string>
+    <string name="steps_share">Share the latest steps and battery only with the chosen service.</string>
+    <string name="write_steps">Write today’s steps to Health Connect</string>
+    <string name="overwrite">Replace this watch entry?</string>
+    <string name="pills">Medication reminder</string>
+    <string name="calendar">Calendar event</string>
+    <string name="camera">Camera</string>
+    <string name="start">Start</string>
+    <string name="finish">Finish</string>
+    <string name="route">GPS walk</string>
+    <string name="gps_hint">Keep this screen open. Only distance is saved automatically.</string>
+    <string name="minutes">min</string>
+    <string name="photo">Photo preview</string>
+    <string name="offline">No connection</string>
+    <string name="search_apps">Search apps</string>
+    <string name="stop_measure">Stop measurement</string>
+    <string name="only_selected">Only selected apps. Choose calendar, phone, emergency or power alert apps here.</string>
+    <string name="clear_warning">Delete all readings on this phone? This cannot be undone.</string>
+    <string name="health_privacy">Only today’s step total is written when you choose to share it. No records are read.</string>
+    <string name="reading_hint">Readings are experimental. Compare with the watch.</string>
+    <string name="diag_note">Service IDs, versions and operation codes only</string>
+    <string name="goal_edit">Save on phone</string>
+</resources>

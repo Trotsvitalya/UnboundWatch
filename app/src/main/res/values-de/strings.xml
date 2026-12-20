@@ -26,7 +26,6 @@
     <string name="read_error">Akkustand konnte nicht gelesen werden. Verbinde die Uhr erneut.</string>
     <string name="services">Bluetooth-Dienste (%1$d)</string>
     <string name="settings">Einstellungen</string>
-    <string name="steps_read">Schritte lesen (experimentell)</string>
     <string name="steps_result">Schritte · %1$d</string>
     <string name="steps_error">Schritte konnten nicht gelesen werden.</string>
 </resources>

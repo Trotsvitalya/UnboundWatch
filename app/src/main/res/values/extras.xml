@@ -1,0 +1,14 @@
+<resources>
+    <string name="aod">Always-on display</string>
+    <string name="screen_time">Screen timeout</string>
+    <string name="photo_hint">Preview only. No upload to watch.</string>
+    <string name="camera_hint">A watch shutter signal opens the phone camera. Confirm capture there.</string>
+    <string name="local">Local data</string>
+    <string name="provider">Forecast provider</string>
+    <string name="share_gps">Export route (GPX)</string>
+    <string name="goal_hint">The ring uses your local goal.</string>
+    <string name="gps_prompt">Allow precise location for this walk.</string>
+    <string name="send_phone">Send</string>
+    <string name="weather_hint">Only the city is sent to Open-Meteo for a forecast.</string>
+    <string name="access_warning">The selected apps may include private messages. Keep previews hidden for sensitive alerts.</string>
+</resources>
