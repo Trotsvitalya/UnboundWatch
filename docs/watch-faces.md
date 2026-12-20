@@ -23,7 +23,11 @@ In **Watch → Watch faces**, read the slots, select one and confirm. UnboundWat
 
 ## Catalogue and local files
 
-The watch face catalogue request uses the template and firmware version. A read-only check on MoYoung with template `88` and `MOY-J602-2.0.0` returned an empty category list and no faces. The request used no device address or app account. Availability may change.
+Iowofit uses MoYoung’s `api-cdn.moyoung.com` for the store. On the JieLi path, `GET /faces/new/tag-face-list` returns categories with example faces, `GET /faces/new/face-list` requests a list for a category ID, and `GET /faces/new/face-detail` returns `preview` and `file` links for a face ID. The app downloads the BIN from the returned `file` URL and caches it as `<face-id>.bin` for that flow. The `face-download` POST reports a download. It does not serve the package.
+
+A read-only check with template `88` and firmware `MOY-J602-2.0.0` returned six categories from the newer endpoint. The old `/faces/v3/list` endpoint still returned `empty face` for the same firmware and template. Face ID `627` is Green Time. Its official `file` link points to `qn-hscdn2.moyoung.com`, and the 90,708 downloaded bytes exactly matched the cached `627.bin`. The requests used no device address or app account.
+
+UnboundWatch 0.3.6 uses the category endpoint for the X20. It requests the catalogue capability versions from the connected watch through `BA 02` when controls are available. For previewing without a reply, it uses the public catalogue values 0/0 that returned results during testing. The app still installs from a local BIN, subject to the live compatibility checks below.
 
 Open **Local watch face files** to browse up to 12 images or inspect a local BIN. The eight distinct cached BINs have matching 280 × 280 thumbnail and 466 × 466 background scanline tables. The importer checks those two tables, expected header fields and bounds. It accepts a file up to 1 MiB and sends its bytes unchanged. The importer does not verify who made a file. Use a package from your X20 cache.
 

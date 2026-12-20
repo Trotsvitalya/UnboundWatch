@@ -12,6 +12,8 @@ In **0.3.4** zeigt **Uhr → Zifferblätter** die gemeldeten Plätze an und prü
 
 In **0.3.5** lassen sich lokale BIN-Dateien auf einer erkannten X20 mit JieLi-Plattform installieren. Öffnen Sie bei verbundener Uhr **Uhr → Zifferblätter → Lokale Zifferblattdateien**. Die App prüft Variante, Vorlage und Blockgröße vor der Übertragung. Siehe die [Kompatibilitätshinweise](docs/watch-faces.md).
 
+In **0.3.6** sind Kategorien und Vorschauen aus dem aktuellen MoYoung-Katalog für die X20 wieder verfügbar.
+
 UnboundWatch 0.3 ist eine unabhängige Android-App für die Blackview X20. Bluetooth-Synchronisierung, Diagramme und Verlauf funktionieren offline ohne Konto. Wetter, Zifferblattvorschau, Updatesuche und Home Assistant benötigen eine Netzwerkverbindung.
 
 **Gerätetest** — Die vorherige Version zeigte Akkustand und Schritte auf einer X20 mit `MOY-J602-2.0.0` an. Neue Befehle, Maßeinheiten und Ersteinrichtung müssen noch getestet werden.

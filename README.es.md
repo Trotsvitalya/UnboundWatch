@@ -12,6 +12,8 @@ En **0.3.4**, **Reloj → Esferas** permite leer las ranuras instaladas y compro
 
 En **0.3.5** se pueden instalar archivos BIN locales en una variante X20 compatible con plataforma JieLi. Con el reloj conectado, abre **Reloj → Esferas → Archivos locales de esferas**. La aplicación comprueba la variante, la plantilla y el tamaño de bloque antes de transferir. Consulta las [notas de compatibilidad](docs/watch-faces.md).
 
+La versión **0.3.6** recupera las categorías y vistas previas del catálogo actual de MoYoung para el X20.
+
 UnboundWatch 0.3 es una aplicación independiente para el Blackview X20. La sincronización Bluetooth, los gráficos y el historial funcionan sin cuenta ni conexión. El tiempo, el catálogo de esferas, las consultas de actualizaciones y Home Assistant requieren red.
 
 **Prueba física** — La versión anterior mostró batería y pasos en un X20 con `MOY-J602-2.0.0`. Falta comprobar los comandos nuevos, las unidades y la configuración inicial.

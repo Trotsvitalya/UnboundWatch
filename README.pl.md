@@ -12,6 +12,8 @@ W **0.3.4** karta **Zegarek → Tarcze** pozwala odczytać zainstalowane tarcze 
 
 W **0.3.5** można zainstalować lokalny plik BIN na zgodnym wariancie X20 z platformą JieLi. Po połączeniu zegarka otwórz **Zegarek → Tarcze → Lokalne pliki tarcz**. Aplikacja sprawdza wariant, szablon i rozmiar bloku przed transferem. Zobacz [notatki o zgodności](docs/watch-faces.md).
 
+W **0.3.6** przywrócono kategorie i podglądy tarcz z aktualnego katalogu MoYoung dla X20.
+
 UnboundWatch 0.3 to niezależna aplikacja na Androida do zegarka Blackview X20. Synchronizacja Bluetooth, wykresy i historia działają bez konta i internetu. Pogoda, katalog tarcz, sprawdzanie aktualizacji i Home Assistant wymagają sieci.
 
 **Test urządzenia** — poprzednia wersja odczytała baterię i kroki na X20 z oprogramowaniem `MOY-J602-2.0.0`. Nowe polecenia, jednostki i pierwsza konfiguracja wymagają sprawdzenia.

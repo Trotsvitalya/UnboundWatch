@@ -5,6 +5,26 @@ import org.junit.Test
 
 class WatchFacesTest {
     @Test
+    fun x20CatalogueUsesTaggedEndpointAndDeviceCapabilityVersions() {
+        val url = faceCatalogueUrl(x20SampleFirmware, listOf(88), 4 to 7)!!
+        assertTrue(url.contains("/faces/new/tag-face-list?"))
+        assertTrue(url.contains("tpls=88"))
+        assertTrue(url.contains("api_ver=4&func_ver=7"))
+        assertTrue(
+            faceCatalogueUrl(x20SampleFirmware, listOf(88), null)!!.endsWith("api_ver=0&func_ver=0")
+        )
+        assertFalse(url.contains("tag_id="))
+    }
+
+    @Test
+    fun preservesLegacyCatalogueForOtherModels() {
+        val url = faceCatalogueUrl("MOY-OTHER-2.0.0", listOf(40), null)!!
+        assertTrue(url.contains("/faces/v3/list?"))
+        assertNull(faceCatalogueUrl("MOY-J602-2.0.0&extra=1", listOf(88), null))
+        assertNull(faceCatalogueUrl(x20SampleFirmware, emptyList(), null))
+    }
+
+    @Test
     fun onlySlotsReportedByTheWatchAreSelectable() {
         val installed = Protocol.faces(bytes(1, 3, 0, 0, 0, 9, 8, 0, 0, 66, 255, 0, 0, 0))
         assertEquals(listOf(0, 8), installed)

@@ -12,6 +12,8 @@
 
 **0.3.5** adds local BIN installation for the detected JieLi X20 variant. Open **Watch → Watch faces → Local watch face files** with the watch connected. The app checks the board, template and block size before sending the file. See [supported files and transfer status](docs/watch-faces.md).
 
+**0.3.6** restores categories and previews from the current MoYoung catalogue for the X20.
+
 UnboundWatch 0.3 is an independent Android companion for the Blackview X20. Bluetooth sync, charts and local history work without an account. Weather, watch face previews, update checks and Home Assistant are optional online tools.
 
 **Device status** — The previous build displayed battery and step readings on a physical X20 with `MOY-J602-2.0.0`. The new commands, timing, measurement units and first-time setup still need hardware testing.

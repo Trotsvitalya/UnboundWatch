@@ -25,6 +25,8 @@ import java.time.*
 import javax.net.ssl.HttpsURLConnection
 import kotlin.math.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import org.json.JSONObject
 
 data class Event(val name: String, val start: Long, val end: Long, val allDay: Boolean) {
@@ -134,6 +136,62 @@ private fun thumbnail(link: String): ImageBitmap? {
     }
 }
 
+private data class CatalogueFace(val id: Int, val name: String, val preview: String)
+
+private data class FaceCategory(val name: String, val faces: List<CatalogueFace>)
+
+internal fun x20Catalogue(version: String, templates: List<Int>): Boolean =
+    version.startsWith("MOY-J602-") && 88 in templates
+
+internal fun faceCatalogueUrl(
+    version: String,
+    templates: List<Int>,
+    versions: Pair<Int, Int>?,
+): String? {
+    if (!version.matches(Regex("MOY-[A-Za-z0-9]+-[0-9.]+"))) return null
+    if (templates.isEmpty() || templates.any { it !in 1..255 }) return null
+    val selected = templates.distinct().joinToString(",")
+    val query = "lang=en&tpls=$selected&fv=$version&per_page=6&p=1&max_size=1048576"
+    val base = "https://api-cdn.moyoung.com/faces"
+    if (x20Catalogue(version, templates)) {
+        // The vendor catalogue also serves part of the list over a 0/0 capability query.
+        val (api, feature) = versions ?: (0 to 0)
+        if (api !in 0..255 || feature !in 0..255) return null
+        return "$base/new/tag-face-list?$query&api_ver=$api&func_ver=$feature"
+    }
+    return "$base/v3/list?$query&tested=yes&tag_id=0&ver="
+}
+
+private fun readCatalogue(url: String, newer: Boolean): List<FaceCategory> {
+    val response = JSONObject(web(url))
+    val code = response.optInt("code", -1)
+    if (code == -4) return emptyList()
+    check(code == 0)
+    fun parse(items: org.json.JSONArray?): List<CatalogueFace> = buildList {
+        if (items == null) return@buildList
+        for (i in 0 until minOf(6, items.length())) {
+            val face = items.optJSONObject(i) ?: continue
+            val id = face.optInt("id")
+            if (id > 0)
+                add(CatalogueFace(id, face.optString("name").take(80), face.optString("preview")))
+        }
+    }
+    return if (newer) {
+        val tags = response.optJSONArray("data") ?: return emptyList()
+        buildList {
+            for (i in 0 until minOf(12, tags.length())) {
+                val category = tags.optJSONObject(i) ?: continue
+                val faces = parse(category.optJSONArray("faces"))
+                if (faces.isNotEmpty())
+                    add(FaceCategory(category.optString("tag_name").take(48), faces))
+            }
+        }
+    } else {
+        val faces = parse(response.optJSONObject("data")?.optJSONArray("faces"))
+        if (faces.isEmpty()) emptyList() else listOf(FaceCategory("", faces))
+    }
+}
+
 @Composable
 fun Catalogue(w: WatchModel) {
     val scope = rememberCoroutineScope()
@@ -142,55 +200,74 @@ fun Catalogue(w: WatchModel) {
     var version by remember(versionHint) { mutableStateOf(versionHint) }
     val templates = catalogueTemplates(version, w.state.templates)
     var busy by remember { mutableStateOf(false) }
-    var faces by remember { mutableStateOf<List<Pair<Int, ImageBitmap?>>?>(null) }
+    var categories by remember { mutableStateOf<List<FaceCategory>?>(null) }
+    var categoryIndex by remember { mutableIntStateOf(0) }
+
     Hint(tr(R.string.catalogue_tip))
     if (templates.isNotEmpty()) Hint(tr(R.string.face_templates, templates.joinToString(", ")))
     OutlinedTextField(
         version,
-        { version = it.trim().take(40) },
+        {
+            version = it.trim().take(40)
+            categories = null
+        },
+        enabled = !busy,
         label = { Text(tr(R.string.version)) },
     )
-    Action(
-        R.string.catalogue,
-        !busy && templates.isNotEmpty() && version.matches(Regex("MOY-[A-Za-z0-9]+-[0-9.]+")),
-    ) {
-        val url =
-            "https://api-cdn.moyoung.com/faces/v3/list?lang=en&tpls=${templates.joinToString(",")}&fv=$version&per_page=6&p=1&tested=yes&tag_id=0&ver=&max_size=1048576"
+    Action(R.string.catalogue, !busy && faceCatalogueUrl(version, templates, null) != null) {
+        val chosenVersion = version
+        val chosenTemplates = templates
+        val newer = x20Catalogue(chosenVersion, chosenTemplates)
         scope.launch {
             busy = true
-            faces = null
-            faces =
-                runCatching {
-                        withContext(Dispatchers.IO) {
-                            val response = JSONObject(web(url))
-                            val code = response.optInt("code", -1)
-                            check(code == 0 || code == -4)
-                            val result = response.optJSONObject("data")?.optJSONArray("faces")
-                            if (result == null) emptyList()
-                            else
-                                List(minOf(6, result.length())) { i ->
-                                    val face = result.getJSONObject(i)
-                                    face.getInt("id") to
-                                        runCatching { thumbnail(face.getString("preview")) }
-                                            .getOrNull()
-                                }
+            categories = null
+            categoryIndex = 0
+            try {
+                val caps =
+                    if (newer && w.readFaceCatalogueVersions()) {
+                        withTimeoutOrNull(1_500) {
+                            snapshotFlow { w.state.faceCatalogueVersions }.filterNotNull().first()
                         }
-                    }
-                    .getOrElse {
-                        if (it is CancellationException) throw it
-                        w.notice = R.string.io_error
-                        null
-                    }
-            busy = false
+                    } else w.state.faceCatalogueVersions
+                val url = checkNotNull(faceCatalogueUrl(chosenVersion, chosenTemplates, caps))
+                categories = withContext(Dispatchers.IO) { readCatalogue(url, newer) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                w.notice = R.string.io_error
+            } finally {
+                busy = false
+            }
         }
     }
     if (busy) LinearProgressIndicator()
-    if (faces?.isEmpty() == true) Hint(tr(R.string.no_faces))
+    val options = categories
+    if (options?.isEmpty() == true) Hint(tr(R.string.no_faces))
+    if (options != null && options.size > 1) {
+        Choices(options.map { it.name }, categoryIndex) { categoryIndex = it }
+    }
+    val faces = options?.getOrNull(categoryIndex)?.faces.orEmpty()
+    val previews by
+        produceState(emptyMap<Int, ImageBitmap?>(), faces) {
+            value = emptyMap()
+            if (faces.isNotEmpty())
+                value = coroutineScope {
+                    faces
+                        .map { face ->
+                            async(Dispatchers.IO) {
+                                face.id to runCatching { thumbnail(face.preview) }.getOrNull()
+                            }
+                        }
+                        .awaitAll()
+                        .toMap()
+                }
+        }
     Row(Modifier.horizontalScroll(rememberScrollState())) {
-        faces?.forEach { (id, image) ->
-            Column(Modifier.padding(6.dp)) {
-                if (image != null) Image(image, "#$id", Modifier.size(100.dp))
-                Hint("#$id")
+        faces.forEach { face ->
+            val label = face.name.ifBlank { "#${face.id}" }
+            Column(Modifier.width(116.dp).padding(6.dp)) {
+                previews[face.id]?.let { Image(it, label, Modifier.size(100.dp)) }
+                Hint(label)
             }
         }
     }

@@ -55,6 +55,7 @@ data class WatchState(
     val features: List<Int>? = null,
     val faces: List<Int>? = null,
     val activeFace: Int? = null,
+    val faceCatalogueVersions: Pair<Int, Int>? = null,
     val templates: List<Int> = emptyList(),
     val commands: Boolean = false,
     val subscribed: Boolean = false,
@@ -417,7 +418,7 @@ class WatchModel(private val app: Application) {
 
     fun diagnostics() =
         (listOf(
-                "UnboundWatch 0.3.5 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
+                "UnboundWatch 0.3.6 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
             ) +
                 state.info.filterKeys { it in listOf("2a26", "2a28") }.values +
                 state.services +
@@ -434,6 +435,12 @@ class WatchModel(private val app: Application) {
     }
 
     fun trusted() = state.authorized && state.commands && link.canWrite
+
+    fun readFaceCatalogueVersions(): Boolean {
+        if (!link.modern || !trusted() || state.busy || state.faceCatalogueVersions != null)
+            return false
+        return send(Protocol.command(0xba, 2), silent = true)
+    }
 
     fun faceUploadAvailable(): Boolean =
         trusted() &&
@@ -1016,6 +1023,10 @@ class WatchModel(private val app: Application) {
                 state =
                     state.copy(features = data.map { it.u() }.filter { it in 1..127 }.distinct())
             41 -> activeFace(data)?.let { state = state.copy(activeFace = it) }
+            186 ->
+                if (data.size == 3 && first == 2) {
+                    state = state.copy(faceCatalogueVersions = data[1].u() to data[2].u())
+                }
             166 ->
                 Protocol.faces(data)?.let {
                     state = state.copy(faces = it)
