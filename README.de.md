@@ -20,6 +20,8 @@ Version **0.3.8** verarbeitet X20-Antworten, die bereits bei der ersten Kompatib
 
 Version **0.3.9** liest JieLi-Vorlagen und die maximale Paketgröße der Uhr, wenn die alte Zifferblattabfrage leer bleibt.
 
+Version **0.3.10** verwendet wie Iowofit 20 ms Abstand zwischen Dateifragmenten und meldet den Grund für Übertragungsabbrüche.
+
 UnboundWatch 0.3 ist eine unabhängige Android-App für die Blackview X20. Bluetooth-Synchronisierung, Diagramme und Verlauf funktionieren offline ohne Konto. Wetter, Zifferblattvorschau, Updatesuche und Home Assistant benötigen eine Netzwerkverbindung.
 
 **Gerätetest** — Die vorherige Version zeigte Akkustand und Schritte auf einer X20 mit `MOY-J602-2.0.0` an. Neue Befehle, Maßeinheiten und Ersteinrichtung müssen noch getestet werden.

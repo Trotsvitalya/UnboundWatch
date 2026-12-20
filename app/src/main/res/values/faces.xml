@@ -35,4 +35,7 @@
     <string name="face_install_link">The connected watch has no compatible Bluetooth file transfer channel.</string>
     <string name="face_install_preflight_timeout">The watch did not finish the compatibility check. The file was never sent.</string>
     <string name="face_install_too_large">This watch face exceeds the file size allowed by the watch. The file was never sent.</string>
+    <string name="face_install_incomplete">The watch stopped requesting blocks before the whole file was sent.</string>
+    <string name="face_install_checksum">The watch reported a different file checksum. Installation stopped.</string>
+    <string name="face_install_rejected">The watch received the file and declined to install the face.</string>
 </resources>

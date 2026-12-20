@@ -106,6 +106,8 @@ class WatchModel(private val app: Application) {
     private val queue = ArrayDeque<Operation>()
     private var active: Operation? = null
     private var faceUpload: FaceUpload? = null
+    private var faceWriteAfter = 0L
+    private var faceBytesWritten = 0
     private val faceReplies = ArrayDeque<Pair<Int, ByteArray>>()
     private val faceDeadline = Runnable {
         val upload = faceUpload ?: return@Runnable
@@ -421,7 +423,7 @@ class WatchModel(private val app: Application) {
 
     fun diagnostics() =
         (listOf(
-                "UnboundWatch 0.3.9 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
+                "UnboundWatch 0.3.10 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
             ) +
                 state.info.filterKeys { it in listOf("2a26", "2a28") }.values +
                 state.services +
@@ -472,6 +474,8 @@ class WatchModel(private val app: Application) {
         faceResult = null
         facePhase = upload.phase
         facePercent = 0
+        faceWriteAfter = 0L
+        faceBytesWritten = 0
         state = state.copy(busy = true)
         trace("Face upload preflight · ${file.size} B")
         advanceFace(upload.start())
@@ -507,6 +511,9 @@ class WatchModel(private val app: Application) {
                 val channel = faceData ?: return fail(R.string.command_failed)
                 val capacity = link.capacity
                 if (!link.canWrite || capacity <= 20) return fail(R.string.command_failed)
+                if (step.index < 2 || step.index % 4 == 0 || step.repeat > 0) {
+                    trace("Face block ${step.index} · ${step.data.size} B · repeat ${step.repeat}")
+                }
                 var start = 0
                 while (start < step.data.size) {
                     val end = minOf(step.data.size, start + capacity)
@@ -521,6 +528,7 @@ class WatchModel(private val app: Application) {
                 }
             }
             is FaceUpload.Step.End -> {
+                step.detail?.let { trace("Face transfer result · $it") }
                 val control = tx
                 if (control != null && step.stop != null && upload.started) {
                     queue.add(
@@ -542,7 +550,9 @@ class WatchModel(private val app: Application) {
         facePhase = null
         faceResult = result
         faceReplies.clear()
-        trace("Face upload · ${result.name}")
+        trace("Face upload · ${result.name} · $faceBytesWritten B written")
+        faceBytesWritten = 0
+        faceWriteAfter = 0L
         if (result == FaceUpload.Result.INSTALLED) {
             state = state.copy(faces = null, activeFace = null)
             val gatt = connection
@@ -680,7 +690,8 @@ class WatchModel(private val app: Application) {
         val g = connection ?: return
         if (active != null) return
         handler.removeCallbacks(next)
-        val wait = pacer.waitMs(SystemClock.elapsedRealtime())
+        val now = SystemClock.elapsedRealtime()
+        val wait = maxOf(pacer.waitMs(now), faceWriteAfter - now)
         if (wait > 0) {
             state = state.copy(busy = true)
             handler.postDelayed(next, wait)
@@ -778,12 +789,18 @@ class WatchModel(private val app: Application) {
         if (op.rawFace == null || status != 0) trace("$id · GATT $status")
         if (op.faceTraffic) {
             if (status != 0) return fail(R.string.command_failed)
+            op.rawFace?.let {
+                faceBytesWritten += it.size
+                // Match the stock sender's callback spacing. Incoming notifications
+                // can also wake the queue, so enforce this in pump as well.
+                faceWriteAfter = SystemClock.elapsedRealtime() + 20
+            }
             if (faceUpload != null) {
                 handler.removeCallbacks(faceDeadline)
                 handler.postDelayed(faceDeadline, 30_000)
             }
             op.written?.invoke()
-            handler.postDelayed(next, if (op.rawFace != null) 15 else 25)
+            handler.postDelayed(next, if (op.rawFace != null) 20 else 25)
             return
         }
         if (op.negotiate && (status != 0 || link.capacity <= 20)) {
@@ -1016,8 +1033,10 @@ class WatchModel(private val app: Application) {
                 code == 0xb4 && data.size >= 2 && data[0].u() == 2 ->
                     trace("Face install result · ${data[1].u()}")
             }
-            if (faceReplies.size >= 8) stopFaceUpload(upload.interrupted())
-            else {
+            if (faceReplies.size >= 8) {
+                trace("Face reply queue exceeded · ${upload.phase.name}")
+                stopFaceUpload(upload.interrupted())
+            } else {
                 faceReplies.add(code to data.copyOf())
                 handler.post(next)
             }

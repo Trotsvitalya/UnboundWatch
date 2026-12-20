@@ -5,6 +5,28 @@ import org.junit.Test
 
 class FaceUploadTest {
     @Test
+    fun vendorChecksumMatchesAnIndependentCrc16Vector() {
+        assertEquals(0xb798, faceChecksum("123456789".encodeToByteArray()))
+    }
+
+    @Test
+    fun acceptsBlockRequestsWithTrailingMetadataAndReportsInstallRejection() {
+        val data = fixture()
+        val (upload, file) = ready(data, 10_240)
+        val block = upload.receive(0x74, bytes(0, 0, 7, 0)) as FaceUpload.Step.Block
+        assertEquals(0, block.index)
+        assertArrayEquals(data, block.data)
+        assertTrue(
+            upload.receive(0x74, bytes(255, 255, file.checksum, file.checksum ushr 8))
+                is FaceUpload.Step.Command
+        )
+        val end = upload.receive(0xb4, bytes(2, 1)) as FaceUpload.Step.End
+        assertEquals(FaceUpload.Result.DEVICE_REJECTED, end.result)
+        assertEquals("status 1", end.detail)
+        assertNull(end.stop)
+    }
+
+    @Test
     fun emptyLegacyReplyUsesJieliSupportQueryBeforeAnnouncingFile() {
         val data = fixture()
         val upload = FaceUpload(X20FacePackage.read(data)!!)
@@ -198,13 +220,15 @@ class FaceUploadTest {
         var stop =
             early.receive(0x74, bytes(255, 255, expected.checksum, expected.checksum ushr 8))
                 as FaceUpload.Step.End
-        assertEquals(FaceUpload.Result.FAILED, stop.result)
+        assertEquals(FaceUpload.Result.INCOMPLETE, stop.result)
+        assertTrue(stop.detail!!.contains("0/${data.size}"))
         assertArrayEquals(Protocol.command(0x74, 255, 255, 255, 255), stop.stop)
         val (bad, _) = ready(data, 4096)
         bad.receive(0x74, bytes(0, 0))
         val wrong = expected.checksum xor 1
         stop = bad.receive(0x74, bytes(255, 255, wrong, wrong ushr 8)) as FaceUpload.Step.End
-        assertEquals(FaceUpload.Result.FAILED, stop.result)
+        assertEquals(FaceUpload.Result.CHECKSUM_MISMATCH, stop.result)
+        assertTrue(stop.detail!!.contains(wrong.toString(16)))
         assertArrayEquals(Protocol.command(0x74, 255, 255, 255, 255), stop.stop)
     }
 

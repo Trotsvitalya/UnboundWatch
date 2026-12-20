@@ -35,4 +35,7 @@
     <string name="face_install_link">Połączony zegarek nie ma zgodnego kanału Bluetooth do przesyłania plików.</string>
     <string name="face_install_preflight_timeout">Zegarek nie zakończył sprawdzania zgodności. Plik nie został wysłany.</string>
     <string name="face_install_too_large">Tarcza przekracza rozmiar pliku dopuszczany przez zegarek. Plik nie został wysłany.</string>
+    <string name="face_install_incomplete">Zegarek przestał żądać bloków przed zakończeniem przesyłania.</string>
+    <string name="face_install_checksum">Suma kontrolna zegarka jest inna. Instalacja została przerwana.</string>
+    <string name="face_install_rejected">Zegarek odebrał plik i odrzucił instalację tarczy.</string>
 </resources>

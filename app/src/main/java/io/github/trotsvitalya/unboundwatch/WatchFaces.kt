@@ -296,6 +296,9 @@ private fun FaceTransferStatus(w: WatchModel) {
             FaceUpload.Result.INCOMPATIBLE -> R.string.face_install_incompatible
             FaceUpload.Result.TOO_LARGE -> R.string.face_install_too_large
             FaceUpload.Result.PREFLIGHT_TIMEOUT -> R.string.face_install_preflight_timeout
+            FaceUpload.Result.INCOMPLETE -> R.string.face_install_incomplete
+            FaceUpload.Result.CHECKSUM_MISMATCH -> R.string.face_install_checksum
+            FaceUpload.Result.DEVICE_REJECTED -> R.string.face_install_rejected
             FaceUpload.Result.FAILED -> R.string.face_install_failed
             FaceUpload.Result.CANCELLED -> R.string.face_install_cancelled
             FaceUpload.Result.INSTALLED -> R.string.face_install_done

@@ -20,6 +20,8 @@ W **0.3.8** obsłużono odpowiedź X20 podającą rozmiar bloku przy pierwszym s
 
 W **0.3.9** aplikacja odczytuje szablony JieLi i limit rozmiaru pakietu, jeśli starsze zapytanie o tarcze zwraca pustą odpowiedź.
 
+W **0.3.10** odstęp między fragmentami wynosi 20 ms, tak jak w Iowofit, a aplikacja pokazuje przyczynę przerwania transferu.
+
 UnboundWatch 0.3 to niezależna aplikacja na Androida do zegarka Blackview X20. Synchronizacja Bluetooth, wykresy i historia działają bez konta i internetu. Pogoda, katalog tarcz, sprawdzanie aktualizacji i Home Assistant wymagają sieci.
 
 **Test urządzenia** — poprzednia wersja odczytała baterię i kroki na X20 z oprogramowaniem `MOY-J602-2.0.0`. Nowe polecenia, jednostki i pierwsza konfiguracja wymagają sprawdzenia.

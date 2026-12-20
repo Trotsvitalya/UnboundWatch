@@ -103,6 +103,9 @@ internal class FaceUpload(private val file: X20FacePackage) {
         INCOMPATIBLE,
         TOO_LARGE,
         PREFLIGHT_TIMEOUT,
+        INCOMPLETE,
+        CHECKSUM_MISMATCH,
+        DEVICE_REJECTED,
         FAILED,
         CANCELLED,
         INSTALLED,
@@ -112,9 +115,13 @@ internal class FaceUpload(private val file: X20FacePackage) {
     sealed interface Step {
         data class Command(val frame: ByteArray) : Step
 
-        data class Block(val data: ByteArray) : Step
+        data class Block(val index: Int, val repeat: Int, val data: ByteArray) : Step
 
-        data class End(val result: Result, val stop: ByteArray? = null) : Step
+        data class End(
+            val result: Result,
+            val stop: ByteArray? = null,
+            val detail: String? = null,
+        ) : Step
     }
 
     var phase = Phase.DEVICE
@@ -128,6 +135,9 @@ internal class FaceUpload(private val file: X20FacePackage) {
     private var servedBytes = 0
     val percent
         get() = (servedBytes * 100 / file.size).coerceAtMost(100)
+
+    val totalBytes
+        get() = file.size
 
     val canCancel
         get() = phase != Phase.INSTALL && phase != Phase.END
@@ -177,42 +187,50 @@ internal class FaceUpload(private val file: X20FacePackage) {
                 if (code == 0xba && data.size == 3 && data[0].u() == 1) {
                     val size = data.le16(1)
                     if (size != blockSize && (servedBytes > 0 || !setBlockSize(size)))
-                        return end(Result.FAILED)
+                        return end(Result.FAILED, "block size changed from $blockSize to $size")
                     return null
                 }
                 if (code != 0x74) return null
-                if (data.size < 2) return end(Result.FAILED)
+                if (data.size !in 2..4)
+                    return end(Result.FAILED, "unexpected reply length ${data.size}")
                 val block = (data[0].u() shl 8) or data[1].u()
                 if (block == 0xffff) {
-                    if (
-                        data.size != 4 || data.le16(2) != file.checksum || servedBytes != file.size
-                    ) {
-                        return end(Result.FAILED)
-                    }
+                    if (data.size != 4)
+                        return end(Result.FAILED, "checksum reply length ${data.size}")
+                    val actual = data.le16(2)
+                    val detail =
+                        "bytes $servedBytes/${file.size}, checksum watch=${actual.toString(16)}, app=${file.checksum.toString(16)}"
+                    if (servedBytes != file.size) return end(Result.INCOMPLETE, detail)
+                    if (actual != file.checksum) return end(Result.CHECKSUM_MISMATCH, detail)
                     phase = Phase.INSTALL
                     Step.Command(Protocol.command(0x74, 0, 0, 0, 0))
                 } else {
-                    if (data.size != 2 || block !in served.indices || served[block] >= 3)
-                        return end(Result.FAILED)
+                    // The companion decodes only the first two bytes of a block request.
+                    if (block !in served.indices)
+                        return end(Result.FAILED, "invalid block $block of ${served.size}")
+                    if (served[block] >= 3) return end(Result.FAILED, "repeated block $block")
                     val chunk = file.block(block, blockSize)
-                    if (served[block]++ == 0) servedBytes += chunk.size
-                    Step.Block(chunk)
+                    val repeat = served[block]++
+                    if (repeat == 0) servedBytes += chunk.size
+                    Step.Block(block, repeat, chunk)
                 }
             }
             Phase.INSTALL -> {
                 if (code != 0xb4 || data.size < 2 || data[0].u() != 2) return null
-                end(if (data[1].u() == 0) Result.INSTALLED else Result.FAILED)
+                val status = data[1].u()
+                if (status == 0) end(Result.INSTALLED)
+                else end(Result.DEVICE_REJECTED, "status $status")
             }
             Phase.END -> null
         }
     }
 
-    fun end(result: Result): Step.End {
+    fun end(result: Result, detail: String? = null): Step.End {
         val stop =
             if (started && phase == Phase.RECEIVE) Protocol.command(0x74, 255, 255, 255, 255)
             else null
         phase = Phase.END
-        return Step.End(result, stop)
+        return Step.End(result, stop, detail)
     }
 
     fun interrupted() = if (phase == Phase.INSTALL) Result.UNCONFIRMED else Result.FAILED

@@ -35,4 +35,7 @@
     <string name="face_install_link">Die verbundene Uhr hat keinen kompatiblen Bluetooth-Dateikanal.</string>
     <string name="face_install_preflight_timeout">Die Uhr hat die Kompatibilitätsprüfung nicht abgeschlossen. Die Datei wurde nicht übertragen.</string>
     <string name="face_install_too_large">Das Zifferblatt überschreitet die von der Uhr erlaubte Dateigröße. Die Datei wurde nicht übertragen.</string>
+    <string name="face_install_incomplete">Die Uhr hat vor dem vollständigen Empfang keine weiteren Blöcke angefordert.</string>
+    <string name="face_install_checksum">Die Prüfsumme der Uhr stimmt nicht überein. Die Installation wurde beendet.</string>
+    <string name="face_install_rejected">Die Uhr hat die Datei empfangen und die Installation abgelehnt.</string>
 </resources>
