@@ -1,0 +1,29 @@
+<resources>
+    <string name="language">Language</string>
+    <string name="system_language">System default</string>
+    <string name="battery">Battery</string>
+    <string name="scan">Find my watch</string>
+    <string name="stop">Stop scanning</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="refresh">Refresh</string>
+    <string name="nearby">Nearby devices</string>
+    <string name="unknown">Unnamed device</string>
+    <string name="idle">Keep your X20 nearby and select it from the list.</string>
+    <string name="scanning">Searching for nearby Bluetooth devices…</string>
+    <string name="choose">Select your watch to read its battery level.</string>
+    <string name="empty">No devices found. Wake the watch and try again.</string>
+    <string name="connecting">Connecting…</string>
+    <string name="discovering">Checking watch services…</string>
+    <string name="reading">Reading battery level…</string>
+    <string name="updated">Last read at %1$s</string>
+    <string name="permission">Allow Bluetooth access in app settings to find your watch.</string>
+    <string name="location">On this Android version, allow location access and turn on location to scan for Bluetooth devices.</string>
+    <string name="bluetooth_off">Turn on Bluetooth and try again.</string>
+    <string name="scan_error">Scan failed. Wait a few seconds and try again.</string>
+    <string name="lost">Connection lost. Move the watch closer and try again.</string>
+    <string name="timeout">The watch did not respond in time.</string>
+    <string name="unsupported">No readable battery service found.</string>
+    <string name="read_error">Could not read the battery. Try reconnecting.</string>
+    <string name="services">Bluetooth services (%1$d)</string>
+    <string name="settings">Settings</string>
+</resources>

@@ -1,0 +1,29 @@
+<resources>
+    <string name="language">Idioma</string>
+    <string name="system_language">Idioma del sistema</string>
+    <string name="battery">Batería</string>
+    <string name="scan">Buscar mi reloj</string>
+    <string name="stop">Detener búsqueda</string>
+    <string name="disconnect">Desconectar</string>
+    <string name="refresh">Actualizar</string>
+    <string name="nearby">Dispositivos cercanos</string>
+    <string name="unknown">Sin nombre</string>
+    <string name="idle">Mantén el X20 cerca y selecciónalo en la lista.</string>
+    <string name="scanning">Buscando dispositivos Bluetooth cercanos…</string>
+    <string name="choose">Elige tu reloj para ver la batería.</string>
+    <string name="empty">No se encontraron dispositivos. Activa la pantalla del reloj e inténtalo de nuevo.</string>
+    <string name="connecting">Conectando…</string>
+    <string name="discovering">Consultando servicios del reloj…</string>
+    <string name="reading">Leyendo la batería…</string>
+    <string name="updated">Última lectura a las %1$s</string>
+    <string name="permission">Permite el acceso a Bluetooth en los ajustes de la aplicación para buscar tu reloj.</string>
+    <string name="location">En esta versión de Android, concede el permiso de ubicación y activa la ubicación para buscar dispositivos Bluetooth.</string>
+    <string name="bluetooth_off">Activa Bluetooth e inténtalo de nuevo.</string>
+    <string name="scan_error">Error de búsqueda. Espera unos segundos y vuelve a intentarlo.</string>
+    <string name="lost">Se perdió la conexión. Acerca el reloj e inténtalo de nuevo.</string>
+    <string name="timeout">El reloj no respondió a tiempo.</string>
+    <string name="unsupported">No se encontró un servicio de batería legible.</string>
+    <string name="read_error">No se pudo leer la batería. Vuelve a conectarte.</string>
+    <string name="services">Servicios Bluetooth (%1$d)</string>
+    <string name="settings">Ajustes</string>
+</resources>

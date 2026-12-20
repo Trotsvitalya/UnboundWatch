@@ -1,0 +1,29 @@
+<resources>
+    <string name="language">Мова</string>
+    <string name="system_language">Мова системи</string>
+    <string name="battery">Заряд</string>
+    <string name="scan">Знайти годинник</string>
+    <string name="stop">Зупинити пошук</string>
+    <string name="disconnect">Від’єднати</string>
+    <string name="refresh">Оновити</string>
+    <string name="nearby">Пристрої поруч</string>
+    <string name="unknown">Без назви</string>
+    <string name="idle">Тримайте X20 поруч і виберіть його зі списку.</string>
+    <string name="scanning">Пошук Bluetooth-пристроїв поблизу…</string>
+    <string name="choose">Виберіть годинник, щоб перевірити заряд.</string>
+    <string name="empty">Пристроїв не знайдено. Увімкніть екран годинника й повторіть пошук.</string>
+    <string name="connecting">Підключення…</string>
+    <string name="discovering">Перевірка сервісів годинника…</string>
+    <string name="reading">Зчитування заряду…</string>
+    <string name="updated">Останнє зчитування о %1$s</string>
+    <string name="permission">Дозвольте доступ до Bluetooth у налаштуваннях застосунку, щоб знайти годинник.</string>
+    <string name="location">На цій версії Android для пошуку Bluetooth-пристроїв надайте доступ до геоданих та ввімкніть геолокацію.</string>
+    <string name="bluetooth_off">Увімкніть Bluetooth і спробуйте ще раз.</string>
+    <string name="scan_error">Пошук не вдався. Зачекайте кілька секунд і повторіть.</string>
+    <string name="lost">З’єднання втрачено. Наблизьте годинник і повторіть спробу.</string>
+    <string name="timeout">Час очікування відповіді годинника минув.</string>
+    <string name="unsupported">Не знайдено доступного для читання сервісу батареї.</string>
+    <string name="read_error">Не вдалося прочитати заряд. Підключіться повторно.</string>
+    <string name="services">Сервіси Bluetooth (%1$d)</string>
+    <string name="settings">Налаштування</string>
+</resources>

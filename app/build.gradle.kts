@@ -15,6 +15,7 @@ android {
         versionName = "0.2.0-dev"
         resourceConfigurations += listOf("en", "uk", "de", "fr", "es")
     }
+    bundle { language { enableSplit = false } }
     buildFeatures { compose = true }
     composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
     compileOptions {

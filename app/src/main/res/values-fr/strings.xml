@@ -1,0 +1,29 @@
+<resources>
+    <string name="language">Langue</string>
+    <string name="system_language">Langue du système</string>
+    <string name="battery">Batterie</string>
+    <string name="scan">Rechercher ma montre</string>
+    <string name="stop">Arrêter la recherche</string>
+    <string name="disconnect">Déconnecter</string>
+    <string name="refresh">Actualiser</string>
+    <string name="nearby">Appareils à proximité</string>
+    <string name="unknown">Appareil sans nom</string>
+    <string name="idle">Gardez votre X20 à proximité et sélectionnez-la dans la liste.</string>
+    <string name="scanning">Recherche des appareils Bluetooth à proximité…</string>
+    <string name="choose">Sélectionnez votre montre pour voir son niveau de batterie.</string>
+    <string name="empty">Aucun appareil détecté. Réveillez la montre et réessayez.</string>
+    <string name="connecting">Connexion en cours…</string>
+    <string name="discovering">Vérification des services de la montre…</string>
+    <string name="reading">Lecture du niveau de batterie…</string>
+    <string name="updated">Dernière lecture à %1$s</string>
+    <string name="permission">Autorisez l’accès Bluetooth dans les paramètres de l’application pour rechercher votre montre.</string>
+    <string name="location">Sur cette version d’Android, autorisez et activez la localisation pour rechercher des appareils Bluetooth.</string>
+    <string name="bluetooth_off">Activez le Bluetooth et réessayez.</string>
+    <string name="scan_error">Échec de la recherche. Patientez quelques secondes et réessayez.</string>
+    <string name="lost">Connexion perdue. Rapprochez la montre et réessayez.</string>
+    <string name="timeout">La montre n’a pas répondu à temps.</string>
+    <string name="unsupported">Aucun service de batterie accessible en lecture.</string>
+    <string name="read_error">Lecture de la batterie impossible. Reconnectez la montre.</string>
+    <string name="services">Services Bluetooth (%1$d)</string>
+    <string name="settings">Paramètres</string>
+</resources>

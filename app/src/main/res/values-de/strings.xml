@@ -1,0 +1,29 @@
+<resources>
+    <string name="language">Sprache</string>
+    <string name="system_language">Systemsprache</string>
+    <string name="battery">Akkustand</string>
+    <string name="scan">Meine Uhr suchen</string>
+    <string name="stop">Suche beenden</string>
+    <string name="disconnect">Trennen</string>
+    <string name="refresh">Aktualisieren</string>
+    <string name="nearby">Geräte in der Nähe</string>
+    <string name="unknown">Unbenanntes Gerät</string>
+    <string name="idle">Halte die X20 in der Nähe und wähle sie aus der Liste aus.</string>
+    <string name="scanning">Bluetooth-Geräte in der Nähe werden gesucht…</string>
+    <string name="choose">Wähle deine Uhr aus, um den Akkustand zu prüfen.</string>
+    <string name="empty">Keine Geräte gefunden. Aktiviere das Display der Uhr und suche erneut.</string>
+    <string name="connecting">Verbindung wird hergestellt…</string>
+    <string name="discovering">Dienste der Uhr werden geprüft…</string>
+    <string name="reading">Akkustand wird gelesen…</string>
+    <string name="updated">Zuletzt gelesen um %1$s</string>
+    <string name="permission">Erlaube den Bluetooth-Zugriff in den App-Einstellungen, um deine Uhr zu finden.</string>
+    <string name="location">Erlaube auf dieser Android-Version den Standortzugriff und aktiviere den Standort für die Bluetooth-Suche.</string>
+    <string name="bluetooth_off">Aktiviere Bluetooth und versuche es erneut.</string>
+    <string name="scan_error">Suche fehlgeschlagen. Warte kurz und versuche es erneut.</string>
+    <string name="lost">Verbindung verloren. Halte die Uhr näher ans Telefon und versuche es erneut.</string>
+    <string name="timeout">Die Uhr hat nicht rechtzeitig geantwortet.</string>
+    <string name="unsupported">Kein lesbarer Akkudienst gefunden.</string>
+    <string name="read_error">Akkustand konnte nicht gelesen werden. Verbinde die Uhr erneut.</string>
+    <string name="services">Bluetooth-Dienste (%1$d)</string>
+    <string name="settings">Einstellungen</string>
+</resources>
