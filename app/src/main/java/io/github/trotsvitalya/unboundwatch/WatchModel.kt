@@ -17,6 +17,7 @@ import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.text.SimpleDateFormat
@@ -133,6 +134,19 @@ class WatchModel(private val app: Application) {
     internal var sleepRevision by mutableIntStateOf(0)
         private set
 
+    internal var importingSleep by mutableStateOf(false)
+        private set
+
+    internal var importedSleepCount by mutableStateOf<Int?>(null)
+        private set
+
+    internal val vitalMinutes = mutableStateMapOf<TimedVital, Int>()
+    internal var pendingVitalSettings by mutableStateOf<TimedVital?>(null)
+        private set
+
+    internal var importingVital by mutableStateOf<TimedVital?>(null)
+        private set
+
     var walkRevision by mutableIntStateOf(0)
         private set
 
@@ -227,6 +241,20 @@ class WatchModel(private val app: Application) {
     private var synced = false
     private var lastPulse = 0L
     private var heartPage = -1
+    private var sleepHistory: SleepHistorySync? = null
+    private val sleepHistoryEnd = Runnable { finishSleepHistory() }
+    private var desiredVitalMinutes: Int? = null
+    private val vitalSettingsEnd = Runnable {
+        pendingVitalSettings = null
+        desiredVitalMinutes = null
+        notice = R.string.vital_no_confirmation
+    }
+    private var timedVitalHistory: TimedVitalHistory? = null
+    private val vitalHistoryEnd = Runnable {
+        timedVitalHistory = null
+        importingVital = null
+        notice = R.string.vital_no_history_reply
+    }
     private val stopPulse = Runnable {
         if (state.commands) send(Protocol.command(109, 255), silent = true)
     }
@@ -395,14 +423,17 @@ class WatchModel(private val app: Application) {
         }
     }
 
-    fun reload(records: List<Point> = emptyList(), sleepTransitions: ByteArray? = null) {
+    fun reload(
+        records: List<Point> = emptyList(),
+        sleepTransitions: Map<LocalDate, ByteArray> = emptyMap(),
+    ) {
         db.executor.execute {
             runCatching {
                     if (records.isNotEmpty()) db.insert(records, sleepTransitions)
                     val result = db.overview()
                     handler.post {
                         history = result
-                        if (sleepTransitions != null) sleepRevision++
+                        if (sleepTransitions.isNotEmpty()) sleepRevision++
                     }
                 }
                 .onFailure { handler.post { notice = R.string.io_error } }
@@ -430,7 +461,7 @@ class WatchModel(private val app: Application) {
 
     fun diagnostics() =
         (listOf(
-                "UnboundWatch 0.3.11 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
+                "UnboundWatch 0.3.12 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
             ) +
                 state.info.filterKeys { it in listOf("2a26", "2a28") }.values +
                 state.services +
@@ -691,6 +722,117 @@ class WatchModel(private val app: Application) {
     fun heartHistory() {
         heartPage = 0
         send(Protocol.command(54, 0))
+    }
+
+    internal fun importPastSleep() {
+        if (sleepHistory != null) return
+        val request = SleepHistorySync(sleepDate(LocalDateTime.now()))
+        sleepHistory = request
+        importingSleep = true
+        importedSleepCount = null
+        if (
+            !send(
+                *request.requests(),
+                written = {
+                    if (sleepHistory === request) handler.postDelayed(sleepHistoryEnd, 6000)
+                },
+            )
+        ) {
+            sleepHistory = null
+            importingSleep = false
+        }
+    }
+
+    private fun finishSleepHistory() {
+        val request = sleepHistory ?: return
+        sleepHistory = null
+        importingSleep = false
+        handler.removeCallbacks(sleepHistoryEnd)
+        val nights = request.readings()
+        val zone = ZoneId.systemDefault()
+        val readings = nights.flatMap { (date, night) -> sleepReadings(date, zone, night.timeline) }
+        importedSleepCount = nights.size
+        if (readings.isNotEmpty()) reload(readings, nights.mapValues { it.value.transitions })
+    }
+
+    private fun sleepReadings(date: LocalDate, zone: ZoneId, timeline: SleepTimeline): List<Point> {
+        val summary = timeline.summary
+        val end = LocalTime.ofSecondOfDay((timeline.end % 1440) * 60L)
+        val at = date.atTime(end).atZone(zone).toInstant().toEpochMilli()
+        return listOf(
+            Point("sleep", at, summary.total),
+            Point("light", at, summary.light),
+            Point("deep", at, summary.deep),
+            Point("rem", at, summary.rem),
+        )
+    }
+
+    internal fun readVitalSchedule(vital: TimedVital, minutes: Int? = null) {
+        if (pendingVitalSettings != null || (minutes != null && vital !in vitalMinutes)) return
+        val commands =
+            listOfNotNull(minutes?.let(vital::setInterval), Protocol.command(vital.settingsCode))
+        pendingVitalSettings = vital
+        desiredVitalMinutes = minutes
+        if (
+            send(
+                *commands.toTypedArray(),
+                written = {
+                    if (pendingVitalSettings == vital) handler.postDelayed(vitalSettingsEnd, 6000)
+                },
+            )
+        )
+            return
+        pendingVitalSettings = null
+        desiredVitalMinutes = null
+    }
+
+    private fun receiveVitalSettings(code: Int, data: ByteArray) {
+        val vital = pendingVitalSettings ?: return
+        if (vital.settingsCode != code) return
+        val minutes = vital.interval(data) ?: return
+        val confirmed = desiredVitalMinutes == null || desiredVitalMinutes == minutes
+        vitalMinutes[vital] = minutes
+        pendingVitalSettings = null
+        desiredVitalMinutes = null
+        handler.removeCallbacks(vitalSettingsEnd)
+        if (!confirmed) notice = R.string.vital_no_confirmation
+    }
+
+    internal fun importTimedVital(vital: TimedVital) {
+        if (timedVitalHistory != null) return
+        val zone = ZoneId.systemDefault()
+        val request = TimedVitalHistory(vital, LocalDate.now(zone), zone)
+        timedVitalHistory = request
+        importingVital = vital
+        if (
+            !send(
+                request.request(),
+                written = {
+                    if (
+                        timedVitalHistory === request && request.dayOffset == 0 && request.page == 0
+                    )
+                        handler.postDelayed(vitalHistoryEnd, 6000)
+                },
+            )
+        ) {
+            timedVitalHistory = null
+            importingVital = null
+        }
+    }
+
+    private fun receiveTimedVital(code: Int, data: ByteArray, now: Long) {
+        val request = timedVitalHistory ?: return
+        if (request.vital.historyCode != code) return
+        val reply = request.vital.readPage(data) ?: return
+        val readings = request.receive(reply, now) ?: return
+        handler.removeCallbacks(vitalHistoryEnd)
+        if (readings.isNotEmpty()) reload(readings)
+        if (request.dayOffset <= 1 && send(request.request(), silent = true)) {
+            handler.postDelayed(vitalHistoryEnd, 6000)
+        } else {
+            timedVitalHistory = null
+            importingVital = null
+        }
     }
 
     private val next = Runnable { guarded { pump() } }
@@ -1096,18 +1238,20 @@ class WatchModel(private val app: Application) {
                     handler.removeCallbacks(stopOxygen)
                     reload(listOf(Point("oxygen", now, first)))
                 }
+            0x2f,
+            0x8e -> receiveVitalSettings(code, data)
             50 ->
-                Protocol.sleepTimeline(data)?.summary?.let {
-                    reload(
-                        listOf(
-                            Point("sleep", now, it.total),
-                            Point("light", now, it.light),
-                            Point("deep", now, it.deep),
-                            Point("rem", now, it.rem),
-                        ),
-                        sleepTransitions = data,
-                    )
+                Protocol.sleepTimeline(data)?.let { timeline ->
+                    val zone = ZoneId.systemDefault()
+                    val date = sleepDate(Instant.ofEpochMilli(now).atZone(zone).toLocalDateTime())
+                    reload(sleepReadings(date, zone, timeline), mapOf(date to data))
                 }
+            0x33 -> sleepHistory?.receive(code, data)
+            0x3c,
+            0xb6 -> {
+                if (code == 0xb6) sleepHistory?.receive(code, data)
+                receiveTimedVital(code, data, now)
+            }
             188 ->
                 Protocol.sleep(data, nap = true)?.let {
                     reload(listOf(Point("nap", now, it.total)))
@@ -1156,13 +1300,27 @@ class WatchModel(private val app: Application) {
 
     fun reset() {
         stopRadio()
+        finishSleepHistory()
+        importingVital = null
+        timedVitalHistory = null
+        pendingVitalSettings = null
+        vitalMinutes.clear()
+        desiredVitalMinutes = null
         faceUpload?.let {
             trace("Face link closed · ${it.phase.name} · ${it.percent}%")
             finishFace(it.interrupted())
         }
-        listOf(deadline, next, reconnect, stopPulse, stopOxygen, faceDeadline).forEach {
-            handler.removeCallbacks(it)
-        }
+        listOf(
+                deadline,
+                next,
+                reconnect,
+                stopPulse,
+                stopOxygen,
+                faceDeadline,
+                vitalSettingsEnd,
+                vitalHistoryEnd,
+            )
+            .forEach { handler.removeCallbacks(it) }
         val old = connection
         connection = null
         level = null

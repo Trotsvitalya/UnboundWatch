@@ -1,0 +1,22 @@
+<resources>
+    <string name="sleep_sync_past">Synchronizuj poprzednie noce</string>
+    <string name="sleep_syncing">Odczytywanie poprzednich nocy z zegarka…</string>
+    <string name="sleep_no_past">Zegarek nie zwrócił danych z poprzednich nocy.</string>
+    <string name="sleep_imported">Zaimportowane noce · %1$d</string>
+    <string name="sleep_stage_total">Łączny czas w tej fazie · %1$s</string>
+    <string name="health_readings">Pomiary</string>
+    <string name="pulse_schedule">Automatyczny pomiar tętna</string>
+    <string name="pulse_schedule_hint">Zegarek mierzy tętno samodzielnie. Zsynchronizuj, aby zaimportować zapisane pomiary.</string>
+    <string name="vital_read_settings">Odczytaj interwał z zegarka</string>
+    <string name="vital_checking">Sprawdzanie ustawień zegarka…</string>
+    <string name="vital_off">Wyłączone</string>
+    <string name="vital_every">Co %1$d min</string>
+    <string name="pulse_import">Synchronizuj zapisane tętno</string>
+    <string name="pulse_bpm">%1$d ud./min</string>
+    <string name="oxygen_schedule">Automatyczny pomiar SpO₂</string>
+    <string name="oxygen_schedule_hint">Po włączeniu harmonogramu zegarek mierzy SpO₂ co 30 minut.</string>
+    <string name="oxygen_import">Synchronizuj zapisane pomiary SpO₂</string>
+    <string name="vital_importing">Odczytywanie zapisanych pomiarów…</string>
+    <string name="vital_no_confirmation">Zegarek nie potwierdził interwału pomiaru.</string>
+    <string name="vital_no_history_reply">Zegarek nie zwrócił żądanych pomiarów.</string>
+</resources>

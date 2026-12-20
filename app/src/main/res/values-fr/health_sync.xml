@@ -1,0 +1,22 @@
+<resources>
+    <string name="sleep_sync_past">Synchroniser les nuits précédentes</string>
+    <string name="sleep_syncing">Lecture des nuits précédentes sur la montre…</string>
+    <string name="sleep_no_past">La montre n’a renvoyé aucune nuit précédente.</string>
+    <string name="sleep_imported">Nuits importées · %1$d</string>
+    <string name="sleep_stage_total">Durée totale de cette phase · %1$s</string>
+    <string name="health_readings">Mesures</string>
+    <string name="pulse_schedule">Mesure programmée du pouls</string>
+    <string name="pulse_schedule_hint">La montre mesure le pouls de façon autonome. Synchronisez pour importer les mesures enregistrées.</string>
+    <string name="vital_read_settings">Lire l’intervalle de la montre</string>
+    <string name="vital_checking">Vérification du réglage sur la montre…</string>
+    <string name="vital_off">Désactivé</string>
+    <string name="vital_every">Toutes les %1$d min</string>
+    <string name="pulse_import">Synchroniser le pouls enregistré</string>
+    <string name="pulse_bpm">%1$d bpm</string>
+    <string name="oxygen_schedule">Mesure programmée de la SpO₂</string>
+    <string name="oxygen_schedule_hint">La montre mesure la SpO₂ toutes les 30 minutes si la programmation est activée.</string>
+    <string name="oxygen_import">Synchroniser la SpO₂ enregistrée</string>
+    <string name="vital_importing">Lecture des mesures enregistrées…</string>
+    <string name="vital_no_confirmation">La montre n’a pas confirmé l’intervalle de mesure.</string>
+    <string name="vital_no_history_reply">La montre n’a pas renvoyé les mesures demandées.</string>
+</resources>

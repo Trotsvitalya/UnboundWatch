@@ -24,6 +24,8 @@ La versión **0.3.10** usa la pausa de 20 ms de Iowofit entre fragmentos e indic
 
 La versión **0.3.11** añade una cronología de las fases en **Salud → Sueño**. Toca una fase para ver su horario y duración o revisa las noches sincronizadas. También corrige el orden de los bytes de la suma de comprobación que envía el X20 con revisión `JLQFNIPC1.0` al instalar una esfera.
 
+La versión **0.3.12** solicita al reloj hasta seis noches anteriores y muestra los detalles de cada fase del sueño y registro de salud. En **Salud**, lee el intervalo del reloj para configurar las mediciones programadas de pulso o SpO₂ si el dispositivo las admite. Sincroniza las mediciones guardadas para verlas en los gráficos.
+
 UnboundWatch 0.3 es una aplicación independiente para el Blackview X20. La sincronización Bluetooth, los gráficos y el historial funcionan sin cuenta ni conexión. El tiempo, el catálogo de esferas, las consultas de actualizaciones y Home Assistant requieren red.
 
 **Prueba física** — La versión anterior mostró batería y pasos en un X20 con `MOY-J602-2.0.0`. Falta comprobar los comandos nuevos, las unidades y la configuración inicial.

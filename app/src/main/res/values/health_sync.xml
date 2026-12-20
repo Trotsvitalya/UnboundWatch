@@ -1,0 +1,22 @@
+<resources>
+    <string name="sleep_sync_past">Sync past nights</string>
+    <string name="sleep_syncing">Reading past sleep from the watch…</string>
+    <string name="sleep_no_past">The watch returned no previous nights.</string>
+    <string name="sleep_imported">Nights imported · %1$d</string>
+    <string name="sleep_stage_total">Total in this stage · %1$s</string>
+    <string name="health_readings">Readings</string>
+    <string name="pulse_schedule">Scheduled heart rate</string>
+    <string name="pulse_schedule_hint">The watch measures on its own. Sync to import the saved readings.</string>
+    <string name="vital_read_settings">Read watch interval</string>
+    <string name="vital_checking">Checking the watch setting…</string>
+    <string name="vital_off">Off</string>
+    <string name="vital_every">Every %1$d min</string>
+    <string name="pulse_import">Sync recorded heart rate</string>
+    <string name="pulse_bpm">%1$d bpm</string>
+    <string name="oxygen_schedule">Scheduled SpO₂</string>
+    <string name="oxygen_schedule_hint">The watch measures every 30 minutes when the schedule is enabled.</string>
+    <string name="oxygen_import">Sync recorded SpO₂</string>
+    <string name="vital_importing">Reading saved measurements…</string>
+    <string name="vital_no_confirmation">The watch did not confirm the measurement interval.</string>
+    <string name="vital_no_history_reply">The watch did not return the requested measurements.</string>
+</resources>

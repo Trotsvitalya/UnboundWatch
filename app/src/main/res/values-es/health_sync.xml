@@ -1,0 +1,22 @@
+<resources>
+    <string name="sleep_sync_past">Sincronizar noches anteriores</string>
+    <string name="sleep_syncing">Leyendo las noches anteriores del reloj…</string>
+    <string name="sleep_no_past">El reloj no devolvió noches anteriores.</string>
+    <string name="sleep_imported">Noches importadas · %1$d</string>
+    <string name="sleep_stage_total">Tiempo total en esta fase · %1$s</string>
+    <string name="health_readings">Lecturas</string>
+    <string name="pulse_schedule">Medición programada del pulso</string>
+    <string name="pulse_schedule_hint">El reloj mide el pulso por su cuenta. Sincroniza para importar las lecturas guardadas.</string>
+    <string name="vital_read_settings">Leer el intervalo del reloj</string>
+    <string name="vital_checking">Comprobando el ajuste del reloj…</string>
+    <string name="vital_off">Desactivado</string>
+    <string name="vital_every">Cada %1$d min</string>
+    <string name="pulse_import">Sincronizar el pulso guardado</string>
+    <string name="pulse_bpm">%1$d lpm</string>
+    <string name="oxygen_schedule">Medición programada de SpO₂</string>
+    <string name="oxygen_schedule_hint">El reloj mide la SpO₂ cada 30 minutos si la programación está activa.</string>
+    <string name="oxygen_import">Sincronizar la SpO₂ guardada</string>
+    <string name="vital_importing">Leyendo las mediciones guardadas…</string>
+    <string name="vital_no_confirmation">El reloj no confirmó el intervalo de medición.</string>
+    <string name="vital_no_history_reply">El reloj no devolvió las mediciones solicitadas.</string>
+</resources>

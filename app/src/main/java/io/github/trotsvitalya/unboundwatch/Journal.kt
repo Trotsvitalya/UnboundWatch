@@ -99,7 +99,7 @@ class Journal(context: Context) : SQLiteOpenHelper(context, "watch.db", null, 3)
         }
     }
 
-    fun insert(records: List<Point>, sleepTransitions: ByteArray? = null) {
+    fun insert(records: List<Point>, sleepTransitions: Map<LocalDate, ByteArray> = emptyMap()) {
         val db = writableDatabase
         db.beginTransaction()
         try {
@@ -129,11 +129,10 @@ class Journal(context: Context) : SQLiteOpenHelper(context, "watch.db", null, 3)
                     stmt.executeInsert()
                 }
             }
-            if (sleepTransitions != null) {
-                val day = records.first { it.kind == "sleep" }.day.toEpochDay()
+            sleepTransitions.forEach { (day, payload) ->
                 db.execSQL(
                     "INSERT OR REPLACE INTO sleep_nights VALUES(?,?)",
-                    arrayOf(day, sleepTransitions),
+                    arrayOf(day.toEpochDay(), payload),
                 )
             }
             db.setTransactionSuccessful()

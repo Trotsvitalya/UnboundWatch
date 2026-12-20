@@ -4,6 +4,12 @@ These notes combine static observations from Iowolite `com.band.iowofit` version
 
 The analysis used [JADX](https://github.com/skylot/jadx) 1.5.7 on the base APK, without resources. It reported 173 errors across the application. The specific paths below were readable. Obfuscated names are version-specific. The app builds independently of the original APK and its libraries.
 
+## Sleep history and scheduled measurements
+
+The companion requests the previous two sleep records with `33 03` and `33 04`. Replies use the same prefix followed by stage, hour and minute triplets. It also requests `B6 01 <day>` for day offsets 1 through 6. These replies echo the selector and offset before two-byte little-endian records with the stage in the low four bits, hour in the next six bits and minute in the high six bits. UnboundWatch accepts both forms and uses the triplet reply when both formats contain valid readings for the same night during one sync. The companion advances the local reference date at 20:00 for both current and past sleep.
+
+Heart rate uses `2F` for the interval readback and `1F <interval>` to set it. SpO₂ uses `8E` for readback and `7E <interval>` to set it. For these settings a byte of zero disables the schedule and a positive byte counts five-minute units. The app waits for an interval reply before enabling edits and reads the setting again after a write. Stored heart rate uses `B6 02 <day> <page>` (days 0 and 1, pages 0 through 3). Stored SpO₂ uses `3C <page>` (pages 0 through 3 for today, 4 through 7 for yesterday). Both record series use five-minute slots. Availability of these commands, retained nights and schedule readback on the Blackview X20 remain to be verified on hardware.
+
 ## Connection
 
 The companion's `BandConnectService` invokes a connection manager (`com.crrepa.band.my.ble.band.connect.f`). That manager looks up the device by address with `getBleDevice`, invokes `CRPBleDevice.connect()` and registers a connection listener. The BLE transport uses a direct LE connection. The library indexes characteristics after service discovery.

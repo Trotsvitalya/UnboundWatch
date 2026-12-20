@@ -33,9 +33,9 @@ class CoverageTest {
                 Point("steps", start + 1, 60),
                 Point("steps", start + 2, 90),
             )
-        val result = buckets(points, 7, now)
+        val result = buckets(points, 7, now).map { it?.value }
         assertEquals(listOf(null, null, null, null, null, 3000, 90), result)
-        assertEquals(90, buckets(points, 365, now).last())
+        assertEquals(90, buckets(points, 365, now).last()?.value)
     }
 
     @Test

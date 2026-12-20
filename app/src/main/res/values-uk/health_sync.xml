@@ -1,0 +1,22 @@
+<resources>
+    <string name="sleep_sync_past">Синхронізувати попередні ночі</string>
+    <string name="sleep_syncing">Зчитування попередніх ночей із годинника…</string>
+    <string name="sleep_no_past">Годинник не повернув записів за попередні ночі.</string>
+    <string name="sleep_imported">Імпортовано ночей · %1$d</string>
+    <string name="sleep_stage_total">Загальний час у цій фазі · %1$s</string>
+    <string name="health_readings">Показники</string>
+    <string name="pulse_schedule">Регулярне вимірювання пульсу</string>
+    <string name="pulse_schedule_hint">Годинник вимірює пульс самостійно. Синхронізуйте, щоб отримати збережені вимірювання.</string>
+    <string name="vital_read_settings">Зчитати інтервал із годинника</string>
+    <string name="vital_checking">Перевірка налаштування годинника…</string>
+    <string name="vital_off">Вимкнено</string>
+    <string name="vital_every">Кожні %1$d хв</string>
+    <string name="pulse_import">Синхронізувати збережений пульс</string>
+    <string name="pulse_bpm">%1$d уд/хв</string>
+    <string name="oxygen_schedule">Регулярне вимірювання SpO₂</string>
+    <string name="oxygen_schedule_hint">Якщо розклад увімкнено, годинник вимірює SpO₂ кожні 30 хвилин.</string>
+    <string name="oxygen_import">Синхронізувати збережені вимірювання SpO₂</string>
+    <string name="vital_importing">Зчитування збережених вимірювань…</string>
+    <string name="vital_no_confirmation">Годинник не підтвердив інтервал вимірювання.</string>
+    <string name="vital_no_history_reply">Годинник не повернув запитані вимірювання.</string>
+</resources>

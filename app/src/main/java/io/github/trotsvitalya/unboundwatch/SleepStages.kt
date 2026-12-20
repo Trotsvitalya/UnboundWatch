@@ -2,8 +2,11 @@ package io.github.trotsvitalya.unboundwatch
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -103,13 +106,18 @@ internal fun SleepStages(w: WatchModel, summary: Point?, readings: Map<String, L
         }
     }
     val timeline = night.timeline
+    var selected by remember(night) { mutableStateOf<SleepInterval?>(null) }
+    var selectedStage by remember(night) { mutableStateOf<SleepStage?>(null) }
     Text(tr(R.string.sleep_asleep, duration(timeline.summary.total)))
-    SleepTimelineChart(timeline)
+    SleepTimelineChart(timeline, selected) { interval ->
+        selected = interval
+        selectedStage = null
+    }
     val percent = remember(locale) { NumberFormat.getPercentInstance(locale) }
     lanes.forEach { stage ->
         val minutes = timeline.minutes(stage)
         Row(
-            Modifier.fillMaxWidth(),
+            Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable { selectedStage = stage },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -126,7 +134,44 @@ internal fun SleepStages(w: WatchModel, summary: Point?, readings: Map<String, L
     TextButton(onClick = { expanded = !expanded }) {
         Text(tr(if (expanded) R.string.sleep_hide_intervals else R.string.sleep_show_intervals))
     }
-    if (expanded) timeline.intervals.forEach { Hint(it.caption()) }
+    if (expanded)
+        timeline.intervals.forEach { interval ->
+            Line(interval.caption()) {
+                selected = interval
+                selectedStage = null
+            }
+        }
+    val stage = selectedStage
+    val interval = selected
+    if (stage != null || interval != null) {
+        fun dismiss() {
+            selected = null
+            selectedStage = null
+        }
+        val intervals =
+            if (stage != null) timeline.intervals.filter { it.stage == stage }
+            else listOfNotNull(interval)
+        AlertDialog(
+            onDismissRequest = ::dismiss,
+            title = { Text((stage ?: interval?.stage)?.label().orEmpty()) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (intervals.isEmpty()) Hint(tr(R.string.empty_data))
+                    else {
+                        if (stage != null)
+                            Hint(tr(R.string.sleep_stage_total, duration(timeline.minutes(stage))))
+                        LazyColumn(
+                            Modifier.heightIn(max = 300.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            items(intervals) { item -> Hint(item.caption()) }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = ::dismiss) { Text(tr(R.string.done)) } },
+        )
+    }
 }
 
 @Composable
@@ -134,8 +179,12 @@ private fun SleepInterval.caption() =
     tr(R.string.sleep_interval, stage.label(), sleepTime(start), sleepTime(end), duration(minutes))
 
 @Composable
-private fun SleepTimelineChart(timeline: SleepTimeline) {
-    var selected by remember(timeline) { mutableStateOf<SleepInterval?>(null) }
+private fun SleepTimelineChart(
+    timeline: SleepTimeline,
+    selected: SleepInterval?,
+    select: (SleepInterval) -> Unit,
+) {
+    val onSelect by rememberUpdatedState(select)
     val colors = lanes.map { it.color() }
     val divider = MaterialTheme.colorScheme.outlineVariant
     val selection = MaterialTheme.colorScheme.onSurface
@@ -153,8 +202,9 @@ private fun SleepTimelineChart(timeline: SleepTimeline) {
                 Modifier.fillMaxWidth().height(108.dp).pointerInput(timeline) {
                     detectTapGestures { point ->
                         val minute = timeline.start + (span * point.x / size.width).toInt()
-                        selected =
-                            timeline.intervals.firstOrNull { minute in it.start until it.end }
+                        timeline.intervals
+                            .firstOrNull { minute in it.start until it.end }
+                            ?.let(onSelect)
                     }
                 }
             ) {
@@ -191,5 +241,4 @@ private fun SleepTimelineChart(timeline: SleepTimeline) {
             }
         }
     }
-    selected?.let { Hint(it.caption()) }
 }

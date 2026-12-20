@@ -24,6 +24,8 @@ Version **0.3.10** verwendet wie Iowofit 20 ms Abstand zwischen Dateifragmenten 
 
 Version **0.3.11** zeigt unter **Gesundheit → Schlaf** eine Zeitleiste der Schlafphasen. Tippe auf eine Phase, um ihre Uhrzeit und Dauer zu sehen, oder blättere durch synchronisierte Nächte. Die Version korrigiert außerdem die Byte-Reihenfolge der Prüfsumme, die der X20 mit Revision `JLQFNIPC1.0` bei der Zifferblattinstallation sendet.
 
+Version **0.3.12** fragt bis zu sechs frühere Nächte von der Uhr ab und zeigt Details zu Schlafphasen und Gesundheitsmesswerten. Lies unter **Gesundheit** das Intervall der Uhr aus, um bei unterstützten Geräten den Puls oder die SpO₂ automatisch zu messen. Synchronisiere gespeicherte Messwerte für die Diagramme.
+
 UnboundWatch 0.3 ist eine unabhängige Android-App für die Blackview X20. Bluetooth-Synchronisierung, Diagramme und Verlauf funktionieren offline ohne Konto. Wetter, Zifferblattvorschau, Updatesuche und Home Assistant benötigen eine Netzwerkverbindung.
 
 **Gerätetest** — Die vorherige Version zeigte Akkustand und Schritte auf einer X20 mit `MOY-J602-2.0.0` an. Neue Befehle, Maßeinheiten und Ersteinrichtung müssen noch getestet werden.

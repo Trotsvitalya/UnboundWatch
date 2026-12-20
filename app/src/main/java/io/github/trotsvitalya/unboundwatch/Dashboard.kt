@@ -3,7 +3,10 @@ package io.github.trotsvitalya.unboundwatch
 import android.content.*
 import androidx.activity.result.contract.ActivityResultContracts.*
 import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -17,6 +20,7 @@ import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource as tr
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.*
@@ -302,8 +306,24 @@ fun Mini(w: WatchModel, navigate: (Int) -> Unit) {
 }
 
 @Composable
-fun Chart(values: List<Int?>, color: Color, height: Int = 105, bars: Boolean = true) {
-    Canvas(Modifier.fillMaxWidth().height(height.dp)) {
+fun Chart(
+    values: List<Int?>,
+    color: Color,
+    height: Int = 105,
+    bars: Boolean = true,
+    select: ((Int) -> Unit)? = null,
+) {
+    val onSelect by rememberUpdatedState(select)
+    val tap =
+        if (select == null) Modifier
+        else
+            Modifier.pointerInput(values) {
+                detectTapGestures { point ->
+                    val index = (point.x * values.size / size.width).toInt()
+                    if (values.getOrNull(index) != null) onSelect?.invoke(index)
+                }
+            }
+    Canvas(Modifier.fillMaxWidth().height(height.dp).then(tap)) {
         repeat(3) {
             val y = size.height * it / 2
             drawLine(color.copy(alpha = .15f), Offset(0f, y), Offset(size.width, y))
@@ -338,13 +358,13 @@ fun Chart(values: List<Int?>, color: Color, height: Int = 105, bars: Boolean = t
     }
 }
 
-fun buckets(points: List<Point>, days: Int, today: LocalDate): List<Int?> {
+internal fun buckets(points: List<Point>, days: Int, today: LocalDate): List<Point?> {
     if (days == 1) {
         val hourly =
             points.groupBy { Instant.ofEpochMilli(it.at).atZone(ZoneId.systemDefault()).hour }
-        return List(24) { hourly[it]?.lastOrNull()?.value }
+        return List(24) { hourly[it]?.lastOrNull() }
     }
-    val daily = points.groupBy { it.day }.mapValues { it.value.last().value }
+    val daily = points.groupBy { it.day }.mapValues { it.value.last() }
     if (days < 365) return List(days) { daily[today.minusDays((days - 1 - it).toLong())] }
     val monthly = daily.entries.groupBy { YearMonth.from(it.key) }
     return List(12) { monthly[YearMonth.from(today).minusMonths(11L - it)]?.lastOrNull()?.value }
@@ -353,6 +373,8 @@ fun buckets(points: List<Point>, days: Int, today: LocalDate): List<Int?> {
 @Composable
 fun Health(w: WatchModel) {
     var range by rememberSaveable { mutableIntStateOf(1) }
+    var details by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedAt by rememberSaveable { mutableStateOf<Long?>(null) }
     Choices(
         listOf(tr(R.string.day), tr(R.string.week), tr(R.string.month), tr(R.string.year)),
         range,
@@ -380,10 +402,22 @@ fun Health(w: WatchModel) {
             Line(tr(R.string.sleep) + " · " + tr(R.string.nap)) {
                 w.send(Protocol.command(50), Protocol.command(188, 1, 0))
             }
+            Line(tr(R.string.sleep_sync_past), !w.importingSleep && !w.state.busy) {
+                w.importPastSleep()
+            }
+            if (w.importingSleep) Hint(tr(R.string.sleep_syncing))
+            else
+                w.importedSleepCount?.let {
+                    Hint(
+                        if (it == 0) tr(R.string.sleep_no_past) else tr(R.string.sleep_imported, it)
+                    )
+                }
             Line(tr(R.string.training)) {
                 w.send(Protocol.command(178, 6), Protocol.command(178, 0))
             }
         }
+        VitalSchedule(w, TimedVital.PULSE)
+        VitalSchedule(w, TimedVital.OXYGEN)
     } else Hint(tr(R.string.sync_hint))
     val labels =
         linkedMapOf(
@@ -399,19 +433,20 @@ fun Health(w: WatchModel) {
     labels.forEach { (key, label) ->
         val pts = data[key].orEmpty()
         val p = pts.lastOrNull()
-        val v = p?.value
-        val text =
-            when {
-                v == null -> "—"
-                key == "sleep" || key == "nap" -> duration(v)
-                key == "m" -> "%.2f ".format(v / 1000.0) + tr(R.string.km)
-                key in listOf("oxygen", "battery") -> "$v%"
-                else -> "%,d".format(v)
-            }
+        val text = healthValue(key, p?.value)
         Tile {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Title(tr(label))
+            Row(
+                Modifier.fillMaxWidth().clickable(enabled = p != null) {
+                    selectedAt = null
+                    details = key
+                },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(Modifier.weight(1f)) { Title(tr(label)) }
                 Title(text)
+                if (p != null)
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, tr(R.string.health_readings))
             }
             if (p == null && key != "sleep") Hint(tr(R.string.empty_data))
             if (p != null && (key != "sleep" || days > 1)) {
@@ -423,11 +458,15 @@ fun Health(w: WatchModel) {
                         "nap" -> lilac
                         else -> primary
                     }
+                val chart = remember(pts, days, now) { buckets(pts, days, now) }
                 Chart(
-                    buckets(pts, days, now),
+                    chart.map { it?.value },
                     color,
                     bars = key !in listOf("pulse", "battery", "oxygen"),
-                )
+                ) { index ->
+                    selectedAt = chart[index]?.at
+                    details = key
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     if (days == 1) {
                         Hint("00:00")
@@ -455,6 +494,31 @@ fun Health(w: WatchModel) {
             if (key == "sleep") SleepStages(w, p, data)
         }
     }
+    details?.let { key ->
+        val records = data[key].orEmpty().filter { selectedAt == null || it.at == selectedAt }
+        val label = labels[key]
+        if (label != null) {
+            AlertDialog(
+                onDismissRequest = { details = null },
+                title = { Text(tr(label)) },
+                text = {
+                    if (records.isEmpty()) Hint(tr(R.string.empty_data))
+                    else
+                        LazyColumn(Modifier.heightIn(max = 350.dp)) {
+                            items(records.asReversed()) { reading ->
+                                Row(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
+                                    Box(Modifier.weight(1f)) { Hint(timestamp(reading.at)) }
+                                    Text(healthValue(key, reading.value))
+                                }
+                            }
+                        }
+                },
+                confirmButton = {
+                    TextButton(onClick = { details = null }) { Text(tr(R.string.done)) }
+                },
+            )
+        }
+    }
     Fold(tr(R.string.training)) {
         if (data["training"].isNullOrEmpty() && data["gps"].isNullOrEmpty())
             Hint(tr(R.string.empty_data))
@@ -468,3 +532,55 @@ fun Health(w: WatchModel) {
     GpsWalk(w)
     WalkHistory(w)
 }
+
+@Composable
+private fun healthValue(kind: String, value: Int?): String =
+    when {
+        value == null -> "—"
+        kind == "sleep" || kind == "nap" -> duration(value)
+        kind == "m" -> "%.2f ".format(value / 1000.0) + tr(R.string.km)
+        kind == "pulse" -> tr(R.string.pulse_bpm, value)
+        kind in listOf("oxygen", "battery") -> "$value%"
+        else -> "%,d".format(value)
+    }
+
+@Composable
+private fun VitalSchedule(w: WatchModel, vital: TimedVital) {
+    var menu by remember { mutableStateOf(false) }
+    val pulse = vital == TimedVital.PULSE
+    Fold(tr(if (pulse) R.string.pulse_schedule else R.string.oxygen_schedule)) {
+        Hint(tr(if (pulse) R.string.pulse_schedule_hint else R.string.oxygen_schedule_hint))
+        val interval = w.vitalMinutes[vital]
+        val enabled = !w.state.busy && w.pendingVitalSettings == null
+        Line(tr(R.string.vital_read_settings), enabled) { w.readVitalSchedule(vital) }
+        if (w.pendingVitalSettings == vital) Hint(tr(R.string.vital_checking))
+        else if (interval != null) {
+            Box {
+                Line(vitalIntervalLabel(interval), enabled) { menu = true }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    vital.intervals.forEach { minutes ->
+                        DropdownMenuItem(
+                            text = { Text(vitalIntervalLabel(minutes)) },
+                            onClick = {
+                                menu = false
+                                w.readVitalSchedule(vital, minutes)
+                            },
+                            enabled = enabled && minutes != interval,
+                        )
+                    }
+                }
+            }
+        }
+        Line(
+            tr(if (pulse) R.string.pulse_import else R.string.oxygen_import),
+            !w.state.busy && w.importingVital == null,
+        ) {
+            w.importTimedVital(vital)
+        }
+        if (w.importingVital == vital) Hint(tr(R.string.vital_importing))
+    }
+}
+
+@Composable
+private fun vitalIntervalLabel(minutes: Int) =
+    if (minutes == 0) tr(R.string.vital_off) else tr(R.string.vital_every, minutes)

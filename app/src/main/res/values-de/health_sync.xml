@@ -1,0 +1,22 @@
+<resources>
+    <string name="sleep_sync_past">Frühere Nächte synchronisieren</string>
+    <string name="sleep_syncing">Frühere Nächte werden von der Uhr gelesen…</string>
+    <string name="sleep_no_past">Die Uhr hat keine früheren Nächte gemeldet.</string>
+    <string name="sleep_imported">Importierte Nächte · %1$d</string>
+    <string name="sleep_stage_total">Gesamtdauer dieser Phase · %1$s</string>
+    <string name="health_readings">Messwerte</string>
+    <string name="pulse_schedule">Automatische Pulsmessung</string>
+    <string name="pulse_schedule_hint">Die Uhr misst selbstständig. Synchronisiere, um gespeicherte Messwerte zu importieren.</string>
+    <string name="vital_read_settings">Intervall der Uhr lesen</string>
+    <string name="vital_checking">Uhreinstellung wird geprüft…</string>
+    <string name="vital_off">Aus</string>
+    <string name="vital_every">Alle %1$d Min.</string>
+    <string name="pulse_import">Gespeicherten Puls synchronisieren</string>
+    <string name="pulse_bpm">%1$d Schläge/min</string>
+    <string name="oxygen_schedule">Automatische SpO₂-Messung</string>
+    <string name="oxygen_schedule_hint">Bei aktivem Zeitplan misst die Uhr alle 30 Minuten.</string>
+    <string name="oxygen_import">Gespeicherte SpO₂-Werte synchronisieren</string>
+    <string name="vital_importing">Gespeicherte Messwerte werden gelesen…</string>
+    <string name="vital_no_confirmation">Die Uhr hat das Messintervall nicht bestätigt.</string>
+    <string name="vital_no_history_reply">Die Uhr hat die angeforderten Messwerte nicht zurückgegeben.</string>
+</resources>
