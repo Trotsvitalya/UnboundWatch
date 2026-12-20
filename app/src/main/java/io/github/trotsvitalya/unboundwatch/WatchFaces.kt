@@ -14,7 +14,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource as tr
 import androidx.compose.ui.unit.dp
-import java.io.DataInputStream
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import kotlinx.coroutines.*
 
 internal const val x20SampleFirmware = "MOY-J602-2.0.0"
@@ -104,18 +105,21 @@ internal fun WatchFaces(w: WatchModel) {
         if (pendingSlot != null) LinearProgressIndicator()
         if (result != 0 && (result != R.string.face_no_slots || slots == null)) Hint(tr(result))
     } else Hint(tr(R.string.sync_hint))
+    FaceTransferStatus(w)
     Fold(tr(R.string.catalogue)) { Catalogue(w) }
-    Fold(tr(R.string.face_local)) { LocalFaceFiles() }
+    Fold(tr(R.string.face_local)) { LocalFaceFiles(w) }
     Fold(tr(R.string.photo)) { PhotoPreview() }
 }
 
 @Composable
-private fun LocalFaceFiles() {
+private fun LocalFaceFiles(w: WatchModel) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var images by remember { mutableStateOf(emptyList<ImageBitmap>()) }
     var selected by remember { mutableIntStateOf(0) }
     var header by remember { mutableStateOf<FaceHeader?>(null) }
+    var file by remember { mutableStateOf<X20FacePackage?>(null) }
+    var confirm by remember { mutableStateOf(false) }
     var inspected by remember { mutableStateOf(false) }
     var imported by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
@@ -164,17 +168,15 @@ private fun LocalFaceFiles() {
             if (uri == null) return@rememberLauncherForActivityResult
             loading = true
             scope.launch {
-                header =
+                val (parsedHeader, parsedFile) =
                     withContext(Dispatchers.IO) {
                         runCatching {
-                                val bytes = ByteArray(12)
-                                context.contentResolver.openInputStream(uri)?.use {
-                                    DataInputStream(it).readFully(bytes)
-                                    FaceHeader.read(bytes)
-                                }
+                                context.contentResolver.openInputStream(uri)?.use(::inspectFace)
                             }
-                            .getOrNull()
+                            .getOrNull() ?: (null to null)
                     }
+                header = parsedHeader
+                file = parsedFile
                 inspected = true
                 loading = false
             }
@@ -193,7 +195,64 @@ private fun LocalFaceFiles() {
             if (info == null) tr(R.string.face_header_unknown)
             else tr(R.string.face_header_size, info.width, info.height)
         )
+        if (info != null && file == null) Hint(tr(R.string.face_install_format))
     }
-    Line(tr(R.string.face_inspect), !loading) { packageFile.launch(arrayOf("*/*")) }
+    Line(tr(R.string.face_inspect), !loading && w.facePhase == null) {
+        packageFile.launch(arrayOf("*/*"))
+    }
+    file?.let { candidate ->
+        Hint(tr(R.string.face_install_size, candidate.size))
+        if (!w.faceUploadAvailable() && w.facePhase == null)
+            Hint(tr(R.string.face_install_unavailable, x20SampleFirmware))
+        Action(R.string.face_install, !loading && !w.state.busy && w.faceUploadAvailable()) {
+            confirm = true
+        }
+        if (confirm)
+            Confirm(tr(R.string.face_install_confirm), { w.installFace(candidate) }) {
+                confirm = false
+            }
+    }
     if (loading) LinearProgressIndicator()
+}
+
+private fun inspectFace(input: InputStream): Pair<FaceHeader?, X20FacePackage?> {
+    val sink = ByteArrayOutputStream()
+    val buffer = ByteArray(8192)
+    while (sink.size() <= X20FacePackage.MAX_SIZE) {
+        val size =
+            input.read(buffer, 0, minOf(buffer.size, X20FacePackage.MAX_SIZE + 1 - sink.size()))
+        if (size <= 0) break
+        sink.write(buffer, 0, size)
+    }
+    val data = sink.toByteArray()
+    return FaceHeader.read(data) to X20FacePackage.read(data)
+}
+
+@Composable
+private fun FaceTransferStatus(w: WatchModel) {
+    when (w.facePhase) {
+        FaceUpload.Phase.DEVICE,
+        FaceUpload.Phase.TEMPLATE,
+        FaceUpload.Phase.BLOCK_SIZE -> Hint(tr(R.string.face_install_check))
+        FaceUpload.Phase.RECEIVE -> Hint(tr(R.string.face_install_progress, w.facePercent))
+        FaceUpload.Phase.INSTALL,
+        FaceUpload.Phase.END -> Hint(tr(R.string.face_install_wait))
+        null -> Unit
+    }
+    if (w.facePhase != null) {
+        LinearProgressIndicator()
+        if (w.facePhase !in listOf(FaceUpload.Phase.INSTALL, FaceUpload.Phase.END)) {
+            Line(tr(R.string.cancel), click = w::cancelFaceUpload)
+        }
+    }
+    val result =
+        when (w.faceResult) {
+            FaceUpload.Result.INCOMPATIBLE -> R.string.face_install_incompatible
+            FaceUpload.Result.FAILED -> R.string.face_install_failed
+            FaceUpload.Result.CANCELLED -> R.string.face_install_cancelled
+            FaceUpload.Result.INSTALLED -> R.string.face_install_done
+            FaceUpload.Result.UNCONFIRMED -> R.string.face_install_unconfirmed
+            null -> null
+        }
+    result?.let { Hint(tr(it)) }
 }

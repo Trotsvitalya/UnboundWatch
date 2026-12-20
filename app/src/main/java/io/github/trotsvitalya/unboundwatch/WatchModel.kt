@@ -83,6 +83,7 @@ class WatchModel(private val app: Application) {
     private var snapshot: Char? = null
     private var tx: Char? = null
     private var rx: Char? = null
+    private var faceData: Char? = null
     private val frames = FrameReader()
     private val pacer = WritePacer()
     private var lastRelay = -10000L
@@ -97,10 +98,28 @@ class WatchModel(private val app: Application) {
         val relayed: Boolean = false,
         val automaticWeather: Boolean = false,
         val written: (() -> Unit)? = null,
+        val faceTraffic: Boolean = false,
+        val rawFace: ByteArray? = null,
     )
 
     private val queue = ArrayDeque<Operation>()
     private var active: Operation? = null
+    private var faceUpload: FaceUpload? = null
+    private val faceReplies = ArrayDeque<Pair<Int, ByteArray>>()
+    private val faceDeadline = Runnable {
+        val upload = faceUpload ?: return@Runnable
+        if (upload.phase == FaceUpload.Phase.END) fail(R.string.command_failed)
+        else stopFaceUpload(upload.interrupted())
+    }
+    internal var facePhase by mutableStateOf<FaceUpload.Phase?>(null)
+        private set
+
+    internal var faceResult by mutableStateOf<FaceUpload.Result?>(null)
+        private set
+
+    internal var facePercent by mutableIntStateOf(0)
+        private set
+
     val prefs = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
     val db = Journal(app)
     val log = mutableStateListOf<String>()
@@ -398,7 +417,7 @@ class WatchModel(private val app: Application) {
 
     fun diagnostics() =
         (listOf(
-                "UnboundWatch 0.3.4 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
+                "UnboundWatch 0.3.5 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
             ) +
                 state.info.filterKeys { it in listOf("2a26", "2a28") }.values +
                 state.services +
@@ -415,6 +434,100 @@ class WatchModel(private val app: Application) {
     }
 
     fun trusted() = state.authorized && state.commands && link.canWrite
+
+    fun faceUploadAvailable(): Boolean =
+        trusted() &&
+            link.modern &&
+            faceData != null &&
+            state.selected?.name?.trim()?.equals("X20", ignoreCase = true) == true &&
+            state.info.values.any { it.trim() == x20SampleFirmware }
+
+    internal fun installFace(file: X20FacePackage) {
+        if (!faceUploadAvailable() || state.busy || active != null || queue.isNotEmpty()) {
+            notice = R.string.not_ready
+            return
+        }
+        val upload = FaceUpload(file)
+        faceUpload = upload
+        faceResult = null
+        facePhase = upload.phase
+        facePercent = 0
+        state = state.copy(busy = true)
+        trace("Face upload preflight · ${file.size} B")
+        advanceFace(upload.start())
+        guarded { pump() }
+    }
+
+    fun cancelFaceUpload() {
+        if (faceUpload?.canCancel == true) stopFaceUpload(FaceUpload.Result.CANCELLED)
+    }
+
+    private fun stopFaceUpload(result: FaceUpload.Result) {
+        val upload = faceUpload ?: return
+        queue.removeAll { it.faceTraffic }
+        faceReplies.clear()
+        advanceFace(upload.end(result))
+        // A write already accepted by Android must finish before the abort frame.
+        guarded { pump() }
+    }
+
+    private fun advanceFace(step: FaceUpload.Step) {
+        val upload = faceUpload ?: return
+        facePhase = upload.phase
+        facePercent = upload.percent
+        handler.removeCallbacks(faceDeadline)
+        handler.postDelayed(faceDeadline, 30_000)
+        when (step) {
+            is FaceUpload.Step.Command -> {
+                val control = tx ?: return fail(R.string.command_failed)
+                queue.add(Operation(control, step.frame, faceTraffic = true))
+            }
+            is FaceUpload.Step.Block -> {
+                val channel = faceData ?: return fail(R.string.command_failed)
+                val capacity = link.capacity
+                if (!link.canWrite || capacity <= 20) return fail(R.string.command_failed)
+                var start = 0
+                while (start < step.data.size) {
+                    val end = minOf(step.data.size, start + capacity)
+                    queue.add(
+                        Operation(
+                            channel,
+                            faceTraffic = true,
+                            rawFace = step.data.copyOfRange(start, end),
+                        )
+                    )
+                    start = end
+                }
+            }
+            is FaceUpload.Step.End -> {
+                val control = tx
+                if (control != null && step.stop != null && upload.started) {
+                    queue.add(
+                        Operation(
+                            control,
+                            step.stop,
+                            faceTraffic = true,
+                            written = { finishFace(step.result) },
+                        )
+                    )
+                } else finishFace(step.result)
+            }
+        }
+    }
+
+    private fun finishFace(result: FaceUpload.Result) {
+        handler.removeCallbacks(faceDeadline)
+        faceUpload = null
+        facePhase = null
+        faceResult = result
+        faceReplies.clear()
+        trace("Face upload · ${result.name}")
+        if (result == FaceUpload.Result.INSTALLED) {
+            state = state.copy(faces = null, activeFace = null)
+            val gatt = connection
+            handler.postDelayed({ if (connection === gatt && !state.busy) readFaces() }, 1000)
+        }
+    }
 
     fun readFaces(): Boolean {
         if (!trusted() || state.busy) return false
@@ -497,6 +610,7 @@ class WatchModel(private val app: Application) {
         val ch = tx
         if (
             !trusted() ||
+                faceUpload != null ||
                 ch == null ||
                 packets.isEmpty() ||
                 queue.size + packets.size > 8 ||
@@ -553,8 +667,13 @@ class WatchModel(private val app: Application) {
             handler.postDelayed(next, wait)
             return
         }
+        while (queue.isEmpty() && faceReplies.isNotEmpty()) {
+            val (code, data) = faceReplies.removeFirst()
+            faceUpload?.receive(code, data)?.let(::advanceFace)
+        }
         val op = queue.removeFirstOrNull()
         if (op == null) {
+            if (faceUpload != null) return
             state = state.copy(busy = false)
             // Initial reads are complete. Never retry a failed negotiation in this session.
             if (
@@ -584,6 +703,8 @@ class WatchModel(private val app: Application) {
         val ch = op.ch
         val accepted =
             when {
+                op.rawFace != null ->
+                    trusted() && op.rawFace.size <= link.capacity && writePacket(g, ch, op.rawFace)
                 op.negotiate -> g.requestMtu(512)
                 op.subscribe -> {
                     val d = ch.getDescriptor(uuid("2902"))
@@ -606,27 +727,27 @@ class WatchModel(private val app: Application) {
                     if (!trusted() || packet == null || (op.relayed && !state.forwarding)) {
                         false
                     } else {
-                        val noResponse = ch.properties and Char.PROPERTY_WRITE_NO_RESPONSE != 0
-                        val type =
-                            if (
-                                noResponse &&
-                                    (!link.modern || ch.properties and Char.PROPERTY_WRITE == 0)
-                            )
-                                Char.WRITE_TYPE_NO_RESPONSE
-                            else Char.WRITE_TYPE_DEFAULT
                         trace("TX 0x" + packet[4].u().toString(16) + " · " + packet.size + " B")
-                        if (Build.VERSION.SDK_INT >= 33)
-                            g.writeCharacteristic(ch, packet, type) == BluetoothStatusCodes.SUCCESS
-                        else {
-                            ch.writeType = type
-                            ch.value = packet
-                            g.writeCharacteristic(ch)
-                        }
+                        writePacket(g, ch, packet)
                     }
                 }
                 else -> g.readCharacteristic(ch)
             }
         if (accepted) handler.postDelayed(deadline, 15000) else finish(ch, -1)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun writePacket(g: BluetoothGatt, ch: Char, bytes: ByteArray): Boolean {
+        val noResponse = ch.properties and Char.PROPERTY_WRITE_NO_RESPONSE != 0
+        val type =
+            if (noResponse && (!link.modern || ch.properties and Char.PROPERTY_WRITE == 0))
+                Char.WRITE_TYPE_NO_RESPONSE
+            else Char.WRITE_TYPE_DEFAULT
+        if (Build.VERSION.SDK_INT >= 33)
+            return g.writeCharacteristic(ch, bytes, type) == BluetoothStatusCodes.SUCCESS
+        ch.writeType = type
+        ch.value = bytes
+        return g.writeCharacteristic(ch)
     }
 
     private fun finish(ch: Char, status: Int, data: ByteArray? = null) {
@@ -635,7 +756,17 @@ class WatchModel(private val app: Application) {
         handler.removeCallbacks(deadline)
         active = null
         val id = ch.uuid.toString().substring(4, 8)
-        trace("$id · GATT $status")
+        if (op.rawFace == null || status != 0) trace("$id · GATT $status")
+        if (op.faceTraffic) {
+            if (status != 0) return fail(R.string.command_failed)
+            if (faceUpload != null) {
+                handler.removeCallbacks(faceDeadline)
+                handler.postDelayed(faceDeadline, 30_000)
+            }
+            op.written?.invoke()
+            handler.postDelayed(next, if (op.rawFace != null) 15 else 25)
+            return
+        }
         if (op.negotiate && (status != 0 || link.capacity <= 20)) {
             queue.clear()
             state = state.copy(authorized = false, busy = false)
@@ -722,6 +853,7 @@ class WatchModel(private val app: Application) {
         snapshot = find(StepCount.service, StepCount.snapshot, 2)
         tx = find(StepCount.service, uuid("fee2"), 12)
         rx = find(StepCount.service, uuid("fee3"), 48)
+        faceData = find(StepCount.service, uuid("fee6"), 12)
         val details =
             g.services.map { s ->
                 s.uuid.toString() +
@@ -836,6 +968,33 @@ class WatchModel(private val app: Application) {
     }
 
     private fun incoming(code: Int, data: ByteArray) {
+        val upload = faceUpload
+        if (upload != null && code in listOf(0x74, 0x84, 0xb4, 0xba)) {
+            if (upload.phase == FaceUpload.Phase.END) return
+            when {
+                code == 0xba && data.size >= 7 && data[0].u() == 0 -> {
+                    val variant =
+                        data.copyOfRange(1, 4).toString(Charsets.US_ASCII).filter {
+                            it in 'A'..'Z' || it in '0'..'9'
+                        }
+                    trace("Face device · type $variant · platform ${data[4].u()}")
+                }
+                code == 0xba && data.size == 3 && data[0].u() == 1 ->
+                    trace("Face block size · ${data[1].u() or (data[2].u() shl 8)} B")
+                code == 0x84 ->
+                    trace(
+                        "Face templates · ${data.drop(2).take(16).joinToString(",") { it.u().toString() }}"
+                    )
+                code == 0xb4 && data.size >= 2 && data[0].u() == 2 ->
+                    trace("Face install result · ${data[1].u()}")
+            }
+            if (faceReplies.size >= 8) stopFaceUpload(upload.interrupted())
+            else {
+                faceReplies.add(code to data.copyOf())
+                handler.post(next)
+            }
+            return
+        }
         trace("RX 0x" + code.toString(16) + " · " + data.size + " B")
         val now = System.currentTimeMillis()
         val first = data.firstOrNull()?.u()
@@ -933,7 +1092,8 @@ class WatchModel(private val app: Application) {
 
     fun reset() {
         stopRadio()
-        listOf(deadline, next, reconnect, stopPulse, stopOxygen).forEach {
+        faceUpload?.let { finishFace(it.interrupted()) }
+        listOf(deadline, next, reconnect, stopPulse, stopOxygen, faceDeadline).forEach {
             handler.removeCallbacks(it)
         }
         val old = connection
@@ -942,6 +1102,7 @@ class WatchModel(private val app: Application) {
         snapshot = null
         tx = null
         rx = null
+        faceData = null
         frames.clear()
         weather.disconnected()
         restore = RestorePlan()

@@ -10,6 +10,8 @@ Dans la version **0.3.3**, **Montre → Météo** propose un intervalle de 30, 6
 
 Dans la version **0.3.4**, **Montre → Cadrans** permet de lire les emplacements installés et de vérifier le cadran actif après un changement. On peut aussi ouvrir des aperçus locaux et examiner les en-têtes BIN. Voir les [notes sur les cadrans X20](docs/watch-faces.md).
 
+Dans la version **0.3.5**, un fichier BIN local peut être installé sur une variante X20 compatible avec la plateforme JieLi. Connectez la montre puis ouvrez **Montre → Cadrans → Fichiers de cadran locaux**. L’application vérifie la variante, le modèle et la taille des blocs avant le transfert. Voir les [notes de compatibilité](docs/watch-faces.md).
+
 UnboundWatch 0.3 est une application Android indépendante pour la Blackview X20. La synchronisation Bluetooth, les graphiques et l’historique fonctionnent hors ligne sans compte. La météo, le catalogue de cadrans, la recherche de mises à jour et Home Assistant utilisent le réseau.
 
 **Essai sur la montre** — La version précédente a affiché la batterie et les pas sur une X20 sous `MOY-J602-2.0.0`. Les nouvelles commandes, les unités et la configuration initiale restent à vérifier.

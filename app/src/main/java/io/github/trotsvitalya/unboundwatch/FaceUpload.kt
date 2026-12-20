@@ -1,0 +1,197 @@
+package io.github.trotsvitalya.unboundwatch
+
+// The file is kept unchanged. These checks cover the two scanline tables found in
+// the supplied X20 cache. They do not authenticate the publisher of a package.
+internal class X20FacePackage
+private constructor(private val source: ByteArray, val thumbnail: FaceHeader) {
+    val size
+        get() = source.size
+
+    val checksum: Int = faceChecksum(source)
+
+    fun block(index: Int, blockSize: Int): ByteArray =
+        source.copyOfRange(index * blockSize, minOf(size, (index + 1) * blockSize))
+
+    companion object {
+        const val MAX_SIZE = 1_048_576
+
+        fun read(data: ByteArray): X20FacePackage? {
+            val header = FaceHeader.read(data) ?: return null
+            if (data.size !in 2048..MAX_SIZE || header != FaceHeader(280, 280)) return null
+            val preview = data.le32(4)
+            if (preview !in 12..data.size - 1120 || preview % 4 != 0) return null
+            val previewEnd = scanlineEnd(data, preview, 280, data.size) ?: return null
+            if (data.size - previewEnd !in 0..3) return null
+            val background =
+                (22..minOf(preview - 4, 4096)).any { at ->
+                    data.le16(at) == 466 &&
+                        data.le16(at + 2) == 466 &&
+                        data[at - 10].u() == 1 &&
+                        data.le32(at - 8) == 0 &&
+                        data.le32(at - 4).let { offset ->
+                            offset >= at + 4 && scanlineEnd(data, offset, 466, preview) != null
+                        }
+                }
+            if (!background) return null
+            return X20FacePackage(data.copyOf(), header)
+        }
+
+        private fun scanlineEnd(data: ByteArray, offset: Int, rows: Int, limit: Int): Int? {
+            if (offset < 0 || offset > limit - 4 * rows) return null
+            var next = rows * 4
+            for (row in 0 until rows) {
+                val entry = data.le32(offset + row * 4)
+                val bytes = entry ushr 21
+                if ((entry and 0x1fffff) != next || bytes == 0 || offset + next + bytes > limit)
+                    return null
+                next += bytes
+            }
+            return offset + next
+        }
+    }
+}
+
+private fun ByteArray.le16(at: Int): Int = this[at].u() or (this[at + 1].u() shl 8)
+
+private fun ByteArray.le32(at: Int): Int = le16(at) or (le16(at + 2) shl 16)
+
+// CRC-16 used by the vendor for accidental transfer errors.
+internal fun faceChecksum(data: ByteArray): Int {
+    var crc = 0xfeea
+    for (byte in data) {
+        crc = ((crc shl 8) or (crc ushr 8)) and 0xffff
+        crc = crc xor byte.u()
+        crc = crc xor ((crc and 0xff) ushr 4)
+        crc = crc xor ((crc and 0xff) shl 12)
+        crc = crc xor ((crc and 0xff) shl 5)
+        crc = crc and 0xffff
+    }
+    return crc
+}
+
+internal class FaceUpload(private val file: X20FacePackage) {
+    enum class Phase {
+        DEVICE,
+        TEMPLATE,
+        BLOCK_SIZE,
+        RECEIVE,
+        INSTALL,
+        END,
+    }
+
+    enum class Result {
+        INCOMPATIBLE,
+        FAILED,
+        CANCELLED,
+        INSTALLED,
+        UNCONFIRMED,
+    }
+
+    sealed interface Step {
+        data class Command(val frame: ByteArray) : Step
+
+        data class Block(val data: ByteArray) : Step
+
+        data class End(val result: Result, val stop: ByteArray? = null) : Step
+    }
+
+    var phase = Phase.DEVICE
+        private set
+
+    var started = false
+        private set
+
+    private var blockSize = 0
+    private var served = IntArray(0)
+    private var servedBytes = 0
+    val percent
+        get() = (servedBytes * 100 / file.size).coerceAtMost(100)
+
+    val canCancel
+        get() = phase != Phase.INSTALL && phase != Phase.END
+
+    fun start() = Step.Command(Protocol.command(0xba, 0))
+
+    fun receive(code: Int, data: ByteArray): Step? {
+        return when (phase) {
+            Phase.DEVICE -> {
+                if (code != 0xba || data.firstOrNull()?.u() != 0) return null
+                if (!jieliX20(data)) return end(Result.INCOMPATIBLE)
+                phase = Phase.TEMPLATE
+                Step.Command(Protocol.command(0x84))
+            }
+            Phase.TEMPLATE -> {
+                if (code != 0x84) return null
+                if (88 !in data.drop(2).map { it.u() }) return end(Result.INCOMPATIBLE)
+                phase = Phase.BLOCK_SIZE
+                Step.Command(Protocol.command(0xba, 1))
+            }
+            Phase.BLOCK_SIZE -> {
+                if (code != 0xba || data.firstOrNull()?.u() != 1) return null
+                val size = data.takeIf { it.size == 3 }?.le16(1) ?: 0
+                if (!setBlockSize(size)) return end(Result.INCOMPATIBLE)
+                phase = Phase.RECEIVE
+                started = true
+                Step.Command(
+                    Protocol.command(0x74, 0, file.size ushr 16, file.size ushr 8, file.size)
+                )
+            }
+            Phase.RECEIVE -> {
+                if (code == 0xba && data.size == 3 && data[0].u() == 1) {
+                    val size = data.le16(1)
+                    if (size != blockSize && (servedBytes > 0 || !setBlockSize(size)))
+                        return end(Result.FAILED)
+                    return null
+                }
+                if (code != 0x74) return null
+                if (data.size < 2) return end(Result.FAILED)
+                val block = (data[0].u() shl 8) or data[1].u()
+                if (block == 0xffff) {
+                    if (
+                        data.size != 4 || data.le16(2) != file.checksum || servedBytes != file.size
+                    ) {
+                        return end(Result.FAILED)
+                    }
+                    phase = Phase.INSTALL
+                    Step.Command(Protocol.command(0x74, 0, 0, 0, 0))
+                } else {
+                    if (data.size != 2 || block !in served.indices || served[block] >= 3)
+                        return end(Result.FAILED)
+                    val chunk = file.block(block, blockSize)
+                    if (served[block]++ == 0) servedBytes += chunk.size
+                    Step.Block(chunk)
+                }
+            }
+            Phase.INSTALL -> {
+                if (code != 0xb4 || data.size < 2 || data[0].u() != 2) return null
+                end(if (data[1].u() == 0) Result.INSTALLED else Result.FAILED)
+            }
+            Phase.END -> null
+        }
+    }
+
+    fun end(result: Result): Step.End {
+        val stop =
+            if (started && phase == Phase.RECEIVE) Protocol.command(0x74, 255, 255, 255, 255)
+            else null
+        phase = Phase.END
+        return Step.End(result, stop)
+    }
+
+    fun interrupted() = if (phase == Phase.INSTALL) Result.UNCONFIRMED else Result.FAILED
+
+    private fun setBlockSize(size: Int): Boolean {
+        if (size !in 1..65535) return false
+        val blocks = (file.size + size - 1) / size
+        if (blocks !in 1..65535) return false
+        blockSize = size
+        served = IntArray(blocks)
+        return true
+    }
+
+    private fun jieliX20(data: ByteArray): Boolean {
+        if (data.size < 7 || data[4].u() != 6) return false
+        val variant = data.copyOfRange(1, 4).toString(Charsets.US_ASCII)
+        return variant in setOf("J6O", "JL6", "JH7", "J4B", "VTI", "74J")
+    }
+}

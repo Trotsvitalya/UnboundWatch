@@ -1,0 +1,152 @@
+package io.github.trotsvitalya.unboundwatch
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class FaceUploadTest {
+    private val board = bytes(0, 'J'.code, '6'.code, 'O'.code, 6, 1, 0)
+    private val template = bytes(255, 255, 88)
+
+    private fun fixture(): ByteArray {
+        val background = 36
+        val preview = 2368
+        val data = ByteArray(3768)
+        fun put(at: Int, number: Int, length: Int = 4) {
+            for (i in 0 until length) data[at + i] = (number ushr (8 * i)).toByte()
+        }
+        put(0, 0xffff0023.toInt())
+        put(4, preview)
+        put(8, 280, 2)
+        put(10, 280, 2)
+        data[12] = 1
+        put(18, background)
+        put(22, 466, 2)
+        put(24, 466, 2)
+        for ((start, rows) in listOf(background to 466, preview to 280)) {
+            for (i in 0 until rows) put(start + i * 4, (1 shl 21) or (rows * 4 + i))
+        }
+        return data
+    }
+
+    private fun ready(data: ByteArray, blockSize: Int): Pair<FaceUpload, X20FacePackage> {
+        val file = X20FacePackage.read(data)!!
+        val upload = FaceUpload(file)
+        assertArrayEquals(Protocol.command(0xba, 0), upload.start().frame)
+        assertArrayEquals(
+            Protocol.command(0x84),
+            (upload.receive(0xba, board) as FaceUpload.Step.Command).frame,
+        )
+        assertArrayEquals(
+            Protocol.command(0xba, 1),
+            (upload.receive(0x84, template) as FaceUpload.Step.Command).frame,
+        )
+        val start =
+            upload.receive(0xba, bytes(1, blockSize, blockSize ushr 8)) as FaceUpload.Step.Command
+        assertArrayEquals(Protocol.command(0x74, 0, 0, data.size ushr 8, data.size), start.frame)
+        return upload to file
+    }
+
+    @Test
+    fun rejectsBadTablesAndNonX20Canvas() {
+        val valid = fixture()
+        assertNotNull(X20FacePackage.read(valid))
+        assertNull(X20FacePackage.read(valid.copyOf(200)))
+        assertNull(X20FacePackage.read(valid.copyOf().apply { this[22] = 240.toByte() }))
+        assertNull(X20FacePackage.read(valid.copyOf().apply { this[2368 + 4] = 0 }))
+        assertNull(X20FacePackage.read(valid.copyOf().apply { this[4] = 0 }))
+        assertNull(X20FacePackage.read(valid.copyOf(X20FacePackage.MAX_SIZE + 1)))
+    }
+
+    @Test
+    fun doesNotStartWithoutTheSupportedBoardAndTemplate() {
+        val file = X20FacePackage.read(fixture())!!
+        val wrongBoard = FaceUpload(file)
+        assertEquals(
+            FaceUpload.Step.End(FaceUpload.Result.INCOMPATIBLE),
+            wrongBoard.receive(0xba, board.copyOf().apply { this[4] = 3 }),
+        )
+        assertFalse(wrongBoard.started)
+        val wrongTemplate = FaceUpload(file)
+        wrongTemplate.receive(0xba, board)
+        assertEquals(
+            FaceUpload.Step.End(FaceUpload.Result.INCOMPATIBLE),
+            wrongTemplate.receive(0x84, bytes(255, 255, 24)),
+        )
+        assertFalse(wrongTemplate.started)
+        val noBlockSize = FaceUpload(file)
+        noBlockSize.receive(0xba, board)
+        noBlockSize.receive(0x84, template)
+        assertEquals(
+            FaceUpload.Step.End(FaceUpload.Result.INCOMPATIBLE),
+            noBlockSize.receive(0xba, bytes(1, 0, 0)),
+        )
+    }
+
+    @Test
+    fun sendsRequestedBytesAndWaitsForInstallAcknowledgement() {
+        val data = fixture()
+        val blockSize = 512
+        val (upload, file) = ready(data, blockSize)
+        val received = java.io.ByteArrayOutputStream()
+        var i = 0
+        while (i * blockSize < data.size) {
+            val block = upload.receive(0x74, bytes(i ushr 8, i)) as FaceUpload.Step.Block
+            received.write(block.data)
+            i++
+        }
+        assertArrayEquals(data, received.toByteArray())
+        assertEquals(100, upload.percent)
+        val done =
+            upload.receive(0x74, bytes(255, 255, file.checksum, file.checksum ushr 8))
+                as FaceUpload.Step.Command
+        assertArrayEquals(Protocol.command(0x74, 0, 0, 0, 0), done.frame)
+        assertEquals(FaceUpload.Result.UNCONFIRMED, upload.interrupted())
+        assertNull(upload.receive(0x29, bytes(1)))
+        assertEquals(
+            FaceUpload.Step.End(FaceUpload.Result.INSTALLED),
+            upload.receive(0xb4, bytes(2, 0)),
+        )
+    }
+
+    @Test
+    fun abortsOnMissingBlocksOrMismatchedChecksum() {
+        val data = fixture()
+        val (early, expected) = ready(data, 4096)
+        var stop =
+            early.receive(0x74, bytes(255, 255, expected.checksum, expected.checksum ushr 8))
+                as FaceUpload.Step.End
+        assertEquals(FaceUpload.Result.FAILED, stop.result)
+        assertArrayEquals(Protocol.command(0x74, 255, 255, 255, 255), stop.stop)
+        val (bad, _) = ready(data, 4096)
+        bad.receive(0x74, bytes(0, 0))
+        val wrong = expected.checksum xor 1
+        stop = bad.receive(0x74, bytes(255, 255, wrong, wrong ushr 8)) as FaceUpload.Step.End
+        assertEquals(FaceUpload.Result.FAILED, stop.result)
+        assertArrayEquals(Protocol.command(0x74, 255, 255, 255, 255), stop.stop)
+    }
+
+    @Test
+    fun limitsRetriesAndRejectsLateBlockSizeChanges() {
+        val data = fixture()
+        val (upload, _) = ready(data, 512)
+        val first = upload.receive(0x74, bytes(0, 0)) as FaceUpload.Step.Block
+        val percent = upload.percent
+        repeat(2) {
+            assertArrayEquals(
+                first.data,
+                (upload.receive(0x74, bytes(0, 0)) as FaceUpload.Step.Block).data,
+            )
+            assertEquals(percent, upload.percent)
+        }
+        assertEquals(
+            FaceUpload.Result.FAILED,
+            (upload.receive(0x74, bytes(0, 0)) as FaceUpload.Step.End).result,
+        )
+        val (changed, _) = ready(data, 512)
+        changed.receive(0x74, bytes(0, 0))
+        assertEquals(
+            FaceUpload.Result.FAILED,
+            (changed.receive(0xba, bytes(1, 0, 4)) as FaceUpload.Step.End).result,
+        )
+    }
+}

@@ -13,4 +13,17 @@
     <string name="face_header_unknown">Заголовок пакета не розпізнано</string>
     <string name="face_header_size">Розміри в заголовку · %1$d × %2$d</string>
     <string name="face_templates">Шаблони каталогу · %1$s</string>
+    <string name="face_install">Встановити BIN на годинник</string>
+    <string name="face_install_size">Розпізнано формат X20 · %1$d B</string>
+    <string name="face_install_unavailable">Підключіть X20 із прошивкою %1$s і ввімкніть команди годинника для перевірки сумісності.</string>
+    <string name="face_install_confirm">Встановити цей BIN? Годинник може замінити завантажений циферблат. Залиште застосунок відкритим, а годинник поруч.</string>
+    <string name="face_install_check">Перевіряємо варіант X20, шаблон і розмір блока…</string>
+    <string name="face_install_progress">Передавання циферблата · %1$d%%</string>
+    <string name="face_install_wait">Очікуємо підтвердження від годинника…</string>
+    <string name="face_install_incompatible">Годинник не підтвердив сумісний варіант X20 або шаблон.</string>
+    <string name="face_install_failed">Передавання зупинилось до підтвердження встановлення.</string>
+    <string name="face_install_cancelled">Передавання циферблата скасовано.</string>
+    <string name="face_install_done">Годинник підтвердив встановлення. Перевірте список циферблатів.</string>
+    <string name="face_install_unconfirmed">Файл надіслано, але підтвердження встановлення немає. Перевірте годинник перед повтором.</string>
+    <string name="face_install_format">Формат цього пакета не підтримується для встановлення.</string>
 </resources>

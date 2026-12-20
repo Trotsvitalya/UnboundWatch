@@ -6,7 +6,7 @@ The X20 row in the support table records catalogue template `88`. The X20 photo 
 
 The cache contains seven 466 × 466 PNG previews under `files/crrepa/band/watchface/X20`. The general `files/crrepa/band/wf` folder contains nine BIN files, eight of them distinct by byte content. All nine have two little-endian 280 values at offsets 8 and 10. Several header variants appear in the same folder. A header dimension describes a field in the file. It cannot establish the target model, the size of the full watch face, or installation compatibility.
 
-The database has conflicting platform labels on rows named X20. The hardware profile and upload path must be verified for the connected device. The [manufacturer page](https://www.blackview.hk/products/item/x20) lists ATS3085L. The companion library dispatches watch face file transfers through separate routines for its default, SiFli, JieLi/Bluetrum and HiSilicon profiles. The dump alone does not identify which route the watch actually used.
+The database has conflicting platform labels on rows named X20. The hardware profile and upload path must be verified for the connected device. The [manufacturer page](https://www.blackview.hk/products/item/x20) lists ATS3085L. The companion library dispatches watch face file transfers through separate routines for its default, SiFli, JieLi/Bluetrum and HiSilicon profiles. The dump also contains an X20 advertisement identifying hardware variant `J6O` and platform 6 (JieLi). Its scan address differs from the address previously reported for the watch. The app checks the connected watch for itself. The X20 configuration table associates `J6O`, `JL6`, `JH7`, `J4B`, `VTI`, and `74J` with the JieLi path.
 
 ## Selecting an installed face
 
@@ -25,4 +25,17 @@ In **Watch → Watch faces**, read the slots, select one and confirm. UnboundWat
 
 The watch face catalogue request uses the template and firmware version. A read-only check on MoYoung with template `88` and `MOY-J602-2.0.0` returned an empty category list and no faces. The request used no device address or app account. Availability may change.
 
-Open **Local watch face files** to browse up to 12 images selected through Android’s file picker or to inspect the first 12 bytes of a BIN header. User-provided previews and packages stay outside the repository. The app previews photos and can select an installed slot. Transferring a new package or writing a photo face still requires identifying a supported upload path and verifying the install response on the X20.
+Open **Local watch face files** to browse up to 12 images or inspect a local BIN. The eight distinct cached BINs have matching 280 × 280 thumbnail and 466 × 466 background scanline tables. The importer checks those two tables, expected header fields and bounds. It accepts a file up to 1 MiB and sends its bytes unchanged. The importer does not verify who made a file. Use a package from your X20 cache.
+
+## Installing a local BIN with 0.3.5
+
+1. Copy the BIN from your device backup to a folder such as Downloads on the phone.
+2. Connect the X20 and enable watch controls. Go to **Watch → Watch faces → Local watch face files → Inspect BIN header** and choose the file.
+3. Select **Install BIN on watch** and confirm. Keep the watch nearby and the app open. The watch may replace a previously downloaded face.
+4. After the watch confirms installation, check the installed faces list. UnboundWatch does not select a slot automatically.
+
+The app requires the reported firmware `MOY-J602-2.0.0`, a modern MoYoung link and a writable FEE6 characteristic. Before announcing any file, it reads the board with `BA 00`, checks that `84` reports template `88`, and reads the block size with `BA 01`. The app accepts the JieLi platform and the supported X20 variant codes listed above. Other variants stop at preflight.
+
+The transfer follows the block requests from the watch. The control messages go through FEE2, the requested data blocks go through FEE6, and replies arrive through FEE3. Data writes use the negotiated size. The app checks the file CRC before acknowledging transfer completion and waits for the watch’s installation reply. When the connection is lost after the final acknowledgement, the app reports that installation is unconfirmed. There is no automatic retry after a disconnect.
+
+[DaFup](https://github.com/VicGuy/DaFup) and the [Gadgetbridge MoYoung notes](https://gadgetbridge.org/internals/specifics/moyoung-protocol/) independently document watch face transfers in this protocol family. The X20-specific preflight and installation acknowledgement come from the companion app and local device data. Tests replay synthetic responses. All nine cached files also passed an offline replay that reconstructed their original bytes at 244- and 512-byte block sizes. A live installation on the user’s watch remains to be verified.

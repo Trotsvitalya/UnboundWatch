@@ -13,4 +13,17 @@
     <string name="face_header_unknown">En-tête de paquet non reconnu</string>
     <string name="face_header_size">Dimensions dans l’en-tête · %1$d × %2$d</string>
     <string name="face_templates">Modèles du catalogue · %1$s</string>
+    <string name="face_install">Installer le BIN sur la montre</string>
+    <string name="face_install_size">Format X20 détecté · %1$d B</string>
+    <string name="face_install_unavailable">Connectez une X20 sous %1$s et activez les commandes pour vérifier la compatibilité.</string>
+    <string name="face_install_confirm">Installer ce BIN ? La montre peut remplacer son cadran téléchargé. Gardez l’écran ouvert et la montre à proximité.</string>
+    <string name="face_install_check">Vérification de la variante, du modèle et de la taille des blocs…</string>
+    <string name="face_install_progress">Envoi du cadran · %1$d%%</string>
+    <string name="face_install_wait">En attente de confirmation par la montre…</string>
+    <string name="face_install_incompatible">La montre n’a confirmé ni une variante X20 prise en charge ni le modèle attendu.</string>
+    <string name="face_install_failed">Le transfert s’est arrêté avant la confirmation de l’installation.</string>
+    <string name="face_install_cancelled">Transfert du cadran annulé.</string>
+    <string name="face_install_done">La montre a confirmé l’installation. Consultez la liste des cadrans installés.</string>
+    <string name="face_install_unconfirmed">Fichier envoyé. Vérifiez le résultat sur la montre avant de réessayer.</string>
+    <string name="face_install_format">Ce format de paquet ne peut pas être installé.</string>
 </resources>

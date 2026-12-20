@@ -13,4 +13,17 @@
     <string name="face_header_unknown">Nieznany nagłówek pakietu</string>
     <string name="face_header_size">Wymiary w nagłówku · %1$d × %2$d</string>
     <string name="face_templates">Szablony katalogu · %1$s</string>
+    <string name="face_install">Zainstaluj BIN na zegarku</string>
+    <string name="face_install_size">Wykryto układ X20 · %1$d B</string>
+    <string name="face_install_unavailable">Połącz X20 z %1$s i włącz sterowanie, aby sprawdzić zgodność.</string>
+    <string name="face_install_confirm">Zainstalować ten BIN? Zegarek może zastąpić pobraną tarczę. Zostaw aplikację otwartą i miej zegarek w pobliżu.</string>
+    <string name="face_install_check">Sprawdzanie wariantu, szablonu i rozmiaru bloku…</string>
+    <string name="face_install_progress">Wysyłanie tarczy · %1$d%%</string>
+    <string name="face_install_wait">Oczekiwanie na potwierdzenie zegarka…</string>
+    <string name="face_install_incompatible">Zegarek nie potwierdził obsługi wariantu X20 lub szablonu.</string>
+    <string name="face_install_failed">Transfer przerwany przed potwierdzeniem instalacji.</string>
+    <string name="face_install_cancelled">Transfer tarczy anulowany.</string>
+    <string name="face_install_done">Zegarek potwierdził instalację. Sprawdź listę tarcz.</string>
+    <string name="face_install_unconfirmed">Plik wysłano. Sprawdź wynik na zegarku przed ponowną próbą.</string>
+    <string name="face_install_format">Ten format pakietu nie jest obsługiwany podczas instalacji.</string>
 </resources>

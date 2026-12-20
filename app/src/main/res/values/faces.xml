@@ -13,4 +13,17 @@
     <string name="face_header_unknown">Unrecognized package header</string>
     <string name="face_header_size">Dimensions in header · %1$d × %2$d</string>
     <string name="face_templates">Catalogue templates · %1$s</string>
+    <string name="face_install">Install BIN on watch</string>
+    <string name="face_install_size">X20 layout detected · %1$d B</string>
+    <string name="face_install_unavailable">Connect an X20 with %1$s and enable watch controls to check compatibility.</string>
+    <string name="face_install_confirm">Install this BIN? The watch may replace its downloaded face. Keep the app open and the watch nearby.</string>
+    <string name="face_install_check">Checking the watch variant, template and block size…</string>
+    <string name="face_install_progress">Sending watch face · %1$d%%</string>
+    <string name="face_install_wait">Waiting for the watch to confirm the result…</string>
+    <string name="face_install_incompatible">The watch did not confirm the supported X20 variant or template.</string>
+    <string name="face_install_failed">The transfer stopped before installation was confirmed.</string>
+    <string name="face_install_cancelled">Watch face transfer cancelled.</string>
+    <string name="face_install_done">The watch confirmed installation. Check the installed faces list.</string>
+    <string name="face_install_unconfirmed">The file was sent, but installation could not be confirmed. Check the watch before retrying.</string>
+    <string name="face_install_format">This package layout is unsupported for installation.</string>
 </resources>

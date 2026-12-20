@@ -10,6 +10,8 @@ In **0.3.3** lässt sich das Wetter unter **Uhr → Wetter** alle 30, 60 oder 18
 
 In **0.3.4** zeigt **Uhr → Zifferblätter** die gemeldeten Plätze an und prüft nach dem Wechsel das aktive Zifferblatt. Lokale Vorschaubilder und BIN-Köpfe lassen sich auf dem Telefon ansehen. Siehe die [Notizen zu X20-Zifferblättern](docs/watch-faces.md).
 
+In **0.3.5** lassen sich lokale BIN-Dateien auf einer erkannten X20 mit JieLi-Plattform installieren. Öffnen Sie bei verbundener Uhr **Uhr → Zifferblätter → Lokale Zifferblattdateien**. Die App prüft Variante, Vorlage und Blockgröße vor der Übertragung. Siehe die [Kompatibilitätshinweise](docs/watch-faces.md).
+
 UnboundWatch 0.3 ist eine unabhängige Android-App für die Blackview X20. Bluetooth-Synchronisierung, Diagramme und Verlauf funktionieren offline ohne Konto. Wetter, Zifferblattvorschau, Updatesuche und Home Assistant benötigen eine Netzwerkverbindung.
 
 **Gerätetest** — Die vorherige Version zeigte Akkustand und Schritte auf einer X20 mit `MOY-J602-2.0.0` an. Neue Befehle, Maßeinheiten und Ersteinrichtung müssen noch getestet werden.

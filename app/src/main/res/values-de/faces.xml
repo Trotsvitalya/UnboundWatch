@@ -13,4 +13,17 @@
     <string name="face_header_unknown">Paketkopf nicht erkannt</string>
     <string name="face_header_size">Abmessungen im Kopf · %1$d × %2$d</string>
     <string name="face_templates">Katalogvorlagen · %1$s</string>
+    <string name="face_install">BIN auf der Uhr installieren</string>
+    <string name="face_install_size">X20-Layout erkannt · %1$d B</string>
+    <string name="face_install_unavailable">Verbinden Sie eine X20 mit %1$s und aktivieren Sie die Steuerung für die Kompatibilitätsprüfung.</string>
+    <string name="face_install_confirm">Diese BIN installieren? Die Uhr kann ihr heruntergeladenes Zifferblatt ersetzen. Lassen Sie die App offen und die Uhr in der Nähe.</string>
+    <string name="face_install_check">Uhrvariante, Vorlage und Blockgröße werden geprüft…</string>
+    <string name="face_install_progress">Zifferblatt wird übertragen · %1$d%%</string>
+    <string name="face_install_wait">Warten auf die Bestätigung der Uhr…</string>
+    <string name="face_install_incompatible">Die Uhr hat keine kompatible X20-Variante oder Vorlage bestätigt.</string>
+    <string name="face_install_failed">Übertragung vor Bestätigung der Installation beendet.</string>
+    <string name="face_install_cancelled">Zifferblattübertragung abgebrochen.</string>
+    <string name="face_install_done">Die Uhr hat die Installation bestätigt. Öffnen Sie die Liste der Zifferblätter.</string>
+    <string name="face_install_unconfirmed">Die Datei wurde gesendet. Prüfen Sie vor einem erneuten Versuch die Installation auf der Uhr.</string>
+    <string name="face_install_format">Dieses Paketformat unterstützt die Installation nicht.</string>
 </resources>
