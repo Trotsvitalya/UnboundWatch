@@ -34,6 +34,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.Observer
 import java.io.File
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private fun destination(context: Context): ImageCapture.OutputFileOptions {
     val name = "X20_${System.currentTimeMillis()}.jpg"
@@ -91,6 +93,12 @@ private fun RemoteCamera(w: WatchModel, close: () -> Unit) {
     var entered by remember { mutableStateOf(false) }
     var count by remember { mutableIntStateOf(0) }
     var front by remember { mutableStateOf(false) }
+    val delays = listOf(0, 3, 10)
+    var timer by remember {
+        mutableIntStateOf(w.prefs.getInt("cameraTimer", 0).takeIf { it in delays } ?: 0)
+    }
+    var remaining by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
     val executor = ContextCompat.getMainExecutor(context)
 
     fun capture() {
@@ -130,6 +138,22 @@ private fun RemoteCamera(w: WatchModel, close: () -> Unit) {
             }
     }
 
+    fun shutter() {
+        if (!ready || !entered || capturing || remaining > 0) return
+        if (timer == 0) {
+            capture()
+        } else {
+            remaining = timer
+            scope.launch {
+                while (remaining > 0) {
+                    delay(1_000)
+                    remaining--
+                }
+                capture()
+            }
+        }
+    }
+
     DisposableEffect(owner, controller) {
         var disposed = false
         val lifecycle = LifecycleEventObserver { _, event ->
@@ -151,7 +175,7 @@ private fun RemoteCamera(w: WatchModel, close: () -> Unit) {
                 }
             }
         preview.previewStreamState.observe(owner, stream)
-        w.camera = { capture() }
+        w.camera = { shutter() }
         w.exitCamera = {
             entered = false
             close()
@@ -211,6 +235,27 @@ private fun RemoteCamera(w: WatchModel, close: () -> Unit) {
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 AndroidView(factory = { preview }, modifier = Modifier.fillMaxSize())
                 if (!ready || capturing) CircularProgressIndicator(color = Color.White)
+                if (remaining > 0) {
+                    Surface(color = Color.Black.copy(alpha = 0.65f)) {
+                        Text(
+                            remaining.toString(),
+                            Modifier.padding(horizontal = 24.dp, vertical = 10.dp),
+                            color = Color.White,
+                            style = MaterialTheme.typography.displayLarge,
+                        )
+                    }
+                }
+            }
+            if (!capturing && remaining == 0) {
+                Choices(
+                    delays.map {
+                        if (it == 0) tr(R.string.timer_off) else tr(R.string.seconds_short, it)
+                    },
+                    delays.indexOf(timer),
+                ) {
+                    timer = delays[it]
+                    w.prefs.edit().putInt("cameraTimer", timer).apply()
+                }
             }
             if (count > 0)
                 Text(
@@ -224,7 +269,7 @@ private fun RemoteCamera(w: WatchModel, close: () -> Unit) {
                 )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(
-                    enabled = ready && !capturing,
+                    enabled = ready && !capturing && remaining == 0,
                     onClick = {
                         val lens =
                             if (front) CameraSelector.DEFAULT_BACK_CAMERA
@@ -244,7 +289,10 @@ private fun RemoteCamera(w: WatchModel, close: () -> Unit) {
                     Text(tr(R.string.swap_camera), color = Color.White)
                 }
                 Spacer(Modifier.width(10.dp))
-                Button(onClick = { capture() }, enabled = ready && entered && !capturing) {
+                Button(
+                    onClick = { shutter() },
+                    enabled = ready && entered && !capturing && remaining == 0,
+                ) {
                     Text(tr(R.string.shutter))
                 }
             }

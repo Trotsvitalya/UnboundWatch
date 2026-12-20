@@ -1,0 +1,27 @@
+<resources>
+    <string name="alert_dedup">Ignorer les répétitions pendant 30 secondes</string>
+    <string name="alert_name">Nom de l’application</string>
+    <string name="alert_quiet">Texte complet</string>
+    <string name="alert_text">Heures silencieuses</string>
+    <string name="interval_minutes">%1$d min</string>
+    <string name="last_sync">Dernière lecture · %1$s</string>
+    <string name="older_walks">Afficher les marches précédentes</string>
+    <string name="quiet_all_day">Si les heures sont identiques, le transfert reste silencieux toute la journée.</string>
+    <string name="quiet_from">De</string>
+    <string name="quiet_to">À</string>
+    <string name="relay_access_needed">Accès aux notifications requis</string>
+    <string name="relay_active">Actif</string>
+    <string name="relay_status">Alertes sur la montre · %1$s</string>
+    <string name="save_weather">Enregistrer la fréquence</string>
+    <string name="seconds_short">%1$d s</string>
+    <string name="timer_off">Sans retardateur</string>
+    <string name="walk_delete">Supprimer la marche</string>
+    <string name="walk_delete_confirm">Supprimer cette marche et son itinéraire enregistré ?</string>
+    <string name="walk_history">Historique des marches</string>
+    <string name="walk_stats">Temps %1$s · Allure %2$s min/km</string>
+    <string name="walk_too_short">Marche trop courte. Attendez le GPS et enregistrez au moins deux points.</string>
+    <string name="weather_auto">Actualiser la météo de la montre automatiquement</string>
+    <string name="weather_auto_hint">La ville est envoyée à Open-Meteo et la météo est transmise à la reconnexion. Activez la connexion en arrière-plan pour les mises à jour lorsque l’application est fermée.</string>
+    <string name="weather_auto_ready">Saisissez une ville et connectez une montre compatible avec autorisation enregistrée.</string>
+    <string name="weather_sent">Météo envoyée · %1$s</string>
+</resources>

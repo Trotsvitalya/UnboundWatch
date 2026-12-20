@@ -242,6 +242,7 @@ class SyncService : Service() {
         try {
             startForeground(200, notification(R.string.background, true))
             model.service = true
+            model.weather.schedule()
             model.tryReconnect()
             handler.removeCallbacks(tick)
             handler.postDelayed(tick, 300000)
@@ -263,15 +264,31 @@ class SyncService : Service() {
 }
 
 class NotificationRelay : NotificationListenerService() {
-    private var lastKey = ""
-    private var lastTime = 0L
+    private val recent = RecentAlerts()
+
+    override fun onListenerConnected() {
+        super.onListenerConnected()
+        model.notificationListener(true)
+    }
+
+    override fun onListenerDisconnected() {
+        model.notificationListener(false)
+        recent.clear()
+        super.onListenerDisconnected()
+    }
+
+    override fun onDestroy() {
+        model.notificationListener(false)
+        recent.clear()
+        super.onDestroy()
+    }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val w = model
         val pkg = sbn.packageName
         if (pkg == packageName || !w.trusted() || !w.state.forwarding) return
-        val allowed = w.prefs.getStringSet("allowed", emptySet()).orEmpty()
-        if (pkg !in allowed) return
+        val mode = w.prefs.alertMode(pkg)
+        if (mode == AlertMode.OFF || w.prefs.alertsMuted(LocalTime.now())) return
         val n = sbn.notification
         if (
             n.flags and Notification.FLAG_GROUP_SUMMARY != 0 ||
@@ -291,11 +308,16 @@ class NotificationRelay : NotificationListenerService() {
         val exclude = w.prefs.getString("filter", "").orEmpty().split(',').map { it.trim() }
         if (exclude.any { it.isNotEmpty() && full.contains(it, true) }) return
         val now = SystemClock.elapsedRealtime()
-        if (lastKey == sbn.key && now - lastTime < 5000) return
-        lastKey = sbn.key
-        lastTime = now
+        val dedup = w.enabled("alertsDedup", true)
+        if (dedup && recent.contains(pkg, full, now)) return
         if (n.category == Notification.CATEGORY_TRANSPORT) {
-            if (w.enabled("title") && !w.enabled("hide", true)) w.forward(title, song = true)
+            if (
+                w.enabled("title") &&
+                    mode == AlertMode.TEXT &&
+                    w.forward(title, song = true) &&
+                    dedup
+            )
+                recent.record(pkg, full, now)
             return
         }
         val label =
@@ -305,13 +327,13 @@ class NotificationRelay : NotificationListenerService() {
                         .toString()
                 }
                 .getOrDefault(pkg)
-        val text = if (w.enabled("hide", true)) label else "$label: $full"
+        val text = if (mode == AlertMode.NAME) label else "$label: $full"
         val type =
             when (pkg) {
                 "org.telegram.messenger" -> 14
                 "com.viber.voip" -> 15
                 else -> 128
             }
-        w.forward(text, type)
+        if (w.forward(text, type) && dedup) recent.record(pkg, full, now)
     }
 }

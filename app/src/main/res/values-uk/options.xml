@@ -13,14 +13,14 @@
     <string name="start">Почати</string>
     <string name="finish">Завершити</string>
     <string name="route">Прогулянка GPS</string>
-    <string name="gps_hint">Тримайте цей екран відкритим. Автоматично зберігається лише відстань.</string>
+    <string name="gps_hint">Тримайте цей екран відкритим для запису. Вихід збереже прогулянку й зупинить GPS.</string>
     <string name="minutes">хв</string>
     <string name="photo">Перегляд фото</string>
     <string name="offline">Немає з’єднання</string>
     <string name="search_apps">Пошук застосунків</string>
     <string name="stop_measure">Зупинити вимірювання</string>
     <string name="only_selected">Лише вибрані застосунки. Тут можна вибрати календар, телефон, сповіщення про тривогу чи світло.</string>
-    <string name="clear_warning">Видалити всі показники на телефоні? Відновити їх без копії буде неможливо.</string>
+    <string name="clear_warning">Видалити всі показники й маршрути прогулянок на цьому телефоні?</string>
     <string name="health_privacy">Передається лише кількість кроків за сьогодні за вашим запитом. Читання даних відсутнє.</string>
     <string name="reading_hint">Тестові показники. Звірте з годинником.</string>
     <string name="diag_note">Лише сервіси, версії та коди операцій</string>

@@ -13,14 +13,14 @@
     <string name="start">Start</string>
     <string name="finish">Finish</string>
     <string name="route">GPS walk</string>
-    <string name="gps_hint">Keep this screen open. Only distance is saved automatically.</string>
+    <string name="gps_hint">Keep this screen open to record. Leaving it saves the walk and stops GPS.</string>
     <string name="minutes">min</string>
     <string name="photo">Photo preview</string>
     <string name="offline">No connection</string>
     <string name="search_apps">Search apps</string>
     <string name="stop_measure">Stop measurement</string>
     <string name="only_selected">Only selected apps. Choose calendar, phone, emergency or power alert apps here.</string>
-    <string name="clear_warning">Delete all readings on this phone? This cannot be undone.</string>
+    <string name="clear_warning">Delete all readings and walk routes on this phone?</string>
     <string name="health_privacy">Only today’s step total is written when you choose to share it. No records are read.</string>
     <string name="reading_hint">Readings are experimental. Compare with the watch.</string>
     <string name="diag_note">Service IDs, versions and operation codes only</string>

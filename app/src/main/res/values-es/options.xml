@@ -13,14 +13,14 @@
     <string name="start">Iniciar</string>
     <string name="finish">Terminar</string>
     <string name="route">Caminata GPS</string>
-    <string name="gps_hint">Mantén esta pantalla abierta. Solo se guarda la distancia.</string>
+    <string name="gps_hint">Mantén esta pantalla abierta para grabar. Al salir se guarda el paseo y se detiene el GPS.</string>
     <string name="minutes">min</string>
     <string name="photo">Vista previa</string>
     <string name="offline">Sin conexión</string>
     <string name="search_apps">Buscar apps</string>
     <string name="stop_measure">Detener medición</string>
     <string name="only_selected">Selecciona calendario, llamadas o alertas. Solo se reenvían las apps elegidas.</string>
-    <string name="clear_warning">¿Borrar todos los datos locales? Es irreversible.</string>
+    <string name="clear_warning">¿Eliminar todas las lecturas y rutas de este teléfono?</string>
     <string name="health_privacy">Solo se comparten los pasos del día cuando lo solicitas. No se leen registros.</string>
     <string name="reading_hint">Datos experimentales. Compara con el reloj.</string>
     <string name="diag_note">Solo servicios, versiones y códigos</string>

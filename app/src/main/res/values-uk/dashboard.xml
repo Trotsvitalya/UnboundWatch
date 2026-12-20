@@ -56,7 +56,7 @@
     <string name="diagnostic">Експорт діагностики</string>
     <string name="restore">Об’єднати дані з копією JSON</string>
     <string name="export">Експорт історії</string>
-    <string name="clear">Видалити локальні показники</string>
+    <string name="clear">Видалити локальну історію</string>
     <string name="theme">Оформлення</string>
     <string name="dark">Темна</string>
     <string name="light">Світла</string>
@@ -68,7 +68,6 @@
     <string name="title">Показувати назву треку</string>
     <string name="relay">Пересилати сповіщення</string>
     <string name="access">Доступ до сповіщень</string>
-    <string name="hide">Лише назви застосунків</string>
     <string name="filter">Ігнорувати слова через кому</string>
     <string name="apps">Вибрати застосунки</string>
     <string name="test">Тестове повідомлення</string>

@@ -56,7 +56,7 @@
     <string name="diagnostic">Diagnose exportieren</string>
     <string name="restore">JSON-Sicherung einlesen</string>
     <string name="export">Verlauf exportieren</string>
-    <string name="clear">Lokale Messwerte löschen</string>
+    <string name="clear">Lokalen Verlauf löschen</string>
     <string name="theme">Darstellung</string>
     <string name="dark">Dunkel</string>
     <string name="light">Hell</string>
@@ -68,7 +68,6 @@
     <string name="title">Titel senden</string>
     <string name="relay">Mitteilungen weiterleiten</string>
     <string name="access">Benachrichtigungszugriff</string>
-    <string name="hide">Nur App-Namen</string>
     <string name="filter">Wörter ausschließen, mit Komma trennen</string>
     <string name="apps">Apps auswählen</string>
     <string name="test">Testnachricht</string>

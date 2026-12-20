@@ -94,6 +94,8 @@ class WatchModel(private val app: Application) {
         val subscribe: Boolean = false,
         val negotiate: Boolean = false,
         val relayed: Boolean = false,
+        val automaticWeather: Boolean = false,
+        val written: (() -> Unit)? = null,
     )
 
     private val queue = ArrayDeque<Operation>()
@@ -102,7 +104,13 @@ class WatchModel(private val app: Application) {
     val db = Journal(app)
     val log = mutableStateListOf<String>()
     var history by mutableStateOf(emptyList<Point>())
-    var forecast by mutableStateOf<Forecast?>(null)
+    var walkRevision by mutableIntStateOf(0)
+        private set
+
+    internal val weather = WeatherUpdates(this, handler)
+    var notificationAccess by mutableStateOf(false)
+        private set
+
     var service by mutableStateOf(false)
     var starting by mutableStateOf(false)
     var visible = false
@@ -126,7 +134,10 @@ class WatchModel(private val app: Application) {
         if (on && (!trusted() || currentKey == null)) return
         val editor = prefs.edit()
         if (on) editor.putString("controlKey", currentKey)
-        else editor.remove("controlKey").remove("resumeRelay")
+        else {
+            editor.remove("controlKey").remove("resumeRelay")
+            weather.disable()
+        }
         editor.apply()
         revision++
     }
@@ -159,6 +170,19 @@ class WatchModel(private val app: Application) {
                 set("background", false)
                 notice = R.string.io_error
             }
+    }
+
+    fun notificationListener(connected: Boolean) {
+        notificationAccess = connected
+        if (!connected) queue.removeAll { it.relayed }
+    }
+
+    fun reconnectSaved() {
+        saved?.let(::connect)
+    }
+
+    fun cancelQueuedWeather() {
+        if (queue.removeAll { it.automaticWeather }) weather.disconnected()
     }
 
     fun tryReconnect() {
@@ -323,6 +347,7 @@ class WatchModel(private val app: Application) {
 
         if (!paused && enabled("background")) background(true)
         if (state.message == R.string.idle) tryReconnect()
+        weather.schedule()
     }
 
     fun leave() {
@@ -352,6 +377,19 @@ class WatchModel(private val app: Application) {
         }
     }
 
+    internal fun changeWalks(change: Journal.() -> Unit) {
+        db.executor.execute {
+            runCatching { db.change() }
+                .onSuccess {
+                    handler.post {
+                        walkRevision++
+                        reload()
+                    }
+                }
+                .onFailure { handler.post { notice = R.string.io_error } }
+        }
+    }
+
     fun trace(text: String) {
         if (log.size >= 120) log.removeAt(0)
         log.add(SimpleDateFormat("HH:mm:ss", Locale.ROOT).format(Date()) + " " + text)
@@ -359,7 +397,7 @@ class WatchModel(private val app: Application) {
 
     fun diagnostics() =
         (listOf(
-                "UnboundWatch 0.3.2 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
+                "UnboundWatch 0.3.3 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
             ) +
                 state.info.filterKeys { it in listOf("2a26", "2a28") }.values +
                 state.services +
@@ -410,7 +448,7 @@ class WatchModel(private val app: Application) {
         }
     }
 
-    fun forward(text: String, type: Int = 128, song: Boolean = false) {
+    fun forward(text: String, type: Int = 128, song: Boolean = false): Boolean {
         val now = SystemClock.elapsedRealtime()
         if (
             !state.forwarding ||
@@ -419,10 +457,11 @@ class WatchModel(private val app: Application) {
                 now - lastRelay < 3000 ||
                 pacer.waitMs(now) > 0
         )
-            return
-        val packet = link.textFrame(text, type, state.messageLimit, song) ?: return
-        lastRelay = now
-        send(packet, silent = true, relayed = true)
+            return false
+        val packet = link.textFrame(text, type, state.messageLimit, song) ?: return false
+        val accepted = send(packet, silent = true, relayed = true)
+        if (accepted) lastRelay = now
+        return accepted
     }
 
     fun testText() {
@@ -434,6 +473,8 @@ class WatchModel(private val app: Application) {
         vararg packets: ByteArray,
         silent: Boolean = false,
         relayed: Boolean = false,
+        automaticWeather: Boolean = false,
+        written: (() -> Unit)? = null,
     ): Boolean {
         val ch = tx
         if (
@@ -452,8 +493,16 @@ class WatchModel(private val app: Application) {
             if (!silent) notice = R.string.transfer_blocked
             return false
         }
-        packets.forEach { packet ->
-            queue.add(Operation(ch, packet.copyOf(), relayed = relayed))
+        packets.forEachIndexed { index, packet ->
+            queue.add(
+                Operation(
+                    ch,
+                    packet.copyOf(),
+                    relayed = relayed,
+                    automaticWeather = automaticWeather,
+                    written = written.takeIf { index == packets.lastIndex },
+                )
+            )
             if (packet[4].u() == 109) {
                 handler.removeCallbacks(stopPulse)
                 if (packet.getOrNull(5)?.u() == 0) handler.postDelayed(stopPulse, 60000)
@@ -506,8 +555,10 @@ class WatchModel(private val app: Application) {
                     )
                 ) {
                     send(Protocol.command(187, 11), silent = true)
+                    return
                 }
             }
+            weather.tick()
             return
         }
         state = state.copy(busy = true)
@@ -576,6 +627,7 @@ class WatchModel(private val app: Application) {
         if (status != 0) {
             if (ch === level) return fail(R.string.read_error)
             if (op.packet != null) {
+                if (op.automaticWeather) weather.disable()
                 trace("Write failed • controls cleared")
                 fail(R.string.command_failed)
                 return
@@ -640,6 +692,7 @@ class WatchModel(private val app: Application) {
             }
         }
         if (op.packet != null) pacer.complete(op.packet[4].u(), SystemClock.elapsedRealtime())
+        if (status == 0) op.written?.invoke()
         handler.postDelayed(next, 25)
     }
 
@@ -844,6 +897,7 @@ class WatchModel(private val app: Application) {
     private fun fail(reason: Int) {
         val services = state.services
         val wasConnected = synced
+        if (active?.automaticWeather == true || queue.any { it.automaticWeather }) weather.disable()
         if (active?.packet != null || reason == R.string.command_failed) set("resumeRelay", false)
         if (state.authorized)
             trace("Session ended • ${link.profileLabel} • MTU ${link.mtu} • controls cleared")
@@ -866,6 +920,7 @@ class WatchModel(private val app: Application) {
         tx = null
         rx = null
         frames.clear()
+        weather.disconnected()
         restore = RestorePlan()
         rememberOnSuccess = false
         checkRelay = false

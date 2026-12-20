@@ -1,0 +1,27 @@
+<resources>
+    <string name="alert_dedup">Omitir repeticiones durante 30 segundos</string>
+    <string name="alert_name">Nombre de la aplicación</string>
+    <string name="alert_quiet">Texto completo</string>
+    <string name="alert_text">Horas de silencio</string>
+    <string name="interval_minutes">%1$d min</string>
+    <string name="last_sync">Última lectura · %1$s</string>
+    <string name="older_walks">Mostrar paseos anteriores</string>
+    <string name="quiet_all_day">Si las horas coinciden, se silencia el reenvío todo el día.</string>
+    <string name="quiet_from">Desde</string>
+    <string name="quiet_to">Hasta</string>
+    <string name="relay_access_needed">Se necesita acceso a notificaciones</string>
+    <string name="relay_active">Activo</string>
+    <string name="relay_status">Avisos en el reloj · %1$s</string>
+    <string name="save_weather">Guardar horario</string>
+    <string name="seconds_short">%1$d s</string>
+    <string name="timer_off">Sin temporizador</string>
+    <string name="walk_delete">Eliminar paseo</string>
+    <string name="walk_delete_confirm">¿Eliminar este paseo y su ruta guardada?</string>
+    <string name="walk_history">Historial de paseos</string>
+    <string name="walk_stats">Tiempo %1$s · Ritmo %2$s min/km</string>
+    <string name="walk_too_short">Paseo demasiado corto. Espera al GPS y registra al menos dos puntos.</string>
+    <string name="weather_auto">Actualizar el tiempo del reloj automáticamente</string>
+    <string name="weather_auto_hint">Se envía la ciudad a Open-Meteo y el reloj se actualiza al reconectar. Activa la conexión en segundo plano para actualizar con la aplicación cerrada.</string>
+    <string name="weather_auto_ready">Introduce una ciudad y conecta un reloj compatible con el permiso guardado.</string>
+    <string name="weather_sent">Tiempo enviado · %1$s</string>
+</resources>

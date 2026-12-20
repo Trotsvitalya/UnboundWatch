@@ -1,0 +1,27 @@
+<resources>
+    <string name="alert_dedup">Skip repeats for 30 seconds</string>
+    <string name="alert_name">App name</string>
+    <string name="alert_quiet">Full text</string>
+    <string name="alert_text">Quiet hours</string>
+    <string name="interval_minutes">%1$d min</string>
+    <string name="last_sync">Last read · %1$s</string>
+    <string name="older_walks">Show older walks</string>
+    <string name="quiet_all_day">Identical times mute forwarding all day.</string>
+    <string name="quiet_from">From</string>
+    <string name="quiet_to">Until</string>
+    <string name="relay_access_needed">Notification access needed</string>
+    <string name="relay_active">Active</string>
+    <string name="relay_status">Watch notifications · %1$s</string>
+    <string name="save_weather">Save schedule</string>
+    <string name="seconds_short">%1$d s</string>
+    <string name="timer_off">No timer</string>
+    <string name="walk_delete">Delete walk</string>
+    <string name="walk_delete_confirm">Delete this walk and its saved route?</string>
+    <string name="walk_history">Walk history</string>
+    <string name="walk_stats">Time %1$s · Pace %2$s min/km</string>
+    <string name="walk_too_short">Walk too short to save. Wait for GPS and record at least two points.</string>
+    <string name="weather_auto">Update watch weather automatically</string>
+    <string name="weather_auto_hint">This sends the city to Open-Meteo and updates the watch after reconnecting. Enable the background connection for updates while the app is closed.</string>
+    <string name="weather_auto_ready">Enter a city and connect a compatible watch with remembered controls to enable automatic updates.</string>
+    <string name="weather_sent">Weather sent · %1$s</string>
+</resources>

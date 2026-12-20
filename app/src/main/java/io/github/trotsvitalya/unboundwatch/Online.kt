@@ -130,7 +130,7 @@ private fun weatherCode(code: Int) =
         else -> 3
     }
 
-private fun forecast(name: String, model: String): Forecast {
+internal fun loadForecast(name: String, model: String): Forecast {
     val query = URLEncoder.encode(name, "UTF-8")
     val place =
         JSONObject(web("https://geocoding-api.open-meteo.com/v1/search?name=$query&count=1"))
@@ -164,10 +164,19 @@ private fun forecast(name: String, model: String): Forecast {
 @Composable
 fun Weather(w: WatchModel) {
     var city by remember { mutableStateOf(w.prefs.getString("city", "").orEmpty()) }
-    var index by remember { mutableIntStateOf(w.prefs.getInt("provider", 0)) }
-    val scope = rememberCoroutineScope()
-    var busy by remember { mutableStateOf(false) }
-    val info = w.forecast
+    var index by remember { mutableIntStateOf(w.prefs.getInt("provider", 0).coerceIn(0, 2)) }
+    var minutes by remember { mutableIntStateOf(w.prefs.getInt("weatherMinutes", 60)) }
+    val updates = w.weather
+    val automatic = w.enabled("autoWeather")
+    val info = updates.forecast
+    var confirmAuto by remember { mutableStateOf(false) }
+    if (confirmAuto)
+        Confirm(
+            tr(R.string.weather_auto_hint),
+            { updates.configure(city, index, minutes, automatic = true) },
+        ) {
+            confirmAuto = false
+        }
     Tile {
         Title(tr(R.string.weather))
         info?.let { f ->
@@ -183,14 +192,7 @@ fun Weather(w: WatchModel) {
                 var confirm by remember { mutableStateOf(false) }
                 Action(R.string.send, !w.state.busy) { confirm = true }
                 if (confirm)
-                    Confirm(
-                        tr(R.string.session_guard),
-                        {
-                            val packets = WatchLink.weather(f.place, f.sky, f.temp, f.daily)
-                            if (packets.isEmpty()) w.notice = R.string.transfer_blocked
-                            else w.send(*packets.toTypedArray())
-                        },
-                    ) {
+                    Confirm(tr(R.string.session_guard), { updates.send(manual = true) }) {
                         confirm = false
                     }
             } else Hint(tr(R.string.weather_phone))
@@ -199,23 +201,29 @@ fun Weather(w: WatchModel) {
         Hint(tr(R.string.provider) + " · Open-Meteo")
         Choices(listOf("Auto", "ECMWF", "NOAA GFS"), index) { index = it }
         Hint(tr(R.string.weather_hint))
-        Action(R.string.download, !busy && city.isNotBlank()) {
-            val name = city.trim()
-            val provider = listOf("best_match", "ecmwf_ifs025", "gfs_seamless")[index]
-            w.prefs.edit().putString("city", name).putInt("provider", index).apply()
-            scope.launch {
-                busy = true
-                try {
-                    w.forecast = withContext(Dispatchers.IO) { forecast(name, provider) }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    w.notice = R.string.io_error
-                } finally {
-                    busy = false
-                }
-            }
+        Action(R.string.download, !updates.loading && city.isNotBlank()) {
+            updates.configure(city, index, minutes, automatic, refresh = true)
         }
-        if (busy) LinearProgressIndicator()
+        val canEnable = w.trusted() && w.remembered() && w.link.canWeather && city.isNotBlank()
+        if (canEnable || automatic) {
+            Toggle(tr(R.string.weather_auto), automatic) {
+                if (it) confirmAuto = true else updates.disable()
+            }
+        } else Hint(tr(R.string.weather_auto_ready))
+        if (canEnable || automatic) {
+            Choices(
+                weatherIntervals.map { tr(R.string.interval_minutes, it) },
+                weatherIntervals.indexOf(minutes),
+            ) {
+                minutes = weatherIntervals[it]
+            }
+            if (automatic)
+                Line(tr(R.string.save_weather), city.isNotBlank()) {
+                    updates.configure(city, index, minutes, automatic = true)
+                }
+        }
+        if (updates.loading) LinearProgressIndicator()
+        if (updates.failed) Hint(tr(R.string.io_error))
+        updates.sentAt?.let { Hint(tr(R.string.weather_sent, timestamp(it))) }
     }
 }

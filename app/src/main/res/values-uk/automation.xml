@@ -1,0 +1,27 @@
+<resources>
+    <string name="alert_dedup">Пропускати повтори протягом 30 секунд</string>
+    <string name="alert_name">Назва застосунку</string>
+    <string name="alert_quiet">Повний текст</string>
+    <string name="alert_text">Тихі години</string>
+    <string name="interval_minutes">%1$d хв</string>
+    <string name="last_sync">Останнє зчитування · %1$s</string>
+    <string name="older_walks">Показати давніші прогулянки</string>
+    <string name="quiet_all_day">Однаковий час початку й кінця вимикає пересилання на весь день.</string>
+    <string name="quiet_from">З</string>
+    <string name="quiet_to">До</string>
+    <string name="relay_access_needed">Потрібен доступ до сповіщень</string>
+    <string name="relay_active">Активно</string>
+    <string name="relay_status">Сповіщення на годиннику · %1$s</string>
+    <string name="save_weather">Зберегти розклад</string>
+    <string name="seconds_short">%1$d с</string>
+    <string name="timer_off">Без таймера</string>
+    <string name="walk_delete">Видалити прогулянку</string>
+    <string name="walk_delete_confirm">Видалити цю прогулянку та її маршрут?</string>
+    <string name="walk_history">Історія прогулянок</string>
+    <string name="walk_stats">Час %1$s · Темп %2$s хв/км</string>
+    <string name="walk_too_short">Прогулянка закоротка для збереження. Дочекайтеся GPS і запишіть щонайменше дві точки.</string>
+    <string name="weather_auto">Автоматично оновлювати погоду на годиннику</string>
+    <string name="weather_auto_hint">Застосунок передає назву міста до Open-Meteo й оновлює погоду після відновлення зв’язку. Для оновлень, коли застосунок згорнуто, увімкніть фоновий зв’язок.</string>
+    <string name="weather_auto_ready">Введіть місто й підключіть сумісний годинник зі збереженим дозволом на команди.</string>
+    <string name="weather_sent">Погоду надіслано · %1$s</string>
+</resources>

@@ -56,7 +56,7 @@
     <string name="diagnostic">Exportar diagnóstico</string>
     <string name="restore">Combinar copia JSON</string>
     <string name="export">Exportar historial</string>
-    <string name="clear">Eliminar datos locales</string>
+    <string name="clear">Eliminar historial local</string>
     <string name="theme">Apariencia</string>
     <string name="dark">Oscuro</string>
     <string name="light">Claro</string>
@@ -68,7 +68,6 @@
     <string name="title">Enviar título</string>
     <string name="relay">Reenviar notificaciones</string>
     <string name="access">Acceso a notificaciones</string>
-    <string name="hide">Solo nombres de apps</string>
     <string name="filter">Excluir palabras separadas por comas</string>
     <string name="apps">Elegir aplicaciones</string>
     <string name="test">Mensaje de prueba</string>

@@ -56,7 +56,7 @@
     <string name="diagnostic">Eksportuj diagnostykę</string>
     <string name="restore">Scal z kopią JSON</string>
     <string name="export">Eksportuj historię</string>
-    <string name="clear">Usuń lokalne pomiary</string>
+    <string name="clear">Usuń lokalną historię</string>
     <string name="theme">Wygląd</string>
     <string name="dark">Ciemny</string>
     <string name="light">Jasny</string>
@@ -68,7 +68,6 @@
     <string name="title">Wyślij tytuł utworu</string>
     <string name="relay">Przekazuj powiadomienia</string>
     <string name="access">Dostęp do powiadomień</string>
-    <string name="hide">Pokaż tylko nazwy aplikacji</string>
     <string name="filter">Pomijane słowa oddzielone przecinkami</string>
     <string name="apps">Wybierz aplikacje</string>
     <string name="test">Wiadomość testowa</string>

@@ -45,7 +45,7 @@ fun estimateHours(readings: List<Point>): Int? {
     return null
 }
 
-class Journal(context: Context) : SQLiteOpenHelper(context, "watch.db", null, 1) {
+class Journal(context: Context) : SQLiteOpenHelper(context, "watch.db", null, 2) {
     val executor = Executors.newSingleThreadExecutor()
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -53,9 +53,30 @@ class Journal(context: Context) : SQLiteOpenHelper(context, "watch.db", null, 1)
             "CREATE TABLE readings(kind TEXT, at INTEGER, value INTEGER, PRIMARY KEY(kind,at))"
         )
         db.execSQL("CREATE INDEX times ON readings(at)")
+        createWalks(db)
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) createWalks(db)
+    }
+
+    private fun createWalks(db: SQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE walks(ended INTEGER PRIMARY KEY, started INTEGER NOT NULL, elapsed INTEGER NOT NULL, metres INTEGER NOT NULL, route TEXT NOT NULL)"
+        )
+    }
+
+    fun clearHistory() {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            db.delete("readings", null, null)
+            db.delete("walks", null, null)
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
 
     fun insert(records: List<Point>) {
         val db = writableDatabase

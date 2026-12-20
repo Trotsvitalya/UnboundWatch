@@ -140,7 +140,7 @@ fun Home(w: WatchModel, search: () -> Unit, navigate: (Int) -> Unit, settings: (
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 Action(R.string.stop, click = w::stopSearch)
             } else {
-                w.saved?.let { Action(R.string.reconnect) { w.connect(it) } }
+                if (w.saved != null) Action(R.string.reconnect, click = w::reconnectSaved)
                 Action(R.string.scan, click = search)
                 if (
                     s.message in
@@ -148,6 +148,7 @@ fun Home(w: WatchModel, search: () -> Unit, navigate: (Int) -> Unit, settings: (
                 )
                     Line(tr(R.string.settings), click = settings)
             }
+            if (w.saved != null) ConnectionDetails(w, navigate)
         }
         if (s.nearby.isNotEmpty()) Title(tr(R.string.nearby))
         s.nearby.forEach { device ->
@@ -182,6 +183,7 @@ fun Home(w: WatchModel, search: () -> Unit, navigate: (Int) -> Unit, settings: (
             Text("${s.percent}%", fontWeight = FontWeight.Bold)
         }
     }
+    Tile { ConnectionDetails(w, navigate) }
     if (w.enabled("above")) Mini(w, navigate)
     val goal = w.prefs.getInt("goal", 10000)
     val value = s.steps
@@ -245,6 +247,37 @@ fun Home(w: WatchModel, search: () -> Unit, navigate: (Int) -> Unit, settings: (
     s.readAt?.let { Hint(tr(R.string.updated, DateFormat.getTimeInstance().format(Date(it)))) }
     if (!w.trusted()) Line(tr(R.string.sync_hint)) { navigate(2) }
     if (w.enabled("showWeather")) Weather(w)
+}
+
+@Composable
+private fun ConnectionDetails(w: WatchModel, navigate: (Int) -> Unit) {
+    val state = w.state
+    val lastRead =
+        state.readAt ?: w.prefs.getLong("updated", 0).takeIf { w.saved != null && it > 0 }
+    val now by
+        produceState(LocalTime.now()) {
+            while (true) {
+                kotlinx.coroutines.delay(15_000)
+                value = LocalTime.now()
+            }
+        }
+    val muted = w.prefs.alertsMuted(now)
+    val relay =
+        when {
+            !w.notificationAccess -> R.string.relay_access_needed
+            !state.forwarding -> R.string.off_label
+            muted -> R.string.alert_quiet
+            else -> R.string.relay_active
+        }
+    lastRead?.let { Hint(tr(R.string.last_sync, timestamp(it))) }
+    Hint(
+        tr(R.string.background) +
+            " · " +
+            tr(if (w.service) R.string.relay_active else R.string.off_label)
+    )
+    if (state.percent != null) {
+        Line(tr(R.string.relay_status, tr(relay))) { navigate(3) }
+    }
 }
 
 @Composable
@@ -442,4 +475,5 @@ fun Health(w: WatchModel) {
         }
     }
     GpsWalk(w)
+    WalkHistory(w)
 }

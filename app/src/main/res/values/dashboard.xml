@@ -56,7 +56,7 @@
     <string name="diagnostic">Export diagnostics</string>
     <string name="restore">Merge JSON backup</string>
     <string name="export">Export history</string>
-    <string name="clear">Delete local readings</string>
+    <string name="clear">Delete local history</string>
     <string name="theme">Appearance</string>
     <string name="dark">Dark</string>
     <string name="light">Light</string>
@@ -68,7 +68,6 @@
     <string name="title">Send track title</string>
     <string name="relay">Forward notifications</string>
     <string name="access">Notification access</string>
-    <string name="hide">Show only app names</string>
     <string name="filter">Ignore words separated by commas</string>
     <string name="apps">Choose apps</string>
     <string name="test">Test message</string>

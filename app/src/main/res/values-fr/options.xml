@@ -13,14 +13,14 @@
     <string name="start">Démarrer</string>
     <string name="finish">Terminer</string>
     <string name="route">Marche GPS</string>
-    <string name="gps_hint">Gardez cet écran ouvert. Seule la distance est enregistrée.</string>
+    <string name="gps_hint">Gardez cet écran ouvert. Le quitter enregistre la marche et arrête le GPS.</string>
     <string name="minutes">min</string>
     <string name="photo">Aperçu photo</string>
     <string name="offline">Déconnectée</string>
     <string name="search_apps">Rechercher une application</string>
     <string name="stop_measure">Arrêter la mesure</string>
     <string name="only_selected">Sélectionnez le calendrier, le téléphone ou les alertes. Seules les applis choisies sont transmises.</string>
-    <string name="clear_warning">Effacer définitivement toutes les mesures locales ?</string>
+    <string name="clear_warning">Supprimer tous les relevés et itinéraires enregistrés sur ce téléphone ?</string>
     <string name="health_privacy">Seuls les pas du jour sont enregistrés à votre demande. Aucune lecture.</string>
     <string name="reading_hint">Mesures expérimentales. Comparez avec la montre.</string>
     <string name="diag_note">Services, versions et codes uniquement</string>

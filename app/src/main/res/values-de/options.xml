@@ -13,14 +13,14 @@
     <string name="start">Starten</string>
     <string name="finish">Beenden</string>
     <string name="route">GPS-Spaziergang</string>
-    <string name="gps_hint">Bildschirm offen lassen. Nur die Entfernung wird gespeichert.</string>
+    <string name="gps_hint">Lassen Sie diesen Bildschirm während der Aufzeichnung geöffnet. Beim Verlassen wird der Spaziergang gespeichert und GPS beendet.</string>
     <string name="minutes">Min</string>
     <string name="photo">Fotovorschau</string>
     <string name="offline">Getrennt</string>
     <string name="search_apps">Apps suchen</string>
     <string name="stop_measure">Messung stoppen</string>
     <string name="only_selected">Nur ausgewählte Apps, etwa Kalender, Telefon oder Warnmeldungen.</string>
-    <string name="clear_warning">Alle lokalen Messwerte endgültig löschen?</string>
+    <string name="clear_warning">Alle Messwerte und Routen auf diesem Telefon löschen?</string>
     <string name="health_privacy">Nur die heutigen Schritte werden auf Wunsch geschrieben. Kein Lesezugriff.</string>
     <string name="reading_hint">Testwerte. Mit der Uhr vergleichen.</string>
     <string name="diag_note">Nur Dienste, Versionen und Codes</string>

@@ -1,0 +1,27 @@
+<resources>
+    <string name="alert_dedup">Pomijaj powtórzenia przez 30 sekund</string>
+    <string name="alert_name">Nazwa aplikacji</string>
+    <string name="alert_quiet">Pełna treść</string>
+    <string name="alert_text">Godziny ciszy</string>
+    <string name="interval_minutes">%1$d min</string>
+    <string name="last_sync">Ostatni odczyt · %1$s</string>
+    <string name="older_walks">Pokaż starsze spacery</string>
+    <string name="quiet_all_day">Identyczna godzina rozpoczęcia i zakończenia wycisza przekazywanie przez cały dzień.</string>
+    <string name="quiet_from">Od</string>
+    <string name="quiet_to">Do</string>
+    <string name="relay_access_needed">Wymagany dostęp do powiadomień</string>
+    <string name="relay_active">Aktywne</string>
+    <string name="relay_status">Powiadomienia na zegarku · %1$s</string>
+    <string name="save_weather">Zapisz harmonogram</string>
+    <string name="seconds_short">%1$d s</string>
+    <string name="timer_off">Bez samowyzwalacza</string>
+    <string name="walk_delete">Usuń spacer</string>
+    <string name="walk_delete_confirm">Usunąć ten spacer i zapisaną trasę?</string>
+    <string name="walk_history">Historia spacerów</string>
+    <string name="walk_stats">Czas %1$s · Tempo %2$s min/km</string>
+    <string name="walk_too_short">Spacer jest za krótki. Poczekaj na sygnał GPS i zapisz co najmniej dwa punkty.</string>
+    <string name="weather_auto">Automatycznie aktualizuj pogodę na zegarku</string>
+    <string name="weather_auto_hint">Nazwa miasta jest wysyłana do Open-Meteo, a pogoda trafia na zegarek po ponownym połączeniu. Aby aktualizować pogodę po zamknięciu aplikacji, włącz połączenie w tle.</string>
+    <string name="weather_auto_ready">Wpisz miasto i połącz zgodny zegarek z zapisaną zgodą na sterowanie.</string>
+    <string name="weather_sent">Wysłano pogodę · %1$s</string>
+</resources>

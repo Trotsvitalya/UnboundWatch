@@ -236,10 +236,10 @@ fun Controls(w: WatchModel, home: () -> Unit) {
                     overwrite = false
                 }
         }
-        Fold(tr(R.string.weather)) { Weather(w) }
         Fold(tr(R.string.calendar)) { CalendarEvents(w) }
         Fold(tr(R.string.camera)) { CameraControl(w) }
     }
+    Fold(tr(R.string.weather)) { Weather(w) }
     Fold(tr(R.string.services, s.services.size)) {
         SelectionContainer {
             Text(s.services.joinToString("\n"), fontFamily = FontFamily.Monospace, fontSize = 12.sp)
@@ -293,7 +293,29 @@ fun Alerts(w: WatchModel) {
         Line(tr(R.string.access)) {
             context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
-        Pref(w, "hide", R.string.hide, true)
+        Pref(w, "alertsDedup", R.string.alert_dedup, true)
+        Pref(w, "alertsQuiet", R.string.alert_quiet)
+        if (w.enabled("alertsQuiet")) {
+            val from = w.prefs.quietTime("quietFrom", LocalTime.of(22, 0))
+            val to = w.prefs.quietTime("quietTo", LocalTime.of(7, 0))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column {
+                    Hint(tr(R.string.quiet_from))
+                    TimeButton(from) {
+                        w.prefs.edit().putString("quietFrom", it.toString()).apply()
+                        w.revision++
+                    }
+                }
+                Column {
+                    Hint(tr(R.string.quiet_to))
+                    TimeButton(to) {
+                        w.prefs.edit().putString("quietTo", it.toString()).apply()
+                        w.revision++
+                    }
+                }
+            }
+            if (from == to) Hint(tr(R.string.quiet_all_day))
+        }
         var words by remember { mutableStateOf(w.prefs.getString("filter", "").orEmpty()) }
         OutlinedTextField(
             words,
@@ -321,15 +343,13 @@ fun Alerts(w: WatchModel) {
         var filter by remember { mutableStateOf("") }
         OutlinedTextField(filter, { filter = it }, label = { Text(tr(R.string.search_apps)) })
         w.revision
-        val allowed = w.prefs.getStringSet("allowed", emptySet()).orEmpty()
+        val modes = listOf(tr(R.string.off_label), tr(R.string.alert_name), tr(R.string.alert_text))
         apps
             .filter { it.second.contains(filter, true) || it.first.contains(filter, true) }
             .forEach { (pkg, label) ->
-                Toggle(label + "\n" + pkg, pkg in allowed) { yes ->
-                    w.prefs
-                        .edit()
-                        .putStringSet("allowed", if (yes) allowed + pkg else allowed - pkg)
-                        .apply()
+                Text(label, fontWeight = FontWeight.SemiBold)
+                Choices(modes, w.prefs.alertMode(pkg).ordinal) {
+                    w.prefs.edit().putString("alertMode.$pkg", AlertMode.entries[it].id).apply()
                     w.revision++
                 }
             }

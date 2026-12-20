@@ -1,0 +1,27 @@
+<resources>
+    <string name="alert_dedup">Wiederholungen für 30 Sekunden überspringen</string>
+    <string name="alert_name">App-Name</string>
+    <string name="alert_quiet">Vollständiger Text</string>
+    <string name="alert_text">Ruhezeiten</string>
+    <string name="interval_minutes">%1$d Min.</string>
+    <string name="last_sync">Letzte Abfrage · %1$s</string>
+    <string name="older_walks">Ältere Spaziergänge anzeigen</string>
+    <string name="quiet_all_day">Bei gleichen Zeiten bleibt die Weiterleitung den ganzen Tag stumm.</string>
+    <string name="quiet_from">Von</string>
+    <string name="quiet_to">Bis</string>
+    <string name="relay_access_needed">Benachrichtigungszugriff erforderlich</string>
+    <string name="relay_active">Aktiv</string>
+    <string name="relay_status">Uhrbenachrichtigungen · %1$s</string>
+    <string name="save_weather">Zeitplan speichern</string>
+    <string name="seconds_short">%1$d s</string>
+    <string name="timer_off">Ohne Timer</string>
+    <string name="walk_delete">Spaziergang löschen</string>
+    <string name="walk_delete_confirm">Diesen Spaziergang und seine Route löschen?</string>
+    <string name="walk_history">Spaziergänge</string>
+    <string name="walk_stats">Zeit %1$s · Tempo %2$s min/km</string>
+    <string name="walk_too_short">Spaziergang zu kurz. Warten Sie auf GPS und zeichnen Sie mindestens zwei Punkte auf.</string>
+    <string name="weather_auto">Wetter auf der Uhr automatisch aktualisieren</string>
+    <string name="weather_auto_hint">Der Ortsname geht an Open-Meteo. Das Wetter wird nach erneutem Verbinden übertragen. Aktivieren Sie die Hintergrundverbindung für Updates bei geschlossener App.</string>
+    <string name="weather_auto_ready">Ort eingeben und eine kompatible Uhr mit gespeicherter Freigabe verbinden.</string>
+    <string name="weather_sent">Wetter gesendet · %1$s</string>
+</resources>

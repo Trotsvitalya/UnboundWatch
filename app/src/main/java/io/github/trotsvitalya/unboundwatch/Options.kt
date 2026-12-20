@@ -217,8 +217,8 @@ fun Backups(w: WatchModel) {
             tr(R.string.clear_warning),
             {
                 w.disconnect()
-                w.db.executor.execute {
-                    w.db.writableDatabase.delete("readings", null, null)
+                w.changeWalks {
+                    clearHistory()
                     w.prefs
                         .edit()
                         .remove("steps")
@@ -229,7 +229,6 @@ fun Backups(w: WatchModel) {
                         .apply()
                     context.mainHandler().post {
                         WatchWidget.update(context)
-                        w.reload()
                         w.notice = R.string.done
                     }
                 }
