@@ -22,6 +22,8 @@ La version **0.3.9** lit les modèles JieLi et la taille maximale des paquets lo
 
 La version **0.3.10** reprend l’intervalle de 20 ms d’Iowofit entre les fragments et indique pourquoi le transfert du cadran s’arrête.
 
+La version **0.3.11** ajoute une frise des phases dans **Santé → Sommeil**. Touchez une phase pour voir son horaire et sa durée, ou parcourez les nuits synchronisées. Elle corrige aussi l’ordre des octets de la somme de contrôle envoyée par le X20 de révision `JLQFNIPC1.0` lors de l’installation d’un cadran.
+
 UnboundWatch 0.3 est une application Android indépendante pour la Blackview X20. La synchronisation Bluetooth, les graphiques et l’historique fonctionnent hors ligne sans compte. La météo, le catalogue de cadrans, la recherche de mises à jour et Home Assistant utilisent le réseau.
 
 **Essai sur la montre** — La version précédente a affiché la batterie et les pas sur une X20 sous `MOY-J602-2.0.0`. Les nouvelles commandes, les unités et la configuration initiale restent à vérifier.

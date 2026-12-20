@@ -13,6 +13,8 @@ data class Point(val kind: String, val at: Long, val value: Int) {
         get() = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate()
 }
 
+internal data class RecordedSleep(val day: LocalDate, val timeline: SleepTimeline)
+
 val measures =
     setOf(
         "battery",
@@ -45,7 +47,7 @@ fun estimateHours(readings: List<Point>): Int? {
     return null
 }
 
-class Journal(context: Context) : SQLiteOpenHelper(context, "watch.db", null, 2) {
+class Journal(context: Context) : SQLiteOpenHelper(context, "watch.db", null, 3) {
     val executor = Executors.newSingleThreadExecutor()
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -54,10 +56,12 @@ class Journal(context: Context) : SQLiteOpenHelper(context, "watch.db", null, 2)
         )
         db.execSQL("CREATE INDEX times ON readings(at)")
         createWalks(db)
+        createSleepNights(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) createWalks(db)
+        if (oldVersion < 3) createSleepNights(db)
     }
 
     private fun createWalks(db: SQLiteDatabase) {
@@ -66,19 +70,36 @@ class Journal(context: Context) : SQLiteOpenHelper(context, "watch.db", null, 2)
         )
     }
 
+    private fun createSleepNights(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE sleep_nights(day INTEGER PRIMARY KEY, transitions BLOB NOT NULL)")
+    }
+
+    internal fun sleepNights(): List<RecordedSleep> =
+        readableDatabase
+            .rawQuery("SELECT day, transitions FROM sleep_nights ORDER BY day DESC", null)
+            .use { rows ->
+                buildList {
+                    while (rows.moveToNext()) {
+                        val timeline = Protocol.sleepTimeline(rows.getBlob(1)) ?: continue
+                        add(RecordedSleep(LocalDate.ofEpochDay(rows.getLong(0)), timeline))
+                    }
+                }
+            }
+
     fun clearHistory() {
         val db = writableDatabase
         db.beginTransaction()
         try {
             db.delete("readings", null, null)
             db.delete("walks", null, null)
+            db.delete("sleep_nights", null, null)
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
         }
     }
 
-    fun insert(records: List<Point>) {
+    fun insert(records: List<Point>, sleepTransitions: ByteArray? = null) {
         val db = writableDatabase
         db.beginTransaction()
         try {
@@ -107,6 +128,13 @@ class Journal(context: Context) : SQLiteOpenHelper(context, "watch.db", null, 2)
                     stmt.bindLong(3, p.value.toLong())
                     stmt.executeInsert()
                 }
+            }
+            if (sleepTransitions != null) {
+                val day = records.first { it.kind == "sleep" }.day.toEpochDay()
+                db.execSQL(
+                    "INSERT OR REPLACE INTO sleep_nights VALUES(?,?)",
+                    arrayOf(day, sleepTransitions),
+                )
             }
             db.setTransactionSuccessful()
         } finally {

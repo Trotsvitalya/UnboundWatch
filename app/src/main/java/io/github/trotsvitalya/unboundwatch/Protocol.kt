@@ -25,6 +25,31 @@ data class Sleep(val light: Int, val deep: Int, val rem: Int) {
         get() = light + deep + rem
 }
 
+internal enum class SleepStage {
+    AWAKE,
+    LIGHT,
+    DEEP,
+    REM,
+}
+
+internal data class SleepInterval(val stage: SleepStage, val start: Int, val end: Int) {
+    val minutes: Int
+        get() = end - start
+}
+
+internal data class SleepTimeline(val intervals: List<SleepInterval>) {
+    val start: Int
+        get() = intervals.first().start
+
+    val end: Int
+        get() = intervals.last().end
+
+    fun minutes(stage: SleepStage) = intervals.sumOf { if (it.stage == stage) it.minutes else 0 }
+
+    val summary: Sleep
+        get() = Sleep(minutes(SleepStage.LIGHT), minutes(SleepStage.DEEP), minutes(SleepStage.REM))
+}
+
 object Protocol {
     // Internal frame. WatchLink.encode selects the negotiated wire header before a single write.
     fun command(id: Int, vararg payload: Int) = frame(id, bytes(*payload))
@@ -56,7 +81,11 @@ object Protocol {
         return ActivitySample(steps, field(3), field(6), if (data.size == 12) field(9) else null)
     }
 
-    fun sleep(data: ByteArray, nap: Boolean = false): Sleep? {
+    fun sleep(data: ByteArray, nap: Boolean = false): Sleep? = decodeSleep(data, nap)?.summary
+
+    internal fun sleepTimeline(data: ByteArray): SleepTimeline? = decodeSleep(data, nap = false)
+
+    private fun decodeSleep(data: ByteArray, nap: Boolean): SleepTimeline? {
         val offset = if (nap) 2 else 0
         if (
             nap &&
@@ -64,19 +93,25 @@ object Protocol {
         )
             return null
         if (data.size - offset < 6 || (data.size - offset) % 3 != 0) return null
-        var last = -1
-        var phase = 0
-        val minutes = IntArray(4)
+        val intervals = mutableListOf<SleepInterval>()
+        var start = 0
+        var phase: SleepStage? = null
         for (i in offset until data.size step 3) {
             val h = data[i + 1].u()
             val m = data[i + 2].u()
-            if (h > 47 || m > 59 || data[i].u() !in 0..3) return null
+            val nextPhase = SleepStage.entries.getOrNull(data[i].u()) ?: return null
+            if (h > 47 || m > 59) return null
             val point = h % 24 * 60 + m
-            if (last >= 0) minutes[phase] += (point - last + 1440) % 1440
-            phase = data[i].u()
-            last = point
+            val elapsed = (point - start % 1440 + 1440) % 1440
+            if (phase != null && elapsed > 0) {
+                intervals.add(SleepInterval(phase, start, start + elapsed))
+            }
+            start = if (phase == null) point else start + elapsed
+            phase = nextPhase
         }
-        return Sleep(minutes[1], minutes[2], minutes[3]).takeIf { it.total in 1..1440 }
+        return SleepTimeline(intervals).takeIf {
+            it.summary.total in 1..1440 && (nap || it.end - it.start <= 1440)
+        }
     }
 
     fun faces(data: ByteArray): List<Int>? {

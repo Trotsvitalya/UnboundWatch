@@ -1,0 +1,11 @@
+<resources>
+    <string name="sleep_phases">Fases del sueño</string>
+    <string name="sleep_awake">Vigilia</string>
+    <string name="sleep_no_timeline">Sincroniza el sueño desde el reloj para ver cuándo empezó y terminó cada fase.</string>
+    <string name="sleep_older">Noche anterior</string>
+    <string name="sleep_newer">Noche siguiente</string>
+    <string name="sleep_asleep">Tiempo de sueño · %1$s</string>
+    <string name="sleep_show_intervals">Mostrar todos los intervalos</string>
+    <string name="sleep_hide_intervals">Ocultar intervalos</string>
+    <string name="sleep_interval">%1$s · %2$s–%3$s · %4$s</string>
+</resources>

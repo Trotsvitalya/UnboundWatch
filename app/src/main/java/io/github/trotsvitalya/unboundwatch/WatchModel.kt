@@ -130,6 +130,9 @@ class WatchModel(private val app: Application) {
     val db = Journal(app)
     val log = mutableStateListOf<String>()
     var history by mutableStateOf(emptyList<Point>())
+    internal var sleepRevision by mutableIntStateOf(0)
+        private set
+
     var walkRevision by mutableIntStateOf(0)
         private set
 
@@ -392,12 +395,15 @@ class WatchModel(private val app: Application) {
         }
     }
 
-    fun reload(records: List<Point> = emptyList()) {
+    fun reload(records: List<Point> = emptyList(), sleepTransitions: ByteArray? = null) {
         db.executor.execute {
             runCatching {
-                    if (records.isNotEmpty()) db.insert(records)
+                    if (records.isNotEmpty()) db.insert(records, sleepTransitions)
                     val result = db.overview()
-                    handler.post { history = result }
+                    handler.post {
+                        history = result
+                        if (sleepTransitions != null) sleepRevision++
+                    }
                 }
                 .onFailure { handler.post { notice = R.string.io_error } }
         }
@@ -409,6 +415,7 @@ class WatchModel(private val app: Application) {
                 .onSuccess {
                     handler.post {
                         walkRevision++
+                        sleepRevision++
                         reload()
                     }
                 }
@@ -423,7 +430,7 @@ class WatchModel(private val app: Application) {
 
     fun diagnostics() =
         (listOf(
-                "UnboundWatch 0.3.10 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
+                "UnboundWatch 0.3.11 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
             ) +
                 state.info.filterKeys { it in listOf("2a26", "2a28") }.values +
                 state.services +
@@ -469,7 +476,9 @@ class WatchModel(private val app: Application) {
             notice = R.string.not_ready
             return
         }
-        val upload = FaceUpload(file)
+        val checksumOrder =
+            faceChecksumOrder(reportedWatchFirmware(), state.info.values, link.profile)
+        val upload = FaceUpload(file, checksumOrder)
         faceUpload = upload
         faceResult = null
         facePhase = upload.phase
@@ -477,7 +486,7 @@ class WatchModel(private val app: Application) {
         faceWriteAfter = 0L
         faceBytesWritten = 0
         state = state.copy(busy = true)
-        trace("Face upload preflight · ${file.size} B")
+        trace("Face upload preflight · ${file.size} B · CRC ${checksumOrder.name}")
         advanceFace(upload.start())
         guarded { pump() }
     }
@@ -504,6 +513,7 @@ class WatchModel(private val app: Application) {
         handler.postDelayed(faceDeadline, 30_000)
         when (step) {
             is FaceUpload.Step.Command -> {
+                step.detail?.let { trace("Face checksum verified · $it") }
                 val control = tx ?: return fail(R.string.command_failed)
                 queue.add(Operation(control, step.frame, faceTraffic = true))
             }
@@ -1086,19 +1096,21 @@ class WatchModel(private val app: Application) {
                     handler.removeCallbacks(stopOxygen)
                     reload(listOf(Point("oxygen", now, first)))
                 }
-            50,
+            50 ->
+                Protocol.sleepTimeline(data)?.summary?.let {
+                    reload(
+                        listOf(
+                            Point("sleep", now, it.total),
+                            Point("light", now, it.light),
+                            Point("deep", now, it.deep),
+                            Point("rem", now, it.rem),
+                        ),
+                        sleepTransitions = data,
+                    )
+                }
             188 ->
-                Protocol.sleep(data, code == 188)?.let {
-                    if (code == 188) reload(listOf(Point("nap", now, it.total)))
-                    else
-                        reload(
-                            listOf(
-                                Point("sleep", now, it.total),
-                                Point("light", now, it.light),
-                                Point("deep", now, it.deep),
-                                Point("rem", now, it.rem),
-                            )
-                        )
+                Protocol.sleep(data, nap = true)?.let {
+                    reload(listOf(Point("nap", now, it.total)))
                 }
             178 ->
                 reload(

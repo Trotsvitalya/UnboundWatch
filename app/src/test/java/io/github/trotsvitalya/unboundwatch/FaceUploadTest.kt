@@ -5,6 +5,50 @@ import org.junit.Test
 
 class FaceUploadTest {
     @Test
+    fun usesBigEndianChecksumOnlyForObservedDeviceRevision() {
+        val device = listOf("MOY-J6O2-2.0.0", " JLQFNIPC1.0 ")
+        val order = faceChecksumOrder(device[0], device, "MOYOUNG-V2")
+        assertEquals(FaceChecksumOrder.BIG_ENDIAN, order)
+        assertEquals(0xbf42, order.readTerminal(bytes(255, 255, 0xbf, 0x42)))
+        assertEquals(0x144e, order.readTerminal(bytes(255, 255, 0x14, 0x4e)))
+        assertEquals(
+            FaceChecksumOrder.LITTLE_ENDIAN,
+            faceChecksumOrder(device[0], listOf("JLQFNIPC2.0"), "MOYOUNG-V2"),
+        )
+        assertEquals(
+            FaceChecksumOrder.LITTLE_ENDIAN,
+            faceChecksumOrder(device[0], device, "MOYOUNG-V3"),
+        )
+        assertEquals(
+            FaceChecksumOrder.LITTLE_ENDIAN,
+            faceChecksumOrder("MOY-OTHER-2.0.0", device, "MOYOUNG-V2"),
+        )
+    }
+
+    @Test
+    fun bigEndianProfileStillRequiresExactChecksumAndSeparateInstallConfirmation() {
+        val data = fixture()
+        val (upload, file) = ready(data, 10_240, FaceChecksumOrder.BIG_ENDIAN)
+        upload.receive(0x74, bytes(0, 0))
+        val check = upload.receive(0x74, bytes(255, 255, file.checksum ushr 8, file.checksum))
+        assertArrayEquals(
+            Protocol.command(0x74, 0, 0, 0, 0),
+            (check as FaceUpload.Step.Command).frame,
+        )
+        assertEquals(FaceUpload.Phase.INSTALL, upload.phase)
+        assertEquals(
+            FaceUpload.Step.End(FaceUpload.Result.INSTALLED),
+            upload.receive(0xb4, bytes(2, 0)),
+        )
+
+        val (bad, _) = ready(data, 10_240, FaceChecksumOrder.BIG_ENDIAN)
+        bad.receive(0x74, bytes(0, 0))
+        val different = file.checksum xor 1
+        val rejection = bad.receive(0x74, bytes(255, 255, different ushr 8, different))
+        assertEquals(FaceUpload.Result.CHECKSUM_MISMATCH, (rejection as FaceUpload.Step.End).result)
+    }
+
+    @Test
     fun vendorChecksumMatchesAnIndependentCrc16Vector() {
         assertEquals(0xb798, faceChecksum("123456789".encodeToByteArray()))
     }
@@ -133,9 +177,13 @@ class FaceUploadTest {
         return data
     }
 
-    private fun ready(data: ByteArray, blockSize: Int): Pair<FaceUpload, X20FacePackage> {
+    private fun ready(
+        data: ByteArray,
+        blockSize: Int,
+        order: FaceChecksumOrder = FaceChecksumOrder.LITTLE_ENDIAN,
+    ): Pair<FaceUpload, X20FacePackage> {
         val file = X20FacePackage.read(data)!!
-        val upload = FaceUpload(file)
+        val upload = FaceUpload(file, order)
         assertArrayEquals(Protocol.command(0xba, 0), upload.start().frame)
         assertArrayEquals(
             Protocol.command(0x84),

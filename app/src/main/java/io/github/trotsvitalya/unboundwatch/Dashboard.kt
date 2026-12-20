@@ -413,8 +413,8 @@ fun Health(w: WatchModel) {
                 Title(tr(label))
                 Title(text)
             }
-            if (p == null) Hint(tr(R.string.empty_data))
-            else {
+            if (p == null && key != "sleep") Hint(tr(R.string.empty_data))
+            if (p != null && (key != "sleep" || days > 1)) {
                 Hint(timestamp(p.at))
                 val color =
                     when (key) {
@@ -451,17 +451,8 @@ fun Health(w: WatchModel) {
                 }
                 if (key == "battery")
                     estimateHours(w.history)?.let { Hint(tr(R.string.remaining) + " ≈ " + it) }
-                if (key == "sleep")
-                    listOf(
-                            "light" to tr(R.string.light_sleep),
-                            "deep" to tr(R.string.deep),
-                            "rem" to "REM",
-                        )
-                        .forEach { (kind, name) ->
-                            val n = data[kind]?.lastOrNull { it.at == p.at }?.value
-                            if (n != null) Hint(name + "   " + duration(n))
-                        }
             }
+            if (key == "sleep") SleepStages(w, p, data)
         }
     }
     Fold(tr(R.string.training)) {

@@ -22,6 +22,8 @@ La versión **0.3.9** lee las plantillas JieLi y el tamaño máximo del paquete 
 
 La versión **0.3.10** usa la pausa de 20 ms de Iowofit entre fragmentos e indica el motivo de una interrupción de la transferencia.
 
+La versión **0.3.11** añade una cronología de las fases en **Salud → Sueño**. Toca una fase para ver su horario y duración o revisa las noches sincronizadas. También corrige el orden de los bytes de la suma de comprobación que envía el X20 con revisión `JLQFNIPC1.0` al instalar una esfera.
+
 UnboundWatch 0.3 es una aplicación independiente para el Blackview X20. La sincronización Bluetooth, los gráficos y el historial funcionan sin cuenta ni conexión. El tiempo, el catálogo de esferas, las consultas de actualizaciones y Home Assistant requieren red.
 
 **Prueba física** — La versión anterior mostró batería y pasos en un X20 con `MOY-J602-2.0.0`. Falta comprobar los comandos nuevos, las unidades y la configuración inicial.

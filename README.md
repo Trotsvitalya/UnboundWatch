@@ -22,6 +22,8 @@
 
 **0.3.10** matches Iowofit’s 20 ms spacing between file writes and reports the reason if a watch face transfer stops.
 
+**0.3.11** adds a sleep timeline in **Health → Sleep**. Tap a phase to see its time and duration, or browse earlier synced nights. This release also corrects the order of the checksum bytes returned by the `JLQFNIPC1.0` X20 during watch face installation.
+
 UnboundWatch 0.3 is an independent Android companion for the Blackview X20. Bluetooth sync, charts and local history work without an account. Weather, watch face previews, update checks and Home Assistant are optional online tools.
 
 **Device status** — The previous build displayed battery and step readings on a physical X20 with `MOY-J602-2.0.0`. The new commands, timing, measurement units and first-time setup still need hardware testing.

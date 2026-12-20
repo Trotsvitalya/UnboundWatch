@@ -88,7 +88,30 @@ internal fun faceChecksum(data: ByteArray): Int {
     return crc
 }
 
-internal class FaceUpload(private val file: X20FacePackage) {
+internal enum class FaceChecksumOrder {
+    LITTLE_ENDIAN,
+    BIG_ENDIAN;
+
+    fun readTerminal(data: ByteArray): Int =
+        if (this == BIG_ENDIAN) (data[2].u() shl 8) or data[3].u() else data.le16(2)
+}
+
+internal fun faceChecksumOrder(
+    firmware: String?,
+    deviceVersions: Collection<String>,
+    bluetoothProfile: String,
+): FaceChecksumOrder {
+    val observedX20 =
+        firmware?.let(::catalogueFirmware) == x20SampleFirmware &&
+            bluetoothProfile == "MOYOUNG-V2" &&
+            deviceVersions.any { it.trim().equals("JLQFNIPC1.0", ignoreCase = true) }
+    return if (observedX20) FaceChecksumOrder.BIG_ENDIAN else FaceChecksumOrder.LITTLE_ENDIAN
+}
+
+internal class FaceUpload(
+    private val file: X20FacePackage,
+    private val checksumOrder: FaceChecksumOrder = FaceChecksumOrder.LITTLE_ENDIAN,
+) {
     enum class Phase {
         DEVICE,
         TEMPLATE,
@@ -113,7 +136,7 @@ internal class FaceUpload(private val file: X20FacePackage) {
     }
 
     sealed interface Step {
-        data class Command(val frame: ByteArray) : Step
+        data class Command(val frame: ByteArray, val detail: String? = null) : Step
 
         data class Block(val index: Int, val repeat: Int, val data: ByteArray) : Step
 
@@ -197,13 +220,13 @@ internal class FaceUpload(private val file: X20FacePackage) {
                 if (block == 0xffff) {
                     if (data.size != 4)
                         return end(Result.FAILED, "checksum reply length ${data.size}")
-                    val actual = data.le16(2)
+                    val actual = checksumOrder.readTerminal(data)
                     val detail =
-                        "bytes $servedBytes/${file.size}, checksum watch=${actual.toString(16)}, app=${file.checksum.toString(16)}"
+                        "bytes $servedBytes/${file.size}, checksum watch=${actual.toString(16)}, app=${file.checksum.toString(16)}, order=${checksumOrder.name}"
                     if (servedBytes != file.size) return end(Result.INCOMPLETE, detail)
                     if (actual != file.checksum) return end(Result.CHECKSUM_MISMATCH, detail)
                     phase = Phase.INSTALL
-                    Step.Command(Protocol.command(0x74, 0, 0, 0, 0))
+                    Step.Command(Protocol.command(0x74, 0, 0, 0, 0), detail)
                 } else {
                     // The companion decodes only the first two bytes of a block request.
                     if (block !in served.indices)
