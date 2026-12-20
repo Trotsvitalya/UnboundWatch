@@ -1,0 +1,7 @@
+<resources>
+    <string name="transfer_blocked">Nie potwierdzono zgodnego trybu Bluetooth. Nic nie wysłano.</string>
+    <string name="read_only">Domyślnie tylko odczyt. Po rozłączeniu sterowanie zostanie wyłączone.</string>
+    <string name="session_guard">Funkcja eksperymentalna. Niektóre X20 uruchamiały się ponownie po odebraniu pogody lub wiadomości. W takim przypadku pozostaw te funkcje wyłączone.</string>
+    <string name="query_limit">Sprawdź limit wiadomości</string>
+    <string name="weather_phone">W tym połączeniu pogoda jest dostępna tylko na telefonie.</string>
+</resources>

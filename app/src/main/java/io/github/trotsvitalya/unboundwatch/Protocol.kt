@@ -26,7 +26,7 @@ data class Sleep(val light: Int, val deep: Int, val rem: Int) {
 }
 
 object Protocol {
-    // Use the short-MTU framing variant and write at most 20 bytes at a time.
+    // Internal frame. WatchLink.encode selects the negotiated wire header before a single write.
     fun command(id: Int, vararg payload: Int) = frame(id, bytes(*payload))
 
     fun frame(id: Int, payload: ByteArray): ByteArray {
@@ -44,8 +44,6 @@ object Protocol {
 
     fun goal(value: Int) =
         frame(22, ByteBuffer.allocate(4).putInt(value.coerceIn(100, 99999)).array())
-
-    fun message(text: String, type: Int = 128) = frame(65, bytes(type) + text.utf8(100))
 
     fun alarm(slot: Int, enabled: Boolean, time: LocalTime): ByteArray {
         require(slot in 0..2)

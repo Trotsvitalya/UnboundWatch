@@ -1,0 +1,7 @@
+<resources>
+    <string name="transfer_blocked">Kein kompatibler Bluetooth-Modus bestätigt. Nichts gesendet.</string>
+    <string name="read_only">Standardmäßig nur Lesen. Nach dem Trennen wird die Steuerung deaktiviert.</string>
+    <string name="session_guard">Experimentell. Manche X20 starteten nach Wetterdaten oder Nachrichten neu. In diesem Fall diese Funktionen ausgeschaltet lassen.</string>
+    <string name="query_limit">Nachrichtenlimit abfragen</string>
+    <string name="weather_phone">Wetter bei dieser Verbindung nur auf dem Telefon verfügbar.</string>
+</resources>

@@ -13,7 +13,9 @@ import android.location.LocationManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -55,6 +57,10 @@ data class WatchState(
     val templates: List<Int> = emptyList(),
     val commands: Boolean = false,
     val subscribed: Boolean = false,
+    val mtu: Int = 23,
+    val authorized: Boolean = false,
+    val messageLimit: Int? = null,
+    val forwarding: Boolean = false,
     val steps: Int? = null,
     val activity: ActivitySample? = null,
 )
@@ -77,11 +83,17 @@ class WatchModel(private val app: Application) {
     private var tx: Char? = null
     private var rx: Char? = null
     private val frames = FrameReader()
+    private val pacer = WritePacer()
+    private var lastRelay = -10000L
+    val link: WatchLink
+        get() = WatchLink(state.info["2a29"].orEmpty(), state.mtu, state.subscribed)
 
     private data class Operation(
         val ch: Char,
         val packet: ByteArray? = null,
         val subscribe: Boolean = false,
+        val negotiate: Boolean = false,
+        val relayed: Boolean = false,
     )
 
     private val queue = ArrayDeque<Operation>()
@@ -94,9 +106,9 @@ class WatchModel(private val app: Application) {
     var service by mutableStateOf(false)
     var starting = false
     var visible = false
-    var notice by mutableStateOf(0)
+    var notice by mutableIntStateOf(0)
     var saved by mutableStateOf(savedDevice())
-    var revision by mutableStateOf(0)
+    var revision by mutableIntStateOf(0)
     var camera: (() -> Unit)? = null
     val bridge = PhoneBridge(app, this)
     private val reconnect = Runnable {
@@ -227,6 +239,8 @@ class WatchModel(private val app: Application) {
     }
 
     init {
+        // Never carry write permissions from 0.3.0 across an upgrade or a new connection.
+        prefs.edit().remove("trusted").remove("relay").remove("syncClock").apply()
         reload()
     }
 
@@ -282,7 +296,9 @@ class WatchModel(private val app: Application) {
     }
 
     fun diagnostics() =
-        (listOf("UnboundWatch 0.3 • Android ${Build.VERSION.SDK_INT}") +
+        (listOf(
+                "UnboundWatch 0.3.1 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
+            ) +
                 state.info.filterKeys { it in listOf("2a26", "2a28") }.values +
                 state.services +
                 log)
@@ -297,34 +313,76 @@ class WatchModel(private val app: Application) {
         pump()
     }
 
-    fun trusted() = state.commands && state.selected?.address == prefs.getString("trusted", null)
+    fun trusted() = state.authorized && state.commands && link.canWrite
 
     fun authorize() {
-        if (!state.commands || state.selected == null) return
-        prefs.edit().putString("trusted", state.selected?.address).apply()
-        revision++
-        guarded { subscribe() }
-    }
-
-    private fun subscribe() {
-        if (!trusted()) return
-        rx?.let { if (!state.subscribed) queue.add(Operation(it, subscribe = true)) }
+        val ch = rx ?: return
+        if (
+            !state.commands ||
+                state.selected == null ||
+                state.busy ||
+                state.authorized ||
+                state.percent == null
+        )
+            return
+        if (!link.known) {
+            notice = R.string.transfer_blocked
+            return
+        }
+        state = state.copy(authorized = true)
+        if (link.modern) queue.add(Operation(ch, negotiate = true))
+        queue.add(Operation(ch, subscribe = true))
         val hr = connection?.getService(uuid("180d"))?.getCharacteristic(uuid("2a37"))
         if (hr != null && hr.properties and 48 != 0) queue.add(Operation(hr, subscribe = true))
-        if (enabled("syncClock")) send(*Protocol.clock().toTypedArray(), silent = true)
-        pump()
+        guarded { pump() }
     }
 
-    fun send(vararg packets: ByteArray, silent: Boolean = false) {
-        if (!trusted() || tx == null || queue.size > 30) {
+    fun setForwarding(on: Boolean) {
+        state =
+            state.copy(forwarding = on && trusted() && link.canRelay && state.messageLimit != null)
+        if (!state.forwarding) queue.removeAll { it.relayed }
+    }
+
+    fun forward(text: String, type: Int = 128, song: Boolean = false) {
+        val now = SystemClock.elapsedRealtime()
+        if (
+            !state.forwarding ||
+                !trusted() ||
+                state.busy ||
+                now - lastRelay < 3000 ||
+                pacer.waitMs(now) > 0
+        )
+            return
+        val packet = link.textFrame(text, type, state.messageLimit, song) ?: return
+        lastRelay = now
+        send(packet, silent = true, relayed = true)
+    }
+
+    fun testText() {
+        val packet = link.textFrame("X20", 128, state.messageLimit)
+        if (packet == null) notice = R.string.transfer_blocked else send(packet)
+    }
+
+    fun send(vararg packets: ByteArray, silent: Boolean = false, relayed: Boolean = false) {
+        val ch = tx
+        if (
+            !trusted() ||
+                ch == null ||
+                packets.isEmpty() ||
+                queue.size + packets.size > 8 ||
+                (!silent && state.busy)
+        ) {
             if (!silent) notice = R.string.not_ready
             return
         }
+        // Validate the entire batch before scheduling any writes.
+        if (packets.any { link.encode(it) == null }) {
+            trace("BLOCK • capacity ${link.capacity}")
+            if (!silent) notice = R.string.transfer_blocked
+            return
+        }
         packets.forEach { packet ->
-            trace("TX 0x" + packet[4].u().toString(16) + " · " + packet.size + " B")
-            for (i in packet.indices step 20) queue.add(
-                Operation(tx!!, packet.copyOfRange(i, minOf(i + 20, packet.size)))
-            )
+            queue.add(Operation(ch, packet.copyOf(), relayed = relayed))
             if (packet[4].u() == 109) {
                 handler.removeCallbacks(stopPulse)
                 if (packet.getOrNull(5)?.u() == 0) handler.postDelayed(stopPulse, 60000)
@@ -349,6 +407,13 @@ class WatchModel(private val app: Application) {
     private fun pump() {
         val g = connection ?: return
         if (active != null) return
+        handler.removeCallbacks(next)
+        val wait = pacer.waitMs(SystemClock.elapsedRealtime())
+        if (wait > 0) {
+            state = state.copy(busy = true)
+            handler.postDelayed(next, wait)
+            return
+        }
         val op = queue.removeFirstOrNull()
         if (op == null) {
             state = state.copy(busy = false)
@@ -359,6 +424,7 @@ class WatchModel(private val app: Application) {
         val ch = op.ch
         val accepted =
             when {
+                op.negotiate -> g.requestMtu(512)
                 op.subscribe -> {
                     val d = ch.getDescriptor(uuid("2902"))
                     if (d == null || !g.setCharacteristicNotification(ch, true)) false
@@ -376,15 +442,26 @@ class WatchModel(private val app: Application) {
                     }
                 }
                 op.packet != null -> {
-                    val type =
-                        if (ch.properties and Char.PROPERTY_WRITE != 0) Char.WRITE_TYPE_DEFAULT
-                        else Char.WRITE_TYPE_NO_RESPONSE
-                    if (Build.VERSION.SDK_INT >= 33)
-                        g.writeCharacteristic(ch, op.packet, type) == BluetoothStatusCodes.SUCCESS
-                    else {
-                        ch.writeType = type
-                        ch.value = op.packet
-                        g.writeCharacteristic(ch)
+                    val packet = link.encode(op.packet)
+                    if (!trusted() || packet == null || (op.relayed && !state.forwarding)) {
+                        false
+                    } else {
+                        val noResponse = ch.properties and Char.PROPERTY_WRITE_NO_RESPONSE != 0
+                        val type =
+                            if (
+                                noResponse &&
+                                    (!link.modern || ch.properties and Char.PROPERTY_WRITE == 0)
+                            )
+                                Char.WRITE_TYPE_NO_RESPONSE
+                            else Char.WRITE_TYPE_DEFAULT
+                        trace("TX 0x" + packet[4].u().toString(16) + " · " + packet.size + " B")
+                        if (Build.VERSION.SDK_INT >= 33)
+                            g.writeCharacteristic(ch, packet, type) == BluetoothStatusCodes.SUCCESS
+                        else {
+                            ch.writeType = type
+                            ch.value = packet
+                            g.writeCharacteristic(ch)
+                        }
                     }
                 }
                 else -> g.readCharacteristic(ch)
@@ -399,13 +476,24 @@ class WatchModel(private val app: Application) {
         active = null
         val id = ch.uuid.toString().substring(4, 8)
         trace("$id · GATT $status")
+        if (op.negotiate && (status != 0 || link.capacity <= 20)) {
+            queue.clear()
+            state = state.copy(authorized = false, busy = false)
+            notice = R.string.transfer_blocked
+            return
+        }
         if (status != 0) {
             if (ch === level) return fail(R.string.read_error)
             if (op.packet != null) {
-                queue.removeAll { it.packet != null }
-                notice = R.string.command_failed
+                trace("Write failed • controls cleared")
+                fail(R.string.command_failed)
+                return
             } else if (ch === snapshot) notice = R.string.steps_error
-            else if (ch === rx) notice = R.string.command_failed
+            else if (ch === rx) {
+                queue.clear()
+                state = state.copy(authorized = false)
+                notice = R.string.command_failed
+            }
         } else if (op.subscribe) {
             if (ch === rx) state = state.copy(subscribed = true)
         } else if (data != null) {
@@ -448,10 +536,12 @@ class WatchModel(private val app: Application) {
                 else -> {
                     val text = String(data).filter { !it.isISOControl() }.take(48)
                     if (text.isNotBlank()) state = state.copy(info = state.info + (id to text))
+                    if (id == "2a29") trace("Profile ${link.profileLabel}")
                 }
             }
         }
-        handler.postDelayed(next, if (op.packet != null) 70 else 25)
+        if (op.packet != null) pacer.complete(op.packet[4].u(), SystemClock.elapsedRealtime())
+        handler.postDelayed(next, 25)
     }
 
     private fun discover(g: BluetoothGatt) {
@@ -477,14 +567,15 @@ class WatchModel(private val app: Application) {
                             flags.joinToString(" ") { it.second }
                     }
             }
-        state = state.copy(services = details, commands = tx != null && snapshot != null)
+        state =
+            state.copy(services = details, commands = tx != null && rx != null && snapshot != null)
         val battery = level ?: return fail(R.string.unsupported)
         queue.add(Operation(battery))
         snapshot?.let { queue.add(Operation(it)) }
         for (id in listOf("2a28", "2a26", "2a24", "2a29", "2a27")) {
             find(uuid("180a"), uuid(id), 2)?.let { queue.add(Operation(it)) }
         }
-        if (trusted()) subscribe() else pump()
+        pump()
     }
 
     private fun dispatch(gatt: BluetoothGatt, action: () -> Unit) {
@@ -512,6 +603,20 @@ class WatchModel(private val app: Application) {
                 dispatch(gatt) {
                     if (state.message == R.string.discovering) {
                         if (status == 0) discover(gatt) else fail(R.string.read_error)
+                    }
+                }
+
+            override fun onMtuChanged(gatt: BluetoothGatt, mtu: Int, status: Int) =
+                dispatch(gatt) {
+                    val op = active
+                    if (op?.negotiate == true) {
+                        if (status == 0 && mtu in 23..517) state = state.copy(mtu = mtu)
+                        trace("MTU $mtu • GATT $status")
+                        finish(op.ch, status)
+                    } else if (
+                        state.authorized && link.modern && (status != 0 || mtu != state.mtu)
+                    ) {
+                        fail(R.string.command_failed)
                     }
                 }
 
@@ -565,6 +670,11 @@ class WatchModel(private val app: Application) {
         val now = System.currentTimeMillis()
         val first = data.firstOrNull()?.u()
         when (code) {
+            187 ->
+                WatchLink.messageLimit(data)?.let {
+                    state = state.copy(messageLimit = it)
+                    trace("Message limit $it B")
+                }
             37 ->
                 state =
                     state.copy(features = data.map { it.u() }.filter { it in 1..127 }.distinct())
@@ -626,6 +736,8 @@ class WatchModel(private val app: Application) {
     private fun fail(reason: Int) {
         val services = state.services
         val wasConnected = synced
+        if (state.authorized)
+            trace("Session ended • ${link.profileLabel} • MTU ${link.mtu} • controls cleared")
         val retry = state.selected?.address != null && state.selected?.address == saved?.address
         reset()
         state = WatchState(reason, services = services)
@@ -645,6 +757,8 @@ class WatchModel(private val app: Application) {
         tx = null
         rx = null
         frames.clear()
+        pacer.clear()
+        lastRelay = -10000L
         active = null
         synced = false
         queue.clear()

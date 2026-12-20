@@ -2,6 +2,8 @@
 
 [English](README.md) · [Українська](README.uk.md) · [Español](README.es.md) · [Deutsch](README.de.md) · **Français** · [Polski](README.pl.md)
 
+**Précaution pour la version 0.3.1** — Une X20 a redémarré après réception de la météo et de notifications. Si cela vous arrive, laissez ces deux fonctions désactivées. Chaque connexion commence en lecture seule. Le transfert exige une connexion compatible et la taille maximale des messages communiquée par la montre.
+
 UnboundWatch 0.3 est une application Android indépendante pour la Blackview X20. La synchronisation Bluetooth, les graphiques et l’historique fonctionnent hors ligne sans compte. La météo, le catalogue de cadrans, la recherche de mises à jour et Home Assistant utilisent le réseau.
 
 **Essai sur la montre** — La version précédente a affiché la batterie et les pas sur une X20 sous `MOY-J602-2.0.0`. Les nouvelles commandes, les unités et la configuration initiale restent à vérifier.
@@ -10,7 +12,7 @@ UnboundWatch 0.3 est une application Android indépendante pour la Blackview X20
 
 1. Sur Android 8 ou plus récent, conservez l’appairage, arrêtez Iowolite et réveillez la montre. Touchez **Rechercher ma montre**, autorisez le Bluetooth et choisissez votre X20. Sur Android 8 à 11, activez la localisation.
 2. **Synchroniser** lit les pas et la batterie. **Santé** affiche la dernière mesure de chaque période. La distance, les calories et le sommeil restent expérimentaux.
-3. Dans **Montre**, activez les commandes expérimentales uniquement pour votre X20. Essayez **Localiser** puis vérifiez le résultat sur la montre.
+3. Pour vérifier les relevés, laissez les commandes expérimentales désactivées. Consultez les informations de l’appareil dans **Montre**.
 4. **Alertes** transfère les notifications des applications sélectionnées après autorisation. **Plus** regroupe la langue, les thèmes, la synchronisation facultative toutes les cinq minutes, les sauvegardes et le diagnostic.
 
 ## Données

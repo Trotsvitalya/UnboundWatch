@@ -34,7 +34,6 @@
     <string name="save_power">Économie d’énergie</string>
     <string name="alarms">Alarmes</string>
     <string name="time">Régler l’heure</string>
-    <string name="auto_time">Régler l’heure à la connexion</string>
     <string name="about">Informations</string>
     <string name="features">Fonctions de la montre</string>
     <string name="auto">Reconnexion automatique</string>

@@ -2,6 +2,8 @@
 
 [English](README.md) · [Українська](README.uk.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **Polski**
 
+**Ważne w wersji 0.3.1** — Zgłoszono ponowne uruchomienie X20 po przesłaniu pogody i powiadomień. Jeśli zdarzyło się to na Twoim zegarku, pozostaw obie funkcje wyłączone. Każde połączenie zaczyna się w trybie odczytu. Przekazywanie powiadomień wymaga zgodnego połączenia i informacji z zegarka o limicie długości wiadomości.
+
 UnboundWatch 0.3 to niezależna aplikacja na Androida do zegarka Blackview X20. Synchronizacja Bluetooth, wykresy i historia działają bez konta i internetu. Pogoda, katalog tarcz, sprawdzanie aktualizacji i Home Assistant wymagają sieci.
 
 **Test urządzenia** — poprzednia wersja odczytała baterię i kroki na X20 z oprogramowaniem `MOY-J602-2.0.0`. Nowe polecenia, jednostki i pierwsza konfiguracja wymagają sprawdzenia.
@@ -10,7 +12,7 @@ UnboundWatch 0.3 to niezależna aplikacja na Androida do zegarka Blackview X20. 
 
 1. Na Androidzie 8 lub nowszym zachowaj parowanie, zatrzymaj Iowolite i wybudź zegarek. Dotknij **Znajdź mój zegarek**, przyznaj dostęp do Bluetooth i wybierz X20. Na Androidzie 8–11 włącz lokalizację.
 2. **Synchronizuj** odczytuje kroki i baterię. **Zdrowie** pokazuje ostatni pomiar z każdego przedziału. Dystans, kalorie i sen są eksperymentalne.
-3. W karcie **Zegarek** włącz eksperymentalne polecenia tylko dla swojego X20. Wypróbuj **Znajdź zegarek** i sprawdź wynik na urządzeniu.
+3. Aby sprawdzić odczyty, pozostaw polecenia eksperymentalne wyłączone. Informacje o urządzeniu znajdziesz na karcie **Zegarek**.
 4. **Alerty** przekazują powiadomienia z wybranych aplikacji po uzyskaniu dostępu. **Więcej** zawiera język, motywy, opcjonalną synchronizację co pięć minut, kopie i diagnostykę.
 
 ## Dane

@@ -106,14 +106,18 @@ fun Controls(w: WatchModel, home: () -> Unit) {
         Title(s.selected?.name ?: w.saved?.name ?: "Blackview X20")
         Hint(tr(if (s.percent != null) R.string.connected else R.string.offline))
         if (s.percent == null) Action(R.string.home, click = home)
-        else if (s.commands && !enabled) Action(R.string.allow_controls) { confirm = true }
-        else if (!s.commands) Hint(tr(R.string.not_ready))
+        else if (s.commands && !enabled) {
+            if (!s.busy && !w.link.known) Hint(tr(R.string.transfer_blocked))
+            else Action(R.string.allow_controls, !s.busy && !s.authorized) { confirm = true }
+            Hint(tr(R.string.read_only))
+        } else if (!s.commands) Hint(tr(R.string.not_ready))
         if (enabled) {
             Action(R.string.find) { w.send(Protocol.command(97)) }
             Hint(tr(R.string.experimental))
         }
     }
     Fold(tr(R.string.about)) {
+        Hint("${w.link.profileLabel} · MTU ${s.mtu} · ${w.link.capacity} B")
         s.info.forEach { (id, value) -> Hint("$id   $value") }
         if (s.info.isEmpty()) Hint(tr(R.string.empty_data))
         if (enabled) {
@@ -162,7 +166,7 @@ fun Controls(w: WatchModel, home: () -> Unit) {
         }
         Fold(tr(R.string.time)) {
             Action(R.string.time) { w.send(*Protocol.clock().toTypedArray()) }
-            Pref(w, "syncClock", R.string.auto_time)
+
             Choices(listOf("12 h", "24 h")) { w.send(Protocol.command(23, it)) }
             Text(tr(R.string.language))
             Choices(languages.values.toList()) {
@@ -232,10 +236,7 @@ fun Controls(w: WatchModel, home: () -> Unit) {
         }
     }
     if (enabled)
-        Line(tr(R.string.allow_controls) + " · " + tr(R.string.off_label)) {
-            w.prefs.edit().remove("trusted").apply()
-            w.disconnect()
-        }
+        Line(tr(R.string.allow_controls) + " · " + tr(R.string.off_label)) { w.disconnect() }
     if (s.selected != null) Line(tr(R.string.disconnect)) { w.disconnect() }
     if (w.saved != null) Line(tr(R.string.forget)) { w.disconnect(true) }
 }
@@ -263,7 +264,14 @@ fun Alerts(w: WatchModel) {
     }
     Tile {
         if (!w.trusted()) Hint(tr(R.string.sync_hint))
-        Pref(w, "relay", R.string.relay)
+        val ready = w.trusted() && w.link.canRelay
+        Hint(tr(R.string.session_guard))
+        if (ready && w.state.messageLimit == null) {
+            Line(tr(R.string.query_limit), !w.state.busy) { w.send(Protocol.command(187, 11)) }
+        } else if (ready) {
+            Hint("${w.state.messageLimit} B")
+            Toggle(tr(R.string.relay), w.state.forwarding, w::setForwarding)
+        } else if (w.trusted()) Hint(tr(R.string.transfer_blocked))
         Hint(tr(R.string.access_warning))
         Hint(tr(R.string.only_selected))
         Line(tr(R.string.access)) {
@@ -280,7 +288,7 @@ fun Alerts(w: WatchModel) {
             label = { Text(tr(R.string.filter)) },
             modifier = Modifier.fillMaxWidth(),
         )
-        Action(R.string.test, w.trusted()) { w.send(Protocol.message("Привіт! Її Єє Ґґ Іі ☀️")) }
+        Action(R.string.test, ready && w.state.messageLimit != null && !w.state.busy, w::testText)
     }
     Fold(tr(R.string.apps)) {
         val apps = remember {

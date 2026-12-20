@@ -2,6 +2,8 @@
 
 **English** · [Українська](README.uk.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Polski](README.pl.md)
 
+**0.3.1 safety update** — An X20 restarted after weather and notification transfers. Keep both off if this happened to your watch. Each connection starts in read-only mode. Forwarding requires a compatible connection and a message size limit from the watch.
+
 UnboundWatch 0.3 is an independent Android companion for the Blackview X20. Bluetooth sync, charts and local history work without an account. Weather, watch face previews, update checks and Home Assistant are optional online tools.
 
 **Device status** — The previous build displayed battery and step readings on a physical X20 with `MOY-J602-2.0.0`. The new commands, timing, measurement units and first-time setup still need hardware testing.
@@ -10,7 +12,7 @@ UnboundWatch 0.3 is an independent Android companion for the Blackview X20. Blue
 
 1. On Android 8 or later, keep the current pairing, stop Iowolite and wake your X20. Tap **Find my watch**, grant Bluetooth access and select your device. On Android 8–11, enable location services for discovery.
 2. **Sync** reads battery and steps together. **Health** displays the latest reading per interval. The distance, calories and sleep values are experimental.
-3. In **Watch**, enable experimental controls only for your own X20. Try **Find watch** first. A queued command does not guarantee that the watch applied it.
+3. Leave experimental controls off for a read-only check. **Watch** shows device information.
 4. **Alerts** forwards only selected apps after you enable notification access. **More** includes language, themes, optional five-minute sync, backup and diagnostics.
 
 ## Data

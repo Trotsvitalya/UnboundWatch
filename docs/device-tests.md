@@ -8,6 +8,8 @@ The report establishes that both read paths returned data in one session. It doe
 
 ## Repeatability checklist
 
+Keep experimental controls and forwarding off throughout. If your watch restarted after receiving weather or notifications, export **More → Bluetooth log** after connecting in read-only mode. Skip any attempt to reproduce the restart.
+
 1. Note the watch firmware and Android version. Keep the current pairing and stop Iowolite. Do not reset the watch.
 2. Disable Wi-Fi and mobile data. Leave Bluetooth on. On Android 8–11, enable location services for BLE discovery.
 3. Open UnboundWatch and tap **Find my watch**. Grant the requested permission, wake the watch and select the correct device. The scan lists other BLE devices too.

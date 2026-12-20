@@ -34,7 +34,6 @@
     <string name="save_power">Енергозбереження</string>
     <string name="alarms">Будильники</string>
     <string name="time">Синхронізувати час</string>
-    <string name="auto_time">Оновлювати час при підключенні</string>
     <string name="about">Про пристрій</string>
     <string name="features">Функції годинника</string>
     <string name="auto">Автопідключення</string>

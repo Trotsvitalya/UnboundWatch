@@ -2,6 +2,8 @@
 
 [English](README.md) · [Українська](README.uk.md) · [Español](README.es.md) · **Deutsch** · [Français](README.fr.md) · [Polski](README.pl.md)
 
+**Sicherheitshinweis zu 0.3.1** — Eine X20 startete nach der Übertragung von Wetterdaten und Benachrichtigungen neu. Lassen Sie beide Funktionen in diesem Fall ausgeschaltet. Jede Verbindung beginnt im Lesemodus. Die Weiterleitung setzt eine kompatible Verbindung und eine von der Uhr gemeldete maximale Nachrichtenlänge voraus.
+
 UnboundWatch 0.3 ist eine unabhängige Android-App für die Blackview X20. Bluetooth-Synchronisierung, Diagramme und Verlauf funktionieren offline ohne Konto. Wetter, Zifferblattvorschau, Updatesuche und Home Assistant benötigen eine Netzwerkverbindung.
 
 **Gerätetest** — Die vorherige Version zeigte Akkustand und Schritte auf einer X20 mit `MOY-J602-2.0.0` an. Neue Befehle, Maßeinheiten und Ersteinrichtung müssen noch getestet werden.
@@ -10,7 +12,7 @@ UnboundWatch 0.3 ist eine unabhängige Android-App für die Blackview X20. Bluet
 
 1. Ab Android 8 die Kopplung beibehalten, Iowolite beenden und die Uhr aufwecken. **Meine Uhr suchen** antippen, Bluetooth-Zugriff erlauben und die X20 auswählen. Unter Android 8–11 den Standort einschalten.
 2. **Synchronisieren** lädt Akkustand und Schritte. **Gesundheit** zeigt den letzten Wert je Zeitraum. Distanz, Kalorien und Schlaf sind experimentell.
-3. Im Tab **Uhr** die experimentelle Steuerung nur für die eigene X20 aktivieren. Zuerst **Uhr finden** ausprobieren und das Ergebnis direkt an der Uhr prüfen.
+3. Lassen Sie die experimentelle Steuerung zum Auslesen ausgeschaltet. Unter **Uhr** finden Sie die Geräteinformationen.
 4. **Hinweise** leitet nach Freigabe nur ausgewählte Apps weiter. **Mehr** enthält Sprache, Darstellung, optionale Synchronisierung alle fünf Minuten, Sicherungen und Diagnose.
 
 ## Daten

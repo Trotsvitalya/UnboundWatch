@@ -34,7 +34,6 @@
     <string name="save_power">Power saving</string>
     <string name="alarms">Alarms</string>
     <string name="time">Set time</string>
-    <string name="auto_time">Set time on connection</string>
     <string name="about">Device information</string>
     <string name="features">Watch functions</string>
     <string name="auto">Auto reconnect</string>

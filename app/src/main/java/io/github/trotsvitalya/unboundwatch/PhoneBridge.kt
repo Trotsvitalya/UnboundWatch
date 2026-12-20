@@ -208,7 +208,7 @@ class NotificationRelay : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val w = model
         val pkg = sbn.packageName
-        if (pkg == packageName || !w.trusted() || !w.enabled("relay")) return
+        if (pkg == packageName || !w.trusted() || !w.state.forwarding) return
         val allowed = w.prefs.getStringSet("allowed", emptySet()).orEmpty()
         if (pkg !in allowed) return
         val n = sbn.notification
@@ -234,8 +234,7 @@ class NotificationRelay : NotificationListenerService() {
         lastKey = sbn.key
         lastTime = now
         if (n.category == Notification.CATEGORY_TRANSPORT) {
-            if (w.enabled("title") && !w.enabled("hide", true))
-                w.send(Protocol.frame(68, bytes(0) + title.utf8(100)), silent = true)
+            if (w.enabled("title") && !w.enabled("hide", true)) w.forward(title, song = true)
             return
         }
         val label =
@@ -252,6 +251,6 @@ class NotificationRelay : NotificationListenerService() {
                 "com.viber.voip" -> 15
                 else -> 128
             }
-        w.send(Protocol.message(text, type), silent = true)
+        w.forward(text, type)
     }
 }

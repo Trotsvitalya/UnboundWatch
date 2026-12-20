@@ -149,7 +149,7 @@ fun Options(w: WatchModel) {
             )
         }
     }
-    Hint("UnboundWatch · 0.3.0-dev")
+    Hint("UnboundWatch · 0.3.1-dev")
 }
 
 fun WatchModel.file(context: Context, uri: Uri, data: () -> String) {

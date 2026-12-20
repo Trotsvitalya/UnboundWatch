@@ -50,7 +50,14 @@ Iowolite's firmware presenter checks the MoYoung `/v2/upgrade/factory` endpoint.
 
 ## Experimental control channel
 
-With explicit opt-in, the client uses FEE2 for writes and FEE3 for responses under FEEA. It also subscribes to 180D / 2A37 if available. The short-MTU frame starts with `FE EA 10`, followed by total length, opcode and payload. The client serializes reads, descriptor writes and writes in chunks of at most 20 bytes. Examples include the capability list request (`25 FF` in hex for opcode and payload) and find-watch request (`61`). All write paths need on-device verification.
+Each connection starts with reads only. Experimental controls require fresh opt-in, a known manufacturer string (180A / 2A29) and a successful FEE3 subscription. FEE2 carries writes under FEEA. Each frame has a three-byte prefix, total length, opcode and payload. The client validates the full batch before queueing and sends each frame in **one** GATT write. It never splits oversized frames.
+
+- `MOYOUNG` uses `FE EA 10` with a 20-byte ceiling. Weather, notifications and music text are blocked.
+- `MOYOUNG-V2` and `MOYOUNG-V3` require a negotiated capacity above 20 bytes and use `FE EA 20`. Capacity is `min(MTU, 250) - 3`, rounded down to a multiple of four.
+- Weather requires capacity of at least 28 bytes. Current conditions and the seven-day forecast are separate commands. Notifications require at least 24 bytes of capacity and a valid message limit in the `BB 0B` response. The app removes unsupported characters and truncates UTF-8 at character boundaries.
+- Weather and text writes have an 800 ms cooldown. Disconnecting clears the queue and authorization. Transport success cannot establish firmware compatibility.
+
+These are conservative client rules. The cause of the reported restarts remains unconfirmed.
 
 ## Scope of verification
 

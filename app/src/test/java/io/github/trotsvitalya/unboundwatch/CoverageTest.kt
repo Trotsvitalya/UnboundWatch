@@ -9,7 +9,7 @@ import org.junit.Test
 class CoverageTest {
     @Test
     fun fragmentedMultiPacket() {
-        val packet = Protocol.message("Привіт 👋".repeat(12))
+        val packet = Protocol.frame(65, bytes(128) + "Привіт 👋".repeat(12).utf8(100))
         val reader = FrameReader()
         var received = 0
         packet.toList().chunked(20).forEach {

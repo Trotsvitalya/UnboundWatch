@@ -34,7 +34,6 @@
     <string name="save_power">Ahorro de energía</string>
     <string name="alarms">Alarmas</string>
     <string name="time">Ajustar hora</string>
-    <string name="auto_time">Ajustar hora al conectar</string>
     <string name="about">Sobre el dispositivo</string>
     <string name="features">Funciones del reloj</string>
     <string name="auto">Reconexión automática</string>

@@ -178,25 +178,22 @@ fun Weather(w: WatchModel) {
                     Text("$low° / $high°")
                 }
             }
-            if (w.trusted())
-                Action(R.string.send) {
-                    val today =
-                        Protocol.frame(
-                            67,
-                            bytes(0, f.sky, f.temp) +
-                                "    ".toByteArray(Charsets.UTF_16BE) +
-                                f.place.take(4).toByteArray(Charsets.UTF_16BE),
-                        )
-                    val next =
-                        Protocol.frame(
-                            66,
-                            f.daily
-                                .flatMap { listOf(it.first, it.second, it.third) }
-                                .map { it.toByte() }
-                                .toByteArray(),
-                        )
-                    w.send(today, next)
-                }
+            if (w.trusted() && w.link.canWeather) {
+                Hint(tr(R.string.session_guard))
+                var confirm by remember { mutableStateOf(false) }
+                Action(R.string.send, !w.state.busy) { confirm = true }
+                if (confirm)
+                    Confirm(
+                        tr(R.string.session_guard),
+                        {
+                            val packets = WatchLink.weather(f.place, f.sky, f.temp, f.daily)
+                            if (packets.isEmpty()) w.notice = R.string.transfer_blocked
+                            else w.send(*packets.toTypedArray())
+                        },
+                    ) {
+                        confirm = false
+                    }
+            } else Hint(tr(R.string.weather_phone))
         }
         OutlinedTextField(city, { city = it.take(64) }, label = { Text(tr(R.string.choose_area)) })
         Hint(tr(R.string.provider) + " · Open-Meteo")
