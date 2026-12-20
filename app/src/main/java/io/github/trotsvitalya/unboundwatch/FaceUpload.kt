@@ -88,6 +88,7 @@ internal class FaceUpload(private val file: X20FacePackage) {
 
     enum class Result {
         INCOMPATIBLE,
+        PREFLIGHT_TIMEOUT,
         FAILED,
         CANCELLED,
         INSTALLED,
@@ -122,26 +123,31 @@ internal class FaceUpload(private val file: X20FacePackage) {
     fun receive(code: Int, data: ByteArray): Step? {
         return when (phase) {
             Phase.DEVICE -> {
-                if (code != 0xba || data.firstOrNull()?.u() != 0) return null
-                if (!jieliX20(data)) return end(Result.INCOMPATIBLE)
+                if (code != 0xba) return null
+                when (data.firstOrNull()?.u()) {
+                    0 -> if (!jieliX20(data)) return end(Result.INCOMPATIBLE)
+                    // This X20 reports its negotiated block size instead of a board record.
+                    // The caller already checked the reported firmware and the writable channel.
+                    // A fresh device template match is still required before announcing the file.
+                    1 -> if (!setBlockSize(data.blockLength())) return end(Result.INCOMPATIBLE)
+                    else -> return null
+                }
                 phase = Phase.TEMPLATE
                 Step.Command(Protocol.command(0x84))
             }
             Phase.TEMPLATE -> {
                 if (code != 0x84) return null
                 if (88 !in data.drop(2).map { it.u() }) return end(Result.INCOMPATIBLE)
-                phase = Phase.BLOCK_SIZE
-                Step.Command(Protocol.command(0xba, 1))
+                if (blockSize > 0) announceFile()
+                else {
+                    phase = Phase.BLOCK_SIZE
+                    Step.Command(Protocol.command(0xba, 1))
+                }
             }
             Phase.BLOCK_SIZE -> {
                 if (code != 0xba || data.firstOrNull()?.u() != 1) return null
-                val size = data.takeIf { it.size == 3 }?.le16(1) ?: 0
-                if (!setBlockSize(size)) return end(Result.INCOMPATIBLE)
-                phase = Phase.RECEIVE
-                started = true
-                Step.Command(
-                    Protocol.command(0x74, 0, file.size ushr 16, file.size ushr 8, file.size)
-                )
+                if (!setBlockSize(data.blockLength())) return end(Result.INCOMPATIBLE)
+                announceFile()
             }
             Phase.RECEIVE -> {
                 if (code == 0xba && data.size == 3 && data[0].u() == 1) {
@@ -186,6 +192,24 @@ internal class FaceUpload(private val file: X20FacePackage) {
     }
 
     fun interrupted() = if (phase == Phase.INSTALL) Result.UNCONFIRMED else Result.FAILED
+
+    fun timedOut() = if (!started) Result.PREFLIGHT_TIMEOUT else interrupted()
+
+    private fun ByteArray.blockLength() = if (size == 3) le16(1) else 0
+
+    private fun announceFile(): Step.Command {
+        phase = Phase.RECEIVE
+        started = true
+        return Step.Command(
+            Protocol.command(
+                0x74,
+                file.size ushr 24,
+                file.size ushr 16,
+                file.size ushr 8,
+                file.size,
+            )
+        )
+    }
 
     private fun setBlockSize(size: Int): Boolean {
         if (size !in 1..65535) return false

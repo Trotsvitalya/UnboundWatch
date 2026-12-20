@@ -4,6 +4,45 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class FaceUploadTest {
+    @Test
+    fun x20BlockSizeReplyToBoardQueryStillRequiresLiveTemplate() {
+        val data = fixture()
+        val file = X20FacePackage.read(data)!!
+        val upload = FaceUpload(file)
+        // The user’s log showed a 10,240-byte block-size reply to the first BA command.
+        val observedReply = bytes(254, 234, 32, 8, 186, 1, 0, 40)
+        var response: FaceUpload.Step? = null
+        FrameReader().feed(observedReply) { code, payload ->
+            response = upload.receive(code, payload)
+        }
+        assertArrayEquals(Protocol.command(0x84), (response as FaceUpload.Step.Command).frame)
+        assertFalse(upload.started)
+        val announced = upload.receive(0x84, template) as FaceUpload.Step.Command
+        assertArrayEquals(
+            Protocol.command(0x74, 0, 0, data.size ushr 8, data.size),
+            announced.frame,
+        )
+        assertArrayEquals(data, (upload.receive(0x74, bytes(0, 0)) as FaceUpload.Step.Block).data)
+    }
+
+    @Test
+    fun blockSizeFirstDoesNotRelaxTemplateOrPermitInvalidSize() {
+        val file = X20FacePackage.read(fixture())!!
+        val wrongTemplate = FaceUpload(file)
+        wrongTemplate.receive(0xba, bytes(1, 0, 40))
+        assertEquals(FaceUpload.Result.PREFLIGHT_TIMEOUT, wrongTemplate.timedOut())
+        assertEquals(
+            FaceUpload.Step.End(FaceUpload.Result.INCOMPATIBLE),
+            wrongTemplate.receive(0x84, bytes(255, 255, 24)),
+        )
+        assertFalse(wrongTemplate.started)
+        val invalidSize = FaceUpload(file)
+        assertEquals(
+            FaceUpload.Step.End(FaceUpload.Result.INCOMPATIBLE),
+            invalidSize.receive(0xba, bytes(1, 0, 0)),
+        )
+    }
+
     private val board = bytes(0, 'J'.code, '6'.code, 'O'.code, 6, 1, 0)
     private val template = bytes(255, 255, 88)
 

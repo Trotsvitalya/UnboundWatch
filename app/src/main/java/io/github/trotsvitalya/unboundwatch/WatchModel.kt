@@ -110,7 +110,10 @@ class WatchModel(private val app: Application) {
     private val faceDeadline = Runnable {
         val upload = faceUpload ?: return@Runnable
         if (upload.phase == FaceUpload.Phase.END) fail(R.string.command_failed)
-        else stopFaceUpload(upload.interrupted())
+        else {
+            trace("Face timeout · ${upload.phase.name} · ${upload.percent}%")
+            stopFaceUpload(upload.timedOut())
+        }
     }
     internal var facePhase by mutableStateOf<FaceUpload.Phase?>(null)
         private set
@@ -418,7 +421,7 @@ class WatchModel(private val app: Application) {
 
     fun diagnostics() =
         (listOf(
-                "UnboundWatch 0.3.7 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
+                "UnboundWatch 0.3.8 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
             ) +
                 state.info.filterKeys { it in listOf("2a26", "2a28") }.values +
                 state.services +
@@ -490,6 +493,7 @@ class WatchModel(private val app: Application) {
 
     private fun advanceFace(step: FaceUpload.Step) {
         val upload = faceUpload ?: return
+        if (facePhase != upload.phase) trace("Face stage · ${upload.phase.name}")
         facePhase = upload.phase
         facePercent = upload.percent
         handler.removeCallbacks(faceDeadline)
@@ -1113,7 +1117,10 @@ class WatchModel(private val app: Application) {
 
     fun reset() {
         stopRadio()
-        faceUpload?.let { finishFace(it.interrupted()) }
+        faceUpload?.let {
+            trace("Face link closed · ${it.phase.name} · ${it.percent}%")
+            finishFace(it.interrupted())
+        }
         listOf(deadline, next, reconnect, stopPulse, stopOxygen, faceDeadline).forEach {
             handler.removeCallbacks(it)
         }

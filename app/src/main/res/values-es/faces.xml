@@ -33,4 +33,5 @@
     <string name="face_install_controls">Activa los controles del reloj para instalar la esfera descargada.</string>
     <string name="face_install_firmware">El reloj indica la versión %1$s. La instalación requiere un firmware X20 compatible.</string>
     <string name="face_install_link">El reloj conectado carece de un canal Bluetooth compatible para archivos.</string>
+    <string name="face_install_preflight_timeout">El reloj no terminó la comprobación de compatibilidad. No se envió el archivo.</string>
 </resources>

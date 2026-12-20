@@ -16,6 +16,8 @@ In **0.3.6** sind Kategorien und Vorschauen aus dem aktuellen MoYoung-Katalog f�
 
 In **0.3.7** können Sie ein MoYoung-Zifferblatt auswählen, die BIN in der App laden und nach der Kompatibilitätsprüfung installieren.
 
+Version **0.3.8** verarbeitet X20-Antworten, die bereits bei der ersten Kompatibilitätsabfrage die Blockgröße melden. Vor dem Senden wird weiterhin die Vorlage direkt auf der Uhr geprüft.
+
 UnboundWatch 0.3 ist eine unabhängige Android-App für die Blackview X20. Bluetooth-Synchronisierung, Diagramme und Verlauf funktionieren offline ohne Konto. Wetter, Zifferblattvorschau, Updatesuche und Home Assistant benötigen eine Netzwerkverbindung.
 
 **Gerätetest** — Die vorherige Version zeigte Akkustand und Schritte auf einer X20 mit `MOY-J602-2.0.0` an. Neue Befehle, Maßeinheiten und Ersteinrichtung müssen noch getestet werden.

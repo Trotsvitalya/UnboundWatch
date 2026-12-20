@@ -293,6 +293,7 @@ private fun FaceTransferStatus(w: WatchModel) {
     val result =
         when (w.faceResult) {
             FaceUpload.Result.INCOMPATIBLE -> R.string.face_install_incompatible
+            FaceUpload.Result.PREFLIGHT_TIMEOUT -> R.string.face_install_preflight_timeout
             FaceUpload.Result.FAILED -> R.string.face_install_failed
             FaceUpload.Result.CANCELLED -> R.string.face_install_cancelled
             FaceUpload.Result.INSTALLED -> R.string.face_install_done

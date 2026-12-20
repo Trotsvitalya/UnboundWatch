@@ -16,6 +16,8 @@
 
 **0.3.7** lets you select a MoYoung watch face, download its BIN in the app, and install it after the connected watch passes compatibility checks.
 
+**0.3.8** handles X20 units that return the file block size during the first compatibility query. A live template match is still required before sending the BIN.
+
 UnboundWatch 0.3 is an independent Android companion for the Blackview X20. Bluetooth sync, charts and local history work without an account. Weather, watch face previews, update checks and Home Assistant are optional online tools.
 
 **Device status** — The previous build displayed battery and step readings on a physical X20 with `MOY-J602-2.0.0`. The new commands, timing, measurement units and first-time setup still need hardware testing.

@@ -33,4 +33,5 @@
     <string name="face_install_controls">Aktivieren Sie die Steuerung für die Installation des heruntergeladenen Zifferblatts.</string>
     <string name="face_install_firmware">Die Uhr meldet Firmware %1$s. Die Installation erfordert eine unterstützte X20-Firmware.</string>
     <string name="face_install_link">Die verbundene Uhr hat keinen kompatiblen Bluetooth-Dateikanal.</string>
+    <string name="face_install_preflight_timeout">Die Uhr hat die Kompatibilitätsprüfung nicht abgeschlossen. Die Datei wurde nicht übertragen.</string>
 </resources>
