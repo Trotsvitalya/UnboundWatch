@@ -4,7 +4,7 @@
 
 Eine unabhängige Android-App für die Blackview X20, die offline funktioniert. Diese Entwicklungsversion sucht nach Bluetooth-LE-Geräten, zeigt deren Dienste an und fragt den Akkustand ab. Bei kompatiblen Geräten kann sie auch die Schrittzahl lesen.
 
-**Der Test mit einer echten X20 steht noch aus.** Ob die Ersteinrichtung ohne Iowolite gelingt und welche Firmwareversionen unterstützt werden, ist noch offen.
+**Erster Test mit einer X20.** UnboundWatch hat den Akkustand und die Schrittzahl einer Blackview X20 mit der Firmware `MOY-J602-2.0.0` angezeigt. Die Genauigkeit der Werte, die erneute Verbindung und die Ersteinrichtung ohne Iowolite sind noch zu prüfen.
 
 ## Ausprobieren
 

@@ -1,6 +1,12 @@
 # Blackview X20 hardware checklist
 
-Status — awaiting the first physical test. A successful build or a battery reading from another BLE device does not establish X20 compatibility.
+## First device report
+
+A user-provided screenshot of UnboundWatch on a physical Blackview X20 shows a connection, nine GATT services, a timestamped battery level and a decoded step count. The owner reported firmware `MOY-J602-2.0.0`. No screenshot, device address or personal readings are stored here.
+
+The report establishes that both read paths returned data in one session. It does not record the phone's Android version, network state, initial pairing conditions or a comparison with the watch display. The repeatability checks below remain open.
+
+## Repeatability checklist
 
 1. Note the watch firmware and Android version. Keep the current pairing and stop Iowolite. Do not reset the watch.
 2. Disable Wi-Fi and mobile data. Leave Bluetooth on. On Android 8–11, enable location services for BLE discovery.

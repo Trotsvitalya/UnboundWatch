@@ -4,7 +4,7 @@
 
 Aplicación independiente para Android que funciona sin conexión con el Blackview X20. Esta versión de desarrollo busca dispositivos Bluetooth LE, muestra sus servicios y solicita el nivel de batería. También permite leer los pasos en dispositivos compatibles.
 
-**Pendiente de pruebas con un X20 real.** Queda por comprobar la configuración inicial sin Iowolite y la compatibilidad con cada versión de firmware.
+**Primera prueba con el X20.** UnboundWatch mostró el nivel de batería y los pasos de un Blackview X20 con firmware `MOY-J602-2.0.0`. Queda por comprobar la precisión de las lecturas, la reconexión y la configuración inicial sin Iowolite.
 
 ## Cómo probarla
 

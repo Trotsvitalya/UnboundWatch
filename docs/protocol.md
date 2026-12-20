@@ -1,6 +1,6 @@
 # X20 protocol notes
 
-These are static observations from Iowolite `com.band.iowofit` version `v1.0.3-6` (20658). They describe client behavior. The X20 firmware and initial pairing requirements still need a [physical check](device-tests.md).
+These notes combine static observations from Iowolite `com.band.iowofit` version `v1.0.3-6` (20658) with a [first hardware report](device-tests.md) from a Blackview X20 running `MOY-J602-2.0.0`.
 
 The analysis used [JADX](https://github.com/skylot/jadx) 1.5.7 on the base APK, without resources. It reported 173 errors across the application. The specific paths below were readable. Obfuscated names are version-specific. The app builds independently of the original APK and its libraries.
 
@@ -29,6 +29,25 @@ The library's `syncStep()` uses the same read queue with selector 16. The servic
 
 UnboundWatch checks the Bluetooth base UUID forms `0000feea-0000-1000-8000-00805f9b34fb` and `0000fee1-0000-1000-8000-00805f9b34fb`. It accepts 9- and 12-byte frames and uses only bytes 0–2 as an unsigned little-endian count. A synthetic example of 10,000 steps is `10 27 00 00 00 00 00 00 00`. Other frame lengths, the remaining fields, day rollover and history remain unverified.
 
+## Services observed on MOY-J602-2.0.0
+
+The reported session listed nine services using the Bluetooth base UUID. Service discovery alone does not establish which characteristics support reads or notifications.
+
+| Short UUID | Observation |
+| --- | --- |
+| `1800`, `1801` | Generic Access and Generic Attribute |
+| `180A` | Device Information. The companion library looks for Software Revision String (`2A28`). Reading this value on the X20 remains untested. |
+| `180D` | Heart Rate. No measurements verified. |
+| `180F` | Battery Level read succeeded. |
+| `FEEA` | Experimental step read succeeded. |
+| `190E`, `AE00`, `FEE7` | Present. Their roles on this firmware are unverified. |
+
+## Firmware availability
+
+The [DaFlasher discussion](https://github.com/atc1441/DaFlasherFiles/issues/7) describes obtaining a vendor update package for other watches. The package comes from a server. It cannot establish the exact contents of a watch's flash memory.
+
+Iowolite's firmware presenter checks the MoYoung `/v2/upgrade/factory` endpoint. A separate, one-time check of that endpoint and its legacy counterpart for `MOY-J602-2.0.0` returned code `300012` with no download URL. This only describes the offer at the time of the check. UnboundWatch makes no network requests and has no flashing functionality.
+
 ## Scope of verification
 
-Unit tests exercise synthetic payloads, including all single-byte battery values. No frames have been captured from an X20. Required bonding, possible extra setup, live readings and firmware-specific differences remain open.
+Unit tests exercise synthetic payloads, including all single-byte battery values. The first report confirms displayed readings. Raw frames, accuracy, required bonding, extra setup and differences between firmware versions remain unverified.

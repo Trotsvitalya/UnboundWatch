@@ -4,7 +4,7 @@
 
 An independent, offline Android companion for the Blackview X20. This development build can scan for Bluetooth LE devices, list their services and request a battery reading. A step counter is available on devices exposing a compatible characteristic.
 
-**Hardware validation is pending.** No physical X20 has been tested yet. First-time setup without Iowolite and compatibility with specific firmware versions remain open questions.
+**First X20 test.** UnboundWatch displayed battery and step readings on a Blackview X20 running `MOY-J602-2.0.0`. Accuracy, reconnection and first-time setup without Iowolite still need testing.
 
 ## Try it
 

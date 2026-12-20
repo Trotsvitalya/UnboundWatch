@@ -13,6 +13,7 @@ Build an offline Android companion for the Blackview X20. English is the working
 - [x] Build a Kotlin and Compose client with a separate application ID.
 - [x] Add permission handling, a bounded scan, manual device selection and GATT discovery.
 - [x] Implement a read-only battery screen with explicit failure states and timestamps.
+- [x] Confirm a battery read and an experimental step read on a physical X20 running `MOY-J602-2.0.0`.
 - [ ] Compare three fresh reads with the watch display using [the device checklist](docs/device-tests.md).
 - [ ] Record existing-pairing results separately from first-time setup. Keep the existing pairing intact.
 
