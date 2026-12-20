@@ -29,7 +29,11 @@ data class WatchState(
     val selected: Device? = null,
     val services: List<String> = emptyList(),
     val percent: Int? = null,
-    val readAt: Long? = null
+    val readAt: Long? = null,
+    val supportsSteps: Boolean = false,
+    val readingSteps: Boolean = false,
+    val steps: Int? = null,
+    val stepError: Boolean = false
 )
 
 // All state transitions run on the main looper. Callbacks from retired sessions are ignored.
@@ -44,6 +48,7 @@ class WatchModel(private val app: Application) : AndroidViewModel(app) {
     private var scanner: BluetoothLeScanner? = null
     private var connection: BluetoothGatt? = null
     private var level: BluetoothGattCharacteristic? = null
+    private var snapshot: BluetoothGattCharacteristic? = null
     private val deadline = Runnable { fail(R.string.timeout) }
     private val scanEnd = Runnable { stopSearch() }
 
@@ -134,9 +139,22 @@ class WatchModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun refresh() = guarded {
+        if (state.readingSteps || state.message == R.string.reading) return@guarded
         val characteristic = level ?: return@guarded fail(R.string.unsupported)
+        state = state.copy(steps = null, stepError = false)
         waitFor(R.string.reading)
         if (connection?.readCharacteristic(characteristic) != true) fail(R.string.read_error)
+    }
+
+    fun readSteps() = guarded {
+        val characteristic = snapshot ?: return@guarded
+        if (state.readingSteps || state.percent == null) return@guarded
+        state = state.copy(readingSteps = true, steps = null, stepError = false)
+        if (connection?.readCharacteristic(characteristic) == true) {
+            handler.postDelayed(deadline, 15000)
+        } else {
+            state = state.copy(readingSteps = false, stepError = true)
+        }
     }
 
     private fun dispatch(gatt: BluetoothGatt, action: () -> Unit) {
@@ -162,9 +180,13 @@ class WatchModel(private val app: Application) : AndroidViewModel(app) {
                 if (state.message != R.string.discovering) return@dispatch
                 if (status != BluetoothGatt.GATT_SUCCESS) return@dispatch fail(R.string.read_error)
                 state = state.copy(services = gatt.services.map { it.uuid.toString() }.sorted())
-                level = gatt.services.filter { it.uuid == Battery.service }
-                    .mapNotNull { it.getCharacteristic(Battery.level) }
-                    .firstOrNull { it.properties and BluetoothGattCharacteristic.PROPERTY_READ != 0 }
+                fun readable(service: java.util.UUID, id: java.util.UUID) =
+                    gatt.services.filter { it.uuid == service }
+                        .mapNotNull { it.getCharacteristic(id) }
+                        .firstOrNull { it.properties and BluetoothGattCharacteristic.PROPERTY_READ != 0 }
+                level = readable(Battery.service, Battery.level)
+                snapshot = readable(StepCount.service, StepCount.snapshot)
+                state = state.copy(supportsSteps = snapshot != null)
                 refresh()
             }
         }
@@ -187,6 +209,12 @@ class WatchModel(private val app: Application) : AndroidViewModel(app) {
         gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray, status: Int
     ) {
         dispatch(gatt) {
+            if (state.readingSteps && characteristic === snapshot) {
+                handler.removeCallbacks(deadline)
+                val count = if (status == BluetoothGatt.GATT_SUCCESS) StepCount.decode(value) else null
+                state = state.copy(steps = count, readingSteps = false, stepError = count == null)
+                return@dispatch
+            }
             if (state.message != R.string.reading || characteristic !== level) return@dispatch
             handler.removeCallbacks(deadline)
             val percent = Battery.decode(value)
@@ -210,6 +238,7 @@ class WatchModel(private val app: Application) : AndroidViewModel(app) {
         val old = connection
         connection = null
         level = null
+        snapshot = null
         runCatching { old?.disconnect() }
         runCatching { old?.close() }
         state = WatchState()

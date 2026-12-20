@@ -114,7 +114,7 @@ private fun Dashboard(
 ) {
     val state = watch.state
     val scanning = state.message == R.string.scanning
-    val busy = scanning || (state.selected != null && state.percent == null)
+    val busy = scanning || state.readingSteps || (state.selected != null && state.percent == null)
     Surface(Modifier.fillMaxSize(), color = ink) {
         LazyColumn(
             Modifier.fillMaxSize().safeDrawingPadding(),
@@ -140,6 +140,11 @@ private fun Dashboard(
                             stringResource(R.string.updated, time.format(Date(state.readAt)))
                         } else stringResource(state.message)
                         Text(message, color = muted, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        if (state.steps != null) {
+                            Text(stringResource(R.string.steps_result, state.steps),
+                                Modifier.padding(top = 12.dp), color = mint, fontSize = 20.sp)
+                        }
+                        if (state.stepError) Text(stringResource(R.string.steps_error), color = muted)
                         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 16.dp))
                     }
                 }
@@ -152,8 +157,13 @@ private fun Dashboard(
                         }
                     } else {
                         if (state.percent != null) {
-                            Button(watch::refresh, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                            Button(watch::refresh, Modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = !busy) {
                                 Text(stringResource(R.string.refresh))
+                            }
+                            if (state.supportsSteps) {
+                                OutlinedButton(watch::readSteps, Modifier.padding(top = 8.dp).fillMaxWidth(), enabled = !busy) {
+                                    Text(stringResource(R.string.steps_read))
+                                }
                             }
                         }
                         TextButton(watch::reset) { Text(stringResource(R.string.disconnect)) }

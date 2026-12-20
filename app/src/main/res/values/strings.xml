@@ -26,4 +26,7 @@
     <string name="read_error">Could not read the battery. Try reconnecting.</string>
     <string name="services">Bluetooth services (%1$d)</string>
     <string name="settings">Settings</string>
+    <string name="steps_read">Read steps (experimental)</string>
+    <string name="steps_result">Steps · %1$d</string>
+    <string name="steps_error">Could not read steps.</string>
 </resources>

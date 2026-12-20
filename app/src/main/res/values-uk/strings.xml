@@ -26,4 +26,7 @@
     <string name="read_error">Не вдалося прочитати заряд. Підключіться повторно.</string>
     <string name="services">Сервіси Bluetooth (%1$d)</string>
     <string name="settings">Налаштування</string>
+    <string name="steps_read">Зчитати кроки (тестова функція)</string>
+    <string name="steps_result">Кроки · %1$d</string>
+    <string name="steps_error">Не вдалося зчитати кроки.</string>
 </resources>

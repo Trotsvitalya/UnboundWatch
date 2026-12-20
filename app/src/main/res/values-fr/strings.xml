@@ -26,4 +26,7 @@
     <string name="read_error">Lecture de la batterie impossible. Reconnectez la montre.</string>
     <string name="services">Services Bluetooth (%1$d)</string>
     <string name="settings">Paramètres</string>
+    <string name="steps_read">Lire les pas (expérimental)</string>
+    <string name="steps_result">Pas · %1$d</string>
+    <string name="steps_error">Lecture des pas impossible.</string>
 </resources>

@@ -26,4 +26,7 @@
     <string name="read_error">No se pudo leer la batería. Vuelve a conectarte.</string>
     <string name="services">Servicios Bluetooth (%1$d)</string>
     <string name="settings">Ajustes</string>
+    <string name="steps_read">Leer pasos (experimental)</string>
+    <string name="steps_result">Pasos · %1$d</string>
+    <string name="steps_error">No se pudieron leer los pasos.</string>
 </resources>
