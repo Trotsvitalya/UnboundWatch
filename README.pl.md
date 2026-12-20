@@ -1,0 +1,38 @@
+# UnboundWatch
+
+[English](README.md) · [Українська](README.uk.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **Polski**
+
+UnboundWatch 0.3 to niezależna aplikacja na Androida do zegarka Blackview X20. Synchronizacja Bluetooth, wykresy i historia działają bez konta i internetu. Pogoda, katalog tarcz, sprawdzanie aktualizacji i Home Assistant wymagają sieci.
+
+**Test urządzenia** — poprzednia wersja odczytała baterię i kroki na X20 z oprogramowaniem `MOY-J602-2.0.0`. Nowe polecenia, jednostki i pierwsza konfiguracja wymagają sprawdzenia.
+
+## Pierwsze kroki
+
+1. Na Androidzie 8 lub nowszym zachowaj parowanie, zatrzymaj Iowolite i wybudź zegarek. Dotknij **Znajdź mój zegarek**, przyznaj dostęp do Bluetooth i wybierz X20. Na Androidzie 8–11 włącz lokalizację.
+2. **Synchronizuj** odczytuje kroki i baterię. **Zdrowie** pokazuje ostatni pomiar z każdego przedziału. Dystans, kalorie i sen są eksperymentalne.
+3. W karcie **Zegarek** włącz eksperymentalne polecenia tylko dla swojego X20. Wypróbuj **Znajdź zegarek** i sprawdź wynik na urządzeniu.
+4. **Alerty** przekazują powiadomienia z wybranych aplikacji po uzyskaniu dostępu. **Więcej** zawiera język, motywy, opcjonalną synchronizację co pięć minut, kopie i diagnostykę.
+
+## Dane
+
+Pomiary są przechowywane lokalnie w SQLite. JSON pozwala odtworzyć dane, a CSV ułatwia analizę. Eksport zawiera dane osobowe. Połączenia sieciowe są inicjowane na żądanie. Sprawdzenie aktualizacji przesyła adres Bluetooth i wersję do MoYoung. Aplikacja nie instaluje oprogramowania zegarka.
+
+## Kompilacja i testy
+
+Użyj JDK 17, Android SDK Platform 34 i Build Tools 34.0.0. Ustaw `ANDROID_HOME` lub `sdk.dir` w `local.properties`.
+
+**Windows (PowerShell)**
+
+```powershell
+.\gradlew.bat assembleDebug testDebugUnitTest lintDebug
+```
+
+**Linux / macOS**
+
+```sh
+./gradlew assembleDebug testDebugUnitTest lintDebug
+```
+
+Plik aplikacji znajdziesz w `app/build/outputs/apk/debug/app-debug.apk`.
+
+[Plan](ROADMAP.md) · [Protokół](docs/protocol.md) · [Testy](docs/device-tests.md) · [0.3](docs/0.3.md)

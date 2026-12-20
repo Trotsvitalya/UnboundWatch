@@ -1,19 +1,21 @@
 # UnboundWatch
 
-[English](README.md) · [Українська](README.uk.md) · [Español](README.es.md) · [Deutsch](README.de.md) · **Français**
+[English](README.md) · [Українська](README.uk.md) · [Español](README.es.md) · [Deutsch](README.de.md) · **Français** · [Polski](README.pl.md)
 
-Une application Android indépendante pour la Blackview X20, utilisable hors ligne. Cette version de développement recherche les appareils Bluetooth LE, affiche leurs services et demande le niveau de batterie. Elle peut aussi lire le nombre de pas sur les appareils compatibles.
+UnboundWatch 0.3 est une application Android indépendante pour la Blackview X20. La synchronisation Bluetooth, les graphiques et l’historique fonctionnent hors ligne sans compte. La météo, le catalogue de cadrans, la recherche de mises à jour et Home Assistant utilisent le réseau.
 
-**Premier essai sur une X20.** UnboundWatch a affiché le niveau de batterie et le nombre de pas d’une Blackview X20 équipée du micrologiciel `MOY-J602-2.0.0`. La précision des mesures, la reconnexion et la configuration initiale sans Iowolite restent à vérifier.
+**Essai sur la montre** — La version précédente a affiché la batterie et les pas sur une X20 sous `MOY-J602-2.0.0`. Les nouvelles commandes, les unités et la configuration initiale restent à vérifier.
 
 ## Essayer l’application
 
-1. Utilisez un téléphone sous Android 8.0 ou version ultérieure avec Bluetooth LE. Conservez l’appairage, arrêtez Iowolite et réveillez la montre.
-2. Touchez **Rechercher ma montre**, autorisez l’accès aux appareils à proximité et sélectionnez votre X20. Sous Android 8 à 11, autorisez et activez la localisation pour la recherche.
-3. Vérifiez le pourcentage et l’heure de lecture. **Actualiser** demande une nouvelle mesure. Si la caractéristique des pas est accessible, **Lire les pas (expérimental)** apparaît après la lecture de la batterie.
-4. Le menu en haut à droite permet de changer de langue ou de revenir à celle du système.
+1. Sur Android 8 ou plus récent, conservez l’appairage, arrêtez Iowolite et réveillez la montre. Touchez **Rechercher ma montre**, autorisez le Bluetooth et choisissez votre X20. Sur Android 8 à 11, activez la localisation.
+2. **Synchroniser** lit les pas et la batterie. **Santé** affiche la dernière mesure de chaque période. La distance, les calories et le sommeil restent expérimentaux.
+3. Dans **Montre**, activez les commandes expérimentales uniquement pour votre X20. Essayez **Localiser** puis vérifiez le résultat sur la montre.
+4. **Alertes** transfère les notifications des applications sélectionnées après autorisation. **Plus** regroupe la langue, les thèmes, la synchronisation facultative toutes les cinq minutes, les sauvegardes et le diagnostic.
 
-L’application coupe la connexion BLE en arrière-plan. Elle conserve les mesures en mémoire vive, ne demande aucun accès à Internet et ne modifie aucun réglage de la montre. L’historique, le sommeil et la fréquence cardiaque ne sont pas encore synchronisés.
+## Données
+
+Les mesures restent dans SQLite sur le téléphone. Utilisez JSON pour la restauration et CSV pour l’analyse. Les fichiers exportés contiennent des données personnelles. Le réseau est utilisé à votre demande. La vérification transmet l’adresse Bluetooth et la version à MoYoung. L’application n’installe aucun micrologiciel.
 
 ## Compilation et tests
 
@@ -33,4 +35,4 @@ Utilisez JDK 17, Android SDK Platform 34 et Build Tools 34.0.0. Définissez `AND
 
 Le fichier APK de développement se trouve dans `app/build/outputs/apk/debug/app-debug.apk`.
 
-[Feuille de route](ROADMAP.md) · [Protocole](docs/protocol.md) · [Tests sur la montre](docs/device-tests.md)
+[Feuille de route](ROADMAP.md) · [Protocole](docs/protocol.md) · [Tests sur la montre](docs/device-tests.md) · [0.3](docs/0.3.md)

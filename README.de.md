@@ -1,19 +1,21 @@
 # UnboundWatch
 
-[English](README.md) · [Українська](README.uk.md) · [Español](README.es.md) · **Deutsch** · [Français](README.fr.md)
+[English](README.md) · [Українська](README.uk.md) · [Español](README.es.md) · **Deutsch** · [Français](README.fr.md) · [Polski](README.pl.md)
 
-Eine unabhängige Android-App für die Blackview X20, die offline funktioniert. Diese Entwicklungsversion sucht nach Bluetooth-LE-Geräten, zeigt deren Dienste an und fragt den Akkustand ab. Bei kompatiblen Geräten kann sie auch die Schrittzahl lesen.
+UnboundWatch 0.3 ist eine unabhängige Android-App für die Blackview X20. Bluetooth-Synchronisierung, Diagramme und Verlauf funktionieren offline ohne Konto. Wetter, Zifferblattvorschau, Updatesuche und Home Assistant benötigen eine Netzwerkverbindung.
 
-**Erster Test mit einer X20.** UnboundWatch hat den Akkustand und die Schrittzahl einer Blackview X20 mit der Firmware `MOY-J602-2.0.0` angezeigt. Die Genauigkeit der Werte, die erneute Verbindung und die Ersteinrichtung ohne Iowolite sind noch zu prüfen.
+**Gerätetest** — Die vorherige Version zeigte Akkustand und Schritte auf einer X20 mit `MOY-J602-2.0.0` an. Neue Befehle, Maßeinheiten und Ersteinrichtung müssen noch getestet werden.
 
 ## Ausprobieren
 
-1. Verwende ein Smartphone mit Android 8.0 oder neuer und Bluetooth LE. Behalte die bestehende Kopplung bei, beende Iowolite und aktiviere das Display der Uhr.
-2. Tippe auf **Meine Uhr suchen**, erlaube den Zugriff auf Geräte in der Nähe und wähle deine X20 aus. Unter Android 8–11 musst du für die Suche den Standortzugriff erlauben und den Standort aktivieren.
-3. Prüfe den Akkustand und den Zeitpunkt der Messung. **Aktualisieren** fragt den Wert erneut ab. Wenn die Schrittzahl lesbar ist, erscheint nach der Akkuabfrage **Schritte lesen (experimentell)**.
-4. Im Menü oben rechts kannst du die Sprache wechseln oder zur Systemsprache zurückkehren.
+1. Ab Android 8 die Kopplung beibehalten, Iowolite beenden und die Uhr aufwecken. **Meine Uhr suchen** antippen, Bluetooth-Zugriff erlauben und die X20 auswählen. Unter Android 8–11 den Standort einschalten.
+2. **Synchronisieren** lädt Akkustand und Schritte. **Gesundheit** zeigt den letzten Wert je Zeitraum. Distanz, Kalorien und Schlaf sind experimentell.
+3. Im Tab **Uhr** die experimentelle Steuerung nur für die eigene X20 aktivieren. Zuerst **Uhr finden** ausprobieren und das Ergebnis direkt an der Uhr prüfen.
+4. **Hinweise** leitet nach Freigabe nur ausgewählte Apps weiter. **Mehr** enthält Sprache, Darstellung, optionale Synchronisierung alle fünf Minuten, Sicherungen und Diagnose.
 
-Die App trennt die BLE-Verbindung im Hintergrund. Sie hält Messwerte im Arbeitsspeicher, benötigt keinen Internetzugriff und ändert keine Einstellungen der Uhr. Verlauf, Schlaf und Herzfrequenz werden noch nicht synchronisiert.
+## Daten
+
+Messwerte liegen lokal in SQLite. JSON dient zur Wiederherstellung, CSV zur Auswertung. Exporte enthalten persönliche Daten. Netzwerkzugriffe erfolgen auf Wunsch. Die Updatesuche sendet Bluetooth-Adresse und Firmwareversion an MoYoung. Die App installiert keine Firmware.
 
 ## Erstellen und testen
 
@@ -33,4 +35,4 @@ Erforderlich sind JDK 17, Android SDK Platform 34 und Build Tools 34.0.0. Setze 
 
 Die Entwicklungs-APK liegt unter `app/build/outputs/apk/debug/app-debug.apk`.
 
-[Projektplan](ROADMAP.md) · [Protokoll](docs/protocol.md) · [Gerätetest](docs/device-tests.md)
+[Projektplan](ROADMAP.md) · [Protokoll](docs/protocol.md) · [Gerätetest](docs/device-tests.md) · [0.3](docs/0.3.md)

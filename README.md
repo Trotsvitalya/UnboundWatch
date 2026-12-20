@@ -1,19 +1,21 @@
 # UnboundWatch
 
-**English** · [Українська](README.uk.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md)
+**English** · [Українська](README.uk.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Polski](README.pl.md)
 
-An independent, offline Android companion for the Blackview X20. This development build can scan for Bluetooth LE devices, list their services and request a battery reading. A step counter is available on devices exposing a compatible characteristic.
+UnboundWatch 0.3 is an independent Android companion for the Blackview X20. Bluetooth sync, charts and local history work without an account. Weather, watch face previews, update checks and Home Assistant are optional online tools.
 
-**First X20 test.** UnboundWatch displayed battery and step readings on a Blackview X20 running `MOY-J602-2.0.0`. Accuracy, reconnection and first-time setup without Iowolite still need testing.
+**Device status** — The previous build displayed battery and step readings on a physical X20 with `MOY-J602-2.0.0`. The new commands, timing, measurement units and first-time setup still need hardware testing.
 
 ## Try it
 
-1. Use an Android 8.0+ phone with Bluetooth LE. Keep the existing pairing, stop Iowolite and wake your watch.
-2. Tap **Find my watch**, grant Nearby devices access and select your X20. Android 8–11 requires location permission and location services for discovery.
-3. Check the percentage and timestamp. **Refresh** requests a new reading. **Read steps (experimental)** appears after a successful battery read if the step characteristic is readable.
-4. Use the top-right menu to switch languages or return to the system default.
+1. On Android 8 or later, keep the current pairing, stop Iowolite and wake your X20. Tap **Find my watch**, grant Bluetooth access and select your device. On Android 8–11, enable location services for discovery.
+2. **Sync** reads battery and steps together. **Health** displays the latest reading per interval. The distance, calories and sleep values are experimental.
+3. In **Watch**, enable experimental controls only for your own X20. Try **Find watch** first. A queued command does not guarantee that the watch applied it.
+4. **Alerts** forwards only selected apps after you enable notification access. **More** includes language, themes, optional five-minute sync, backup and diagnostics.
 
-The app closes the BLE connection when it leaves the foreground. It keeps readings in memory, requests no Internet permission and makes no changes to watch settings. It does not yet sync history, sleep or heart rate.
+## Data
+
+Readings are stored in a local SQLite database. Save JSON to restore later or CSV for analysis. Exported files contain personal data. Network requests require a user action. A firmware check sends your Bluetooth address and firmware version to MoYoung. There is no firmware installation.
 
 ## Build and test
 
@@ -33,4 +35,4 @@ Use JDK 17, Android SDK Platform 34 and Build Tools 34.0.0. Set `ANDROID_HOME` o
 
 The development APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
-[Roadmap](ROADMAP.md) · [Protocol notes](docs/protocol.md) · [Device checklist](docs/device-tests.md)
+[Roadmap](ROADMAP.md) · [Protocol notes](docs/protocol.md) · [Device checklist](docs/device-tests.md) · [0.3](docs/0.3.md)
