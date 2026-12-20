@@ -34,4 +34,5 @@
     <string name="face_install_firmware">La montre indique la version %1$s. L’installation exige une version X20 compatible.</string>
     <string name="face_install_link">La montre connectée ne dispose pas d’un canal Bluetooth de transfert compatible.</string>
     <string name="face_install_preflight_timeout">La montre n’a pas terminé la vérification de compatibilité. Le fichier n’a pas été envoyé.</string>
+    <string name="face_install_too_large">Le cadran dépasse la taille de fichier autorisée par la montre. Le fichier n’a pas été envoyé.</string>
 </resources>

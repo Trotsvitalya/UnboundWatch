@@ -18,6 +18,8 @@ Dans la version **0.3.7**, vous pouvez choisir un cadran MoYoung, télécharger 
 
 La version **0.3.8** gère les X20 qui renvoient la taille de bloc dès la première vérification. La montre doit encore confirmer son modèle de cadran avant le transfert du BIN.
 
+La version **0.3.9** lit les modèles JieLi et la taille maximale des paquets lorsque l’ancienne requête renvoie une réponse vide.
+
 UnboundWatch 0.3 est une application Android indépendante pour la Blackview X20. La synchronisation Bluetooth, les graphiques et l’historique fonctionnent hors ligne sans compte. La météo, le catalogue de cadrans, la recherche de mises à jour et Home Assistant utilisent le réseau.
 
 **Essai sur la montre** — La version précédente a affiché la batterie et les pas sur une X20 sous `MOY-J602-2.0.0`. Les nouvelles commandes, les unités et la configuration initiale restent à vérifier.

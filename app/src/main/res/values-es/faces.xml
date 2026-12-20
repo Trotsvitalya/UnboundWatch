@@ -34,4 +34,5 @@
     <string name="face_install_firmware">El reloj indica la versión %1$s. La instalación requiere un firmware X20 compatible.</string>
     <string name="face_install_link">El reloj conectado carece de un canal Bluetooth compatible para archivos.</string>
     <string name="face_install_preflight_timeout">El reloj no terminó la comprobación de compatibilidad. No se envió el archivo.</string>
+    <string name="face_install_too_large">La esfera supera el tamaño de archivo permitido por el reloj. No se envió el archivo.</string>
 </resources>

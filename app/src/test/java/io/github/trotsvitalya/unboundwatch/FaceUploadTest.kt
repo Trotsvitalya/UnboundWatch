@@ -5,6 +5,50 @@ import org.junit.Test
 
 class FaceUploadTest {
     @Test
+    fun emptyLegacyReplyUsesJieliSupportQueryBeforeAnnouncingFile() {
+        val data = fixture()
+        val upload = FaceUpload(X20FacePackage.read(data)!!)
+        upload.receive(0xba, bytes(1, 0, 40))
+        var response: FaceUpload.Step? = null
+        FrameReader().feed(bytes(254, 234, 32, 5, 132)) { code, payload ->
+            response = upload.receive(code, payload)
+        }
+        assertArrayEquals(Protocol.command(0xb4, 0x10), (response as FaceUpload.Step.Command).frame)
+        assertFalse(upload.started)
+        assertNull(upload.receive(0xb4, bytes(0x12, 88)))
+        val supported = bytes(0x10, 0x73, 2, 0, 0, 0, 0, 16, 0, 88)
+        assertEquals(JieliFaceSupport(1_048_576, listOf(88)), JieliFaceSupport.read(supported))
+        assertArrayEquals(
+            Protocol.command(0x74, 0, 0, data.size ushr 8, data.size),
+            (upload.receive(0xb4, supported) as FaceUpload.Step.Command).frame,
+        )
+        assertArrayEquals(data, (upload.receive(0x74, bytes(0, 0)) as FaceUpload.Step.Block).data)
+    }
+
+    @Test
+    fun jieliReplyMustConfirmTheTemplateAndFitTheFile() {
+        val data = fixture()
+        fun waiting(): FaceUpload =
+            FaceUpload(X20FacePackage.read(data)!!).apply {
+                receive(0xba, bytes(1, 0, 40))
+                receive(0x84, bytes())
+            }
+        val otherTemplate = waiting()
+        assertEquals(
+            FaceUpload.Step.End(FaceUpload.Result.INCOMPATIBLE),
+            otherTemplate.receive(0xb4, bytes(0x10, 0, 0, 0, 0, 0, 0, 16, 0, 24)),
+        )
+        assertFalse(otherTemplate.started)
+        val small = waiting()
+        assertEquals(
+            FaceUpload.Step.End(FaceUpload.Result.TOO_LARGE),
+            small.receive(0xb4, bytes(0x10, 0, 0, 0, 0, 0, 8, 0, 0, 88)),
+        )
+        assertFalse(small.started)
+        assertNull(JieliFaceSupport.read(bytes(0x10, 88)))
+    }
+
+    @Test
     fun x20BlockSizeReplyToBoardQueryStillRequiresLiveTemplate() {
         val data = fixture()
         val file = X20FacePackage.read(data)!!

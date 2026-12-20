@@ -34,4 +34,5 @@
     <string name="face_install_firmware">Годинник повідомив версію %1$s. Ця збірка підтримує встановлення на сумісній прошивці X20.</string>
     <string name="face_install_link">Підключений годинник не має сумісного Bluetooth-каналу для передавання файлів.</string>
     <string name="face_install_preflight_timeout">Годинник не завершив перевірку сумісності. Файл не передано.</string>
+    <string name="face_install_too_large">Циферблат перевищує розмір файлу, який дозволяє годинник. Файл не передано.</string>
 </resources>

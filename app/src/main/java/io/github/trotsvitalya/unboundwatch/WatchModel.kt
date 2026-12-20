@@ -421,7 +421,7 @@ class WatchModel(private val app: Application) {
 
     fun diagnostics() =
         (listOf(
-                "UnboundWatch 0.3.8 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
+                "UnboundWatch 0.3.9 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
             ) +
                 state.info.filterKeys { it in listOf("2a26", "2a28") }.values +
                 state.services +
@@ -553,12 +553,10 @@ class WatchModel(private val app: Application) {
     fun readFaces(): Boolean {
         if (!trusted() || state.busy) return false
         state = state.copy(faces = null, activeFace = null)
-        return send(
-            Protocol.command(166, 1),
-            Protocol.command(41),
-            Protocol.command(132),
-            silent = true,
-        )
+        val commands =
+            mutableListOf(Protocol.command(166, 1), Protocol.command(41), Protocol.command(132))
+        if (link.modern) commands.add(Protocol.command(0xb4, 0x10))
+        return send(*commands.toTypedArray(), silent = true)
     }
 
     fun selectFace(slot: Int): Boolean {
@@ -1006,6 +1004,15 @@ class WatchModel(private val app: Application) {
                     trace(
                         "Face templates · ${data.drop(2).take(16).joinToString(",") { it.u().toString() }}"
                     )
+                code == 0xb4 && data.firstOrNull()?.u() == 0x10 -> {
+                    val support = JieliFaceSupport.read(data)
+                    if (support != null) {
+                        trace(
+                            "JieLi face templates · ${support.templates.joinToString(",")} · max ${support.maxBytes} B"
+                        )
+                        state = state.copy(templates = support.templates)
+                    } else trace("JieLi face template reply · ${data.size} B")
+                }
                 code == 0xb4 && data.size >= 2 && data[0].u() == 2 ->
                     trace("Face install result · ${data[1].u()}")
             }
@@ -1046,8 +1053,9 @@ class WatchModel(private val app: Application) {
                     state = state.copy(faces = it)
                     trace("Watch face slots · ${it.joinToString(",")}")
                 }
+            180 -> JieliFaceSupport.read(data)?.let { state = state.copy(templates = it.templates) }
             132 ->
-                if (data.size >= 2)
+                if (data.size > 2)
                     state = state.copy(templates = data.drop(2).map { it.u() }.distinct())
             109 ->
                 if (first != null && first in 1..254) {

@@ -62,6 +62,18 @@ private fun ByteArray.le16(at: Int): Int = this[at].u() or (this[at + 1].u() shl
 
 private fun ByteArray.le32(at: Int): Int = le16(at) or (le16(at + 2) shl 16)
 
+internal data class JieliFaceSupport(val maxBytes: Long, val templates: List<Int>) {
+    companion object {
+        fun read(data: ByteArray): JieliFaceSupport? {
+            if (data.size < 10 || data[0].u() != 0x10) return null
+            return JieliFaceSupport(
+                data.le32(5).toLong() and 0xffffffffL,
+                data.drop(9).map { it.u() }.distinct(),
+            )
+        }
+    }
+}
+
 // CRC-16 used by the vendor for accidental transfer errors.
 internal fun faceChecksum(data: ByteArray): Int {
     var crc = 0xfeea
@@ -80,6 +92,7 @@ internal class FaceUpload(private val file: X20FacePackage) {
     enum class Phase {
         DEVICE,
         TEMPLATE,
+        JIELI_TEMPLATE,
         BLOCK_SIZE,
         RECEIVE,
         INSTALL,
@@ -88,6 +101,7 @@ internal class FaceUpload(private val file: X20FacePackage) {
 
     enum class Result {
         INCOMPATIBLE,
+        TOO_LARGE,
         PREFLIGHT_TIMEOUT,
         FAILED,
         CANCELLED,
@@ -137,12 +151,22 @@ internal class FaceUpload(private val file: X20FacePackage) {
             }
             Phase.TEMPLATE -> {
                 if (code != 0x84) return null
-                if (88 !in data.drop(2).map { it.u() }) return end(Result.INCOMPATIBLE)
-                if (blockSize > 0) announceFile()
-                else {
-                    phase = Phase.BLOCK_SIZE
-                    Step.Command(Protocol.command(0xba, 1))
+                if (data.size <= 2) {
+                    // This watch returns no legacy template list. The stock JieLi route
+                    // reports its template IDs and storage limit through B4 10.
+                    phase = Phase.JIELI_TEMPLATE
+                    return Step.Command(Protocol.command(0xb4, 0x10))
                 }
+                if (88 !in data.drop(2).map { it.u() }) return end(Result.INCOMPATIBLE)
+                afterTemplate()
+            }
+            Phase.JIELI_TEMPLATE -> {
+                if (code != 0xb4 || data.firstOrNull()?.u() != 0x10) return null
+                val info = JieliFaceSupport.read(data) ?: return end(Result.INCOMPATIBLE)
+                if (88 !in info.templates) return end(Result.INCOMPATIBLE)
+                if (info.maxBytes > 0 && file.size.toLong() > info.maxBytes)
+                    return end(Result.TOO_LARGE)
+                afterTemplate()
             }
             Phase.BLOCK_SIZE -> {
                 if (code != 0xba || data.firstOrNull()?.u() != 1) return null
@@ -196,6 +220,12 @@ internal class FaceUpload(private val file: X20FacePackage) {
     fun timedOut() = if (!started) Result.PREFLIGHT_TIMEOUT else interrupted()
 
     private fun ByteArray.blockLength() = if (size == 3) le16(1) else 0
+
+    private fun afterTemplate(): Step.Command {
+        if (blockSize > 0) return announceFile()
+        phase = Phase.BLOCK_SIZE
+        return Step.Command(Protocol.command(0xba, 1))
+    }
 
     private fun announceFile(): Step.Command {
         phase = Phase.RECEIVE

@@ -34,4 +34,5 @@
     <string name="face_install_firmware">Zegarek zgłasza wersję %1$s. Instalacja wymaga obsługiwanego oprogramowania X20.</string>
     <string name="face_install_link">Połączony zegarek nie ma zgodnego kanału Bluetooth do przesyłania plików.</string>
     <string name="face_install_preflight_timeout">Zegarek nie zakończył sprawdzania zgodności. Plik nie został wysłany.</string>
+    <string name="face_install_too_large">Tarcza przekracza rozmiar pliku dopuszczany przez zegarek. Plik nie został wysłany.</string>
 </resources>

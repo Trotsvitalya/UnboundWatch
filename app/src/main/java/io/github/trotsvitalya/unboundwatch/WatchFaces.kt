@@ -278,6 +278,7 @@ private fun FaceTransferStatus(w: WatchModel) {
     when (w.facePhase) {
         FaceUpload.Phase.DEVICE,
         FaceUpload.Phase.TEMPLATE,
+        FaceUpload.Phase.JIELI_TEMPLATE,
         FaceUpload.Phase.BLOCK_SIZE -> Hint(tr(R.string.face_install_check))
         FaceUpload.Phase.RECEIVE -> Hint(tr(R.string.face_install_progress, w.facePercent))
         FaceUpload.Phase.INSTALL,
@@ -293,6 +294,7 @@ private fun FaceTransferStatus(w: WatchModel) {
     val result =
         when (w.faceResult) {
             FaceUpload.Result.INCOMPATIBLE -> R.string.face_install_incompatible
+            FaceUpload.Result.TOO_LARGE -> R.string.face_install_too_large
             FaceUpload.Result.PREFLIGHT_TIMEOUT -> R.string.face_install_preflight_timeout
             FaceUpload.Result.FAILED -> R.string.face_install_failed
             FaceUpload.Result.CANCELLED -> R.string.face_install_cancelled
