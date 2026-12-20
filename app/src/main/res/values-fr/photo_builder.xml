@@ -19,4 +19,22 @@
     <string name="watch_calls_pair">Activez les appels sur la montre. Associez la X20 dans les paramètres Bluetooth d’Android et autorisez les appels pour cet appareil. Pendant un appel, vous pouvez choisir la X20 comme sortie audio.</string>
     <string name="watch_calls_settings">Ouvrir les paramètres Bluetooth</string>
     <string name="photo_face_install">Installer le cadran photo</string>
+    <string name="photo_aurora">Aurore</string>
+    <string name="photo_eclipse">Éclipse</string>
+    <string name="photo_deep_blue">Bleu profond</string>
+    <string name="photo_composition">Composition</string>
+    <string name="photo_drag">Déplacez le fond pour ajuster le cadrage.</string>
+    <string name="photo_zoom">Zoom · %1$d%%</string>
+    <string name="photo_rotate">Pivoter de 90°</string>
+    <string name="photo_reset_crop">Réinitialiser le cadrage</string>
+    <string name="photo_dim">Assombrir · %1$d%%</string>
+    <string name="photo_ring">Bordure colorée</string>
+    <string name="photo_ring_color">Couleur de la bordure</string>
+    <string name="photo_custom_color">Couleur personnalisée · %1$s</string>
+    <string name="photo_gif_hint">Aperçu du GIF. Mettez en pause sur l’image à installer sur la X20.</string>
+    <string name="photo_gif_pause">Pause</string>
+    <string name="photo_gif_play">Lire</string>
+    <string name="photo_gif_use_frame">Utiliser cette image</string>
+    <string name="photo_gif_frame">Image du GIF</string>
+    <string name="photo_gif_too_large">Choisissez un GIF de 1024 × 1024 pixels et 8 Mio maximum.</string>
 </resources>

@@ -19,4 +19,22 @@
     <string name="watch_calls_pair">Увімкніть дзвінки в налаштуваннях годинника. Створіть пару з X20 у налаштуваннях Bluetooth Android і дозвольте дзвінки для нього. Під час дзвінка можна вибрати X20 для звуку.</string>
     <string name="watch_calls_settings">Відкрити налаштування Bluetooth</string>
     <string name="photo_face_install">Встановити фотоциферблат</string>
+    <string name="photo_aurora">Сяйво</string>
+    <string name="photo_eclipse">Затемнення</string>
+    <string name="photo_deep_blue">Океан</string>
+    <string name="photo_composition">Композиція</string>
+    <string name="photo_drag">Перетягніть фон, щоб змінити кадрування.</string>
+    <string name="photo_zoom">Масштаб · %1$d%%</string>
+    <string name="photo_rotate">Повернути на 90°</string>
+    <string name="photo_reset_crop">Скинути кадрування</string>
+    <string name="photo_dim">Затемнення · %1$d%%</string>
+    <string name="photo_ring">Кольоровий обідок</string>
+    <string name="photo_ring_color">Колір обідка</string>
+    <string name="photo_custom_color">Власний колір · %1$s</string>
+    <string name="photo_gif_hint">Прев’ю GIF. Зупиніть відтворення на кадрі, який хочете встановити на X20.</string>
+    <string name="photo_gif_pause">Пауза</string>
+    <string name="photo_gif_play">Відтворити</string>
+    <string name="photo_gif_use_frame">Вибрати цей кадр</string>
+    <string name="photo_gif_frame">Кадр GIF</string>
+    <string name="photo_gif_too_large">Виберіть GIF розміром до 1024 × 1024 пікселів і 8 МіБ.</string>
 </resources>

@@ -19,4 +19,22 @@
     <string name="watch_calls_pair">Enable Phone call on the watch. Pair the X20 in Android Bluetooth settings and enable Phone calls for it. During a call, you can select the X20 as the audio output.</string>
     <string name="watch_calls_settings">Open Bluetooth settings</string>
     <string name="photo_face_install">Install photo face</string>
+    <string name="photo_aurora">Aurora</string>
+    <string name="photo_eclipse">Eclipse</string>
+    <string name="photo_deep_blue">Deep blue</string>
+    <string name="photo_composition">Composition</string>
+    <string name="photo_drag">Drag the background to reposition it.</string>
+    <string name="photo_zoom">Zoom · %1$d%%</string>
+    <string name="photo_rotate">Rotate 90°</string>
+    <string name="photo_reset_crop">Reset crop</string>
+    <string name="photo_dim">Darken · %1$d%%</string>
+    <string name="photo_ring">Accent ring</string>
+    <string name="photo_ring_color">Ring color</string>
+    <string name="photo_custom_color">Custom color · %1$s</string>
+    <string name="photo_gif_hint">GIF preview. Pause on the frame you want to install on the X20.</string>
+    <string name="photo_gif_pause">Pause</string>
+    <string name="photo_gif_play">Play</string>
+    <string name="photo_gif_use_frame">Use this frame</string>
+    <string name="photo_gif_frame">GIF frame</string>
+    <string name="photo_gif_too_large">Choose a GIF up to 1024 × 1024 pixels and 8 MiB.</string>
 </resources>

@@ -19,4 +19,22 @@
     <string name="watch_calls_pair">Aktiviere Anrufe auf der Uhr. Kopple die X20 in den Bluetooth-Einstellungen von Android und aktiviere dort Telefonanrufe. Im Anruf kannst du die X20 als Audiogerät auswählen.</string>
     <string name="watch_calls_settings">Bluetooth-Einstellungen öffnen</string>
     <string name="photo_face_install">Foto-Zifferblatt installieren</string>
+    <string name="photo_aurora">Aurora</string>
+    <string name="photo_eclipse">Finsternis</string>
+    <string name="photo_deep_blue">Tiefblau</string>
+    <string name="photo_composition">Bildaufbau</string>
+    <string name="photo_drag">Verschiebe den Hintergrund zum Zuschneiden.</string>
+    <string name="photo_zoom">Zoom · %1$d%%</string>
+    <string name="photo_rotate">Um 90° drehen</string>
+    <string name="photo_reset_crop">Zuschnitt zurücksetzen</string>
+    <string name="photo_dim">Abdunkeln · %1$d%%</string>
+    <string name="photo_ring">Farbring</string>
+    <string name="photo_ring_color">Ringfarbe</string>
+    <string name="photo_custom_color">Eigene Farbe · %1$s</string>
+    <string name="photo_gif_hint">GIF-Vorschau. Halte beim gewünschten Bild für die X20 an.</string>
+    <string name="photo_gif_pause">Pause</string>
+    <string name="photo_gif_play">Abspielen</string>
+    <string name="photo_gif_use_frame">Dieses Bild verwenden</string>
+    <string name="photo_gif_frame">GIF-Bild</string>
+    <string name="photo_gif_too_large">Wähle ein GIF mit bis zu 1024 × 1024 Pixeln und 8 MiB.</string>
 </resources>

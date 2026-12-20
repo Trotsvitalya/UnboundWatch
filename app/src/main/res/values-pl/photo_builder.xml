@@ -19,4 +19,22 @@
     <string name="watch_calls_pair">Włącz połączenia na zegarku. Sparuj X20 w ustawieniach Bluetooth w Androidzie i włącz dla niego połączenia. Podczas rozmowy możesz wybrać X20 jako wyjście audio.</string>
     <string name="watch_calls_settings">Otwórz ustawienia Bluetooth</string>
     <string name="photo_face_install">Zainstaluj tarczę ze zdjęciem</string>
+    <string name="photo_aurora">Zorza</string>
+    <string name="photo_eclipse">Zaćmienie</string>
+    <string name="photo_deep_blue">Głęboki błękit</string>
+    <string name="photo_composition">Kompozycja</string>
+    <string name="photo_drag">Przeciągnij tło, aby zmienić kadr.</string>
+    <string name="photo_zoom">Powiększenie · %1$d%%</string>
+    <string name="photo_rotate">Obróć o 90°</string>
+    <string name="photo_reset_crop">Resetuj kadr</string>
+    <string name="photo_dim">Przyciemnienie · %1$d%%</string>
+    <string name="photo_ring">Kolorowy pierścień</string>
+    <string name="photo_ring_color">Kolor pierścienia</string>
+    <string name="photo_custom_color">Własny kolor · %1$s</string>
+    <string name="photo_gif_hint">Podgląd GIF. Zatrzymaj animację na klatce, którą chcesz zainstalować na X20.</string>
+    <string name="photo_gif_pause">Wstrzymaj</string>
+    <string name="photo_gif_play">Odtwórz</string>
+    <string name="photo_gif_use_frame">Użyj tej klatki</string>
+    <string name="photo_gif_frame">Klatka GIF</string>
+    <string name="photo_gif_too_large">Wybierz GIF o wymiarach do 1024 × 1024 pikseli i rozmiarze do 8 MiB.</string>
 </resources>

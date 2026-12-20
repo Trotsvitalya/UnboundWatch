@@ -19,4 +19,22 @@
     <string name="watch_calls_pair">Activa las llamadas en el reloj. Empareja el X20 en los ajustes de Bluetooth de Android y habilita las llamadas para él. Durante la llamada, puedes seleccionar el X20 como salida de audio.</string>
     <string name="watch_calls_settings">Abrir ajustes de Bluetooth</string>
     <string name="photo_face_install">Instalar esfera con foto</string>
+    <string name="photo_aurora">Aurora</string>
+    <string name="photo_eclipse">Eclipse</string>
+    <string name="photo_deep_blue">Azul profundo</string>
+    <string name="photo_composition">Composición</string>
+    <string name="photo_drag">Arrastra el fondo para ajustar el encuadre.</string>
+    <string name="photo_zoom">Zoom · %1$d%%</string>
+    <string name="photo_rotate">Girar 90°</string>
+    <string name="photo_reset_crop">Restablecer recorte</string>
+    <string name="photo_dim">Oscurecer · %1$d%%</string>
+    <string name="photo_ring">Borde de color</string>
+    <string name="photo_ring_color">Color del borde</string>
+    <string name="photo_custom_color">Color personalizado · %1$s</string>
+    <string name="photo_gif_hint">Vista previa del GIF. Pausa en el fotograma que quieras instalar en el X20.</string>
+    <string name="photo_gif_pause">Pausar</string>
+    <string name="photo_gif_play">Reproducir</string>
+    <string name="photo_gif_use_frame">Usar este fotograma</string>
+    <string name="photo_gif_frame">Fotograma del GIF</string>
+    <string name="photo_gif_too_large">Elige un GIF de hasta 1024 × 1024 píxeles y 8 MiB.</string>
 </resources>
