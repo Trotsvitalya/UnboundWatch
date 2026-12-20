@@ -35,14 +35,14 @@ fun web(url: String, post: String? = null): String {
             c.setRequestProperty("Content-Type", "application/json")
             c.outputStream.use { it.write(post.toByteArray()) }
         }
-        check(c.responseCode in 200..299)
+        if (c.responseCode !in 200..299) throw java.io.IOException("HTTP ${c.responseCode}")
         return c.inputStream.bufferedReader().use { r ->
             buildString {
                 val buf = CharArray(4096)
                 while (true) {
                     val n = r.read(buf)
                     if (n < 0) break
-                    check(length + n <= 524288)
+                    if (length + n > 524288) throw java.io.IOException("Oversized response")
                     append(buf, 0, n)
                 }
             }
@@ -210,9 +210,9 @@ fun Weather(w: WatchModel) {
                 busy = true
                 try {
                     w.forecast = withContext(Dispatchers.IO) { forecast(name, provider) }
-                } catch (_: java.io.IOException) {
-                    w.notice = R.string.io_error
-                } catch (_: org.json.JSONException) {
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
                     w.notice = R.string.io_error
                 } finally {
                     busy = false

@@ -47,6 +47,7 @@ val languages =
         "es" to "Español",
         "de" to "Deutsch",
         "fr" to "Français",
+        "pl" to "Polski",
     )
 
 class MainActivity : ComponentActivity() {
@@ -92,7 +93,13 @@ class MainActivity : ComponentActivity() {
             val colors =
                 if (mode == 1)
                     lightColorScheme(
-                        primary = Color(0xFF006C60),
+                        primary =
+                            listOf(
+                                Color(0xFF006C60),
+                                Color(0xFF255AAC),
+                                Color(0xFF7144A7),
+                                Color(0xFF95450B),
+                            )[w.prefs.getInt("accent", 0)],
                         surface = Color(0xFFE7EEF3),
                         background = Color(0xFFF7FAFC),
                     )

@@ -1,0 +1,14 @@
+<resources>
+    <string name="aod">Zawsze włączony ekran</string>
+    <string name="screen_time">Czas wygaszenia ekranu</string>
+    <string name="photo_hint">Tylko podgląd. Zdjęcie nie zostanie wysłane do zegarka.</string>
+    <string name="camera_hint">Sygnał zegarka otworzy aparat telefonu. Potwierdź wykonanie zdjęcia na telefonie.</string>
+    <string name="local">Dane lokalne</string>
+    <string name="provider">Źródło prognozy</string>
+    <string name="share_gps">Eksport trasy (GPX)</string>
+    <string name="goal_hint">Pierścień pokazuje postęp względem celu w telefonie.</string>
+    <string name="gps_prompt">Zezwól na dokładną lokalizację podczas spaceru.</string>
+    <string name="send_phone">Wyślij</string>
+    <string name="weather_hint">Do Open-Meteo wysyłana jest tylko nazwa miasta.</string>
+    <string name="access_warning">Wybrane aplikacje mogą zawierać prywatne wiadomości. Ukryj ich treść.</string>
+</resources>

@@ -166,7 +166,7 @@ fun Controls(w: WatchModel, home: () -> Unit) {
             Choices(listOf("12 h", "24 h")) { w.send(Protocol.command(23, it)) }
             Text(tr(R.string.language))
             Choices(languages.values.toList()) {
-                w.send(Protocol.command(27, listOf(0, 10, 6, 4, 5)[it]))
+                w.send(Protocol.command(27, listOf(0, 10, 6, 4, 5, 14)[it]))
             }
         }
         Fold(tr(R.string.alarms)) {
@@ -231,6 +231,11 @@ fun Controls(w: WatchModel, home: () -> Unit) {
             Text(s.services.joinToString("\n"), fontFamily = FontFamily.Monospace, fontSize = 12.sp)
         }
     }
+    if (enabled)
+        Line(tr(R.string.allow_controls) + " · " + tr(R.string.off_label)) {
+            w.prefs.edit().remove("trusted").apply()
+            w.disconnect()
+        }
     if (s.selected != null) Line(tr(R.string.disconnect)) { w.disconnect() }
     if (w.saved != null) Line(tr(R.string.forget)) { w.disconnect(true) }
 }

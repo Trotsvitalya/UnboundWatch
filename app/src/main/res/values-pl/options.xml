@@ -1,0 +1,28 @@
+<resources>
+    <string name="arrange">Pokaż karty zdrowia nad krokami</string>
+    <string name="choose_area">Miasto dla Open-Meteo</string>
+    <string name="check_version">Sprawdź aktualizację w MoYoung</string>
+    <string name="share_notice">Wysyła adres Bluetooth i wersję zegarka do MoYoung przez HTTPS. Bez instalacji.</string>
+    <string name="no_update">Brak dostępnej aktualizacji</string>
+    <string name="steps_share">Udostępnij ostatnią liczbę kroków i poziom baterii wybranej usłudze.</string>
+    <string name="write_steps">Zapisz dzisiejsze kroki w Health Connect</string>
+    <string name="overwrite">Zastąpić ten wpis w zegarku?</string>
+    <string name="pills">Przypomnienie o lekach</string>
+    <string name="calendar">Wydarzenie w kalendarzu</string>
+    <string name="camera">Aparat</string>
+    <string name="start">Rozpocznij</string>
+    <string name="finish">Zakończ</string>
+    <string name="route">Spacer GPS</string>
+    <string name="gps_hint">Pozostaw ten ekran otwarty. Automatycznie zapisywany jest tylko dystans.</string>
+    <string name="minutes">min</string>
+    <string name="photo">Podgląd zdjęcia</string>
+    <string name="offline">Brak połączenia</string>
+    <string name="search_apps">Szukaj aplikacji</string>
+    <string name="stop_measure">Zatrzymaj pomiar</string>
+    <string name="only_selected">Tylko wybrane aplikacje. Wybierz kalendarz, telefon lub alerty o zagrożeniach i przerwach w dostawie energii.</string>
+    <string name="clear_warning">Usunąć wszystkie pomiary na telefonie? Tej czynności nie można cofnąć.</string>
+    <string name="health_privacy">Tylko dzisiejsza liczba kroków jest zapisywana na życzenie. Brak odczytu danych.</string>
+    <string name="reading_hint">Pomiary eksperymentalne. Porównaj z zegarkiem.</string>
+    <string name="diag_note">Tylko usługi, wersje i kody operacji</string>
+    <string name="goal_edit">Zapisz w telefonie</string>
+</resources>

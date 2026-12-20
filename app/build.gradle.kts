@@ -13,7 +13,7 @@ android {
         targetSdk = 34
         versionCode = 2
         versionName = "0.3.0-dev"
-        resourceConfigurations += listOf("en", "uk", "de", "fr", "es")
+        resourceConfigurations += listOf("en", "uk", "de", "fr", "es", "pl")
     }
     bundle { language { enableSplit = false } }
     buildFeatures { compose = true }

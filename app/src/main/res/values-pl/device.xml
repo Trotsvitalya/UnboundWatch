@@ -1,0 +1,9 @@
+<resources>
+    <string name="catalogue">Katalog MoYoung</string>
+    <string name="catalogue_tip">MoYoung otrzyma wersję oprogramowania i kody szablonów. Tylko podgląd.</string>
+    <string name="calendar_tip">Wybierz wydarzenie z najbliższych siedmiu dni. Wysyłka zastąpi wpis nr 1.</string>
+    <string name="read_calendar">Pokaż wydarzenia</string>
+    <string name="version">Wersja oprogramowania</string>
+    <string name="no_faces">Brak podglądu dla tego zegarka</string>
+    <string name="history_chart">Ostatni pomiar z godziny, dnia lub miesiąca</string>
+</resources>

@@ -1,0 +1,31 @@
+<resources>
+    <string name="language">Język</string>
+    <string name="system_language">Język systemu</string>
+    <string name="battery">Bateria</string>
+    <string name="scan">Znajdź mój zegarek</string>
+    <string name="stop">Zatrzymaj wyszukiwanie</string>
+    <string name="disconnect">Rozłącz</string>
+    <string name="refresh">Odśwież</string>
+    <string name="nearby">Urządzenia w pobliżu</string>
+    <string name="unknown">Bez nazwy</string>
+    <string name="idle">Trzymaj X20 w pobliżu i wybierz go z listy.</string>
+    <string name="scanning">Wyszukiwanie urządzeń Bluetooth…</string>
+    <string name="choose">Wybierz zegarek, aby sprawdzić baterię.</string>
+    <string name="empty">Nie znaleziono urządzeń. Wybudź zegarek i spróbuj ponownie.</string>
+    <string name="connecting">Łączenie…</string>
+    <string name="discovering">Sprawdzanie usług zegarka…</string>
+    <string name="reading">Odczyt baterii…</string>
+    <string name="updated">Ostatni odczyt o %1$s</string>
+    <string name="permission">Zezwól na dostęp do Bluetooth w ustawieniach aplikacji.</string>
+    <string name="location">Ta wersja Androida wymaga włączonej lokalizacji i dostępu do niej do wyszukiwania urządzeń.</string>
+    <string name="bluetooth_off">Włącz Bluetooth i spróbuj ponownie.</string>
+    <string name="scan_error">Błąd wyszukiwania. Odczekaj kilka sekund i spróbuj ponownie.</string>
+    <string name="lost">Utracono połączenie. Zbliż zegarek i spróbuj ponownie.</string>
+    <string name="timeout">Zegarek nie odpowiedział na czas.</string>
+    <string name="unsupported">Brak dostępnej usługi baterii.</string>
+    <string name="read_error">Błąd odczytu baterii. Połącz ponownie.</string>
+    <string name="services">Usługi Bluetooth (%1$d)</string>
+    <string name="settings">Ustawienia</string>
+    <string name="steps_result">Kroki · %1$d</string>
+    <string name="steps_error">Nie udało się odczytać kroków.</string>
+</resources>

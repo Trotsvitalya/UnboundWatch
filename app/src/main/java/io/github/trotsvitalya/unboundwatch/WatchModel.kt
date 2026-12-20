@@ -303,7 +303,7 @@ class WatchModel(private val app: Application) {
         if (!state.commands || state.selected == null) return
         prefs.edit().putString("trusted", state.selected?.address).apply()
         revision++
-        subscribe()
+        guarded { subscribe() }
     }
 
     private fun subscribe() {
@@ -426,8 +426,10 @@ class WatchModel(private val app: Application) {
                         revision++
                     }
                     synced = true
-                    reload(listOf(Point("battery", now, p)))
-                    bridge.battery(p)
+                    if (snapshot != null) {
+                        reload(listOf(Point("battery", now, p)))
+                        bridge.battery(p)
+                    }
                 }
                 snapshot -> {
                     val a = Protocol.activity(data)

@@ -37,6 +37,7 @@ fun estimateHours(readings: List<Point>): Int? {
     for (r in recent.drop(1)) {
         if (r.value < prev.value || prev.at - r.at > 86400000L) break
         val drop = r.value - now.value
+        if (now.value !in 0..100 || r.value !in 0..100) return null
         if (drop >= 3 && now.at - r.at >= 3600000L)
             return ((now.at - r.at) * now.value / drop / 3600000).toInt()
         prev = r
@@ -64,7 +65,19 @@ class Journal(context: Context) : SQLiteOpenHelper(context, "watch.db", null, 1)
                 for (p in records) {
                     require(
                         p.kind in measures &&
-                            p.value >= 0 &&
+                            p.value in
+                                0..when (p.kind) {
+                                        "battery",
+                                        "oxygen" -> 100
+                                        "pulse",
+                                        "training" -> 255
+                                        "nap",
+                                        "sleep",
+                                        "light",
+                                        "deep",
+                                        "rem" -> 1440
+                                        else -> 0xffffff
+                                    } &&
                             p.at > 0 &&
                             p.at <= System.currentTimeMillis() + 86400000L
                     )
