@@ -1,0 +1,11 @@
+<resources>
+    <string name="remember_controls">Remember controls for this watch</string>
+    <string name="disable_controls">Disable controls and disconnect</string>
+    <string name="background_hint">Syncs every 5 minutes with an ongoing notification. Disconnecting manually turns this off.</string>
+    <string name="resume_relay">Resume forwarding after reconnection</string>
+    <string name="camera_error">Camera unavailable. Check camera permission and storage space.</string>
+    <string name="swap_camera">Switch lens</string>
+    <string name="shutter">Take photo</string>
+    <string name="photo_saved">Saved in Pictures/UnboundWatch · %1$d</string>
+    <string name="photo_private">Saved in app pictures · %1$d</string>
+</resources>

@@ -1,6 +1,6 @@
 <resources>
     <string name="transfer_blocked">Mode Bluetooth compatible non confirmé. Aucun envoi.</string>
-    <string name="read_only">Lecture seule par défaut. Les commandes se désactivent à la déconnexion.</string>
+    <string name="read_only">Lecture seule jusqu’à l’activation des commandes ou la restauration d’une autorisation enregistrée.</string>
     <string name="session_guard">Transfert expérimental. Certaines X20 ont redémarré après la météo ou des messages. Dans ce cas, laissez ces fonctions désactivées.</string>
     <string name="query_limit">Vérifier la limite des messages</string>
     <string name="weather_phone">Météo sur le téléphone uniquement pour cette connexion.</string>

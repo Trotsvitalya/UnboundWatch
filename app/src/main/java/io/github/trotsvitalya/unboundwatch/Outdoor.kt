@@ -160,30 +160,6 @@ fun GpsWalk(w: WatchModel) {
 }
 
 @Composable
-fun CameraControl(w: WatchModel) {
-    val c = LocalContext.current
-    var armed by remember { mutableStateOf(false) }
-    Hint(tr(R.string.camera_hint))
-    DisposableEffect(armed) {
-        if (armed)
-            w.camera = {
-                armed = false
-                runCatching {
-                        c.startActivity(
-                            Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
-                        )
-                    }
-                    .onFailure { w.notice = R.string.io_error }
-            }
-        onDispose { w.camera = null }
-    }
-    Action(if (armed) R.string.cancel else R.string.watch_label) {
-        armed = !armed
-        w.send(if (armed) Protocol.command(102) else Protocol.command(83, 14))
-    }
-}
-
-@Composable
 fun PhotoPreview() {
     val c = LocalContext.current
     var photo by remember { mutableStateOf<ImageBitmap?>(null) }

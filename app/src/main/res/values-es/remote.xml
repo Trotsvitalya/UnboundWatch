@@ -1,0 +1,11 @@
+<resources>
+    <string name="remember_controls">Recordar el permiso para este reloj</string>
+    <string name="disable_controls">Desactivar controles y desconectar</string>
+    <string name="background_hint">Sincronización cada 5 minutos con una notificación permanente. La desconexión manual la detiene.</string>
+    <string name="resume_relay">Reanudar el reenvío al reconectar</string>
+    <string name="camera_error">Cámara no disponible. Comprueba el permiso y el espacio libre.</string>
+    <string name="swap_camera">Cambiar cámara</string>
+    <string name="shutter">Hacer foto</string>
+    <string name="photo_saved">Guardadas en Pictures/UnboundWatch · %1$d</string>
+    <string name="photo_private">Fotos en la carpeta de la aplicación · %1$d</string>
+</resources>

@@ -4,6 +4,8 @@
 
 **Aviso para 0.3.1** — Un X20 se reinició tras recibir datos del tiempo y notificaciones. Si te ha ocurrido, deja ambas funciones desactivadas. Cada conexión empieza en modo de solo lectura. El reenvío requiere una conexión compatible y que el reloj indique el tamaño máximo de los mensajes.
 
+En **0.3.2**, desde **Reloj** puedes guardar el permiso de control y mantener la conexión en segundo plano. Abre **Reloj → Cámara**, deja la vista previa abierta y pulsa el disparador del X20. Activa la reanudación del reenvío en **Avisos**.
+
 UnboundWatch 0.3 es una aplicación independiente para el Blackview X20. La sincronización Bluetooth, los gráficos y el historial funcionan sin cuenta ni conexión. El tiempo, el catálogo de esferas, las consultas de actualizaciones y Home Assistant requieren red.
 
 **Prueba física** — La versión anterior mostró batería y pasos en un X20 con `MOY-J602-2.0.0`. Falta comprobar los comandos nuevos, las unidades y la configuración inicial.

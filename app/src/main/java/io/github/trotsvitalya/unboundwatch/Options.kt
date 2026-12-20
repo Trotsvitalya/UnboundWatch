@@ -32,38 +32,37 @@ import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
-import androidx.core.content.ContextCompat
 import java.time.*
 import kotlin.math.*
 
 @Composable
+fun BackgroundSwitch(w: WatchModel) {
+    val context = LocalContext.current
+    val request = rememberLauncherForActivityResult(RequestPermission()) {}
+    Toggle(tr(R.string.background), w.service || w.starting) { on ->
+        if (on && w.saved == null) w.notice = R.string.not_ready
+        else {
+            w.background(on)
+            if (
+                on &&
+                    Build.VERSION.SDK_INT >= 33 &&
+                    context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+                        PackageManager.PERMISSION_GRANTED
+            )
+                request.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+    Hint(tr(R.string.background_hint))
+}
+
+@Composable
 fun Options(w: WatchModel) {
     val context = LocalContext.current
-    val intent = remember { Intent(context, SyncService::class.java) }
     w.revision
     val p = w.prefs
-    val request = rememberLauncherForActivityResult(RequestPermission()) {}
     Tile {
         Pref(w, "auto", R.string.auto, true)
-        Toggle(tr(R.string.background), w.service) { on ->
-            if (!on) context.stopService(intent)
-            else if (w.state.percent == null) w.notice = R.string.not_ready
-            else {
-                if (
-                    Build.VERSION.SDK_INT >= 33 &&
-                        context.checkSelfPermission(
-                            android.Manifest.permission.POST_NOTIFICATIONS
-                        ) != PackageManager.PERMISSION_GRANTED
-                )
-                    request.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                w.starting = true
-                runCatching { ContextCompat.startForegroundService(context, intent) }
-                    .onFailure {
-                        w.starting = false
-                        w.notice = R.string.io_error
-                    }
-            }
-        }
+        BackgroundSwitch(w)
         Pref(w, "showWeather", R.string.weather)
     }
     Fold(tr(R.string.theme), true) {

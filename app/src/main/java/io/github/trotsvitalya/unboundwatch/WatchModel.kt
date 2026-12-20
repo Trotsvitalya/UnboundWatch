@@ -104,12 +104,67 @@ class WatchModel(private val app: Application) {
     var history by mutableStateOf(emptyList<Point>())
     var forecast by mutableStateOf<Forecast?>(null)
     var service by mutableStateOf(false)
-    var starting = false
+    var starting by mutableStateOf(false)
     var visible = false
     var notice by mutableIntStateOf(0)
     var saved by mutableStateOf(savedDevice())
     var revision by mutableIntStateOf(0)
     var camera: (() -> Unit)? = null
+    var exitCamera: (() -> Unit)? = null
+    private var restore = RestorePlan()
+    private var rememberOnSuccess = false
+    private var checkRelay = false
+    private val currentKey
+        get() = controlKey(state.selected?.address, link.profile, state.info["2a26"])
+
+    fun remembered(): Boolean {
+        revision
+        return currentKey?.let { it == prefs.getString("controlKey", null) } == true
+    }
+
+    fun rememberControls(on: Boolean) {
+        if (on && (!trusted() || currentKey == null)) return
+        val editor = prefs.edit()
+        if (on) editor.putString("controlKey", currentKey)
+        else editor.remove("controlKey").remove("resumeRelay")
+        editor.apply()
+        revision++
+    }
+
+    fun background(on: Boolean) {
+        val intent = Intent(app, SyncService::class.java)
+        if (!on) {
+            set("background", false)
+            starting = false
+            app.stopService(intent)
+            return
+        }
+        if (service || starting) return
+        if (
+            !visible ||
+                saved == null ||
+                scanPermissions.any {
+                    app.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
+                }
+        ) {
+            notice = R.string.not_ready
+            return
+        }
+        paused = false
+        set("background", true)
+        starting = true
+        runCatching { app.startForegroundService(intent) }
+            .onFailure {
+                starting = false
+                set("background", false)
+                notice = R.string.io_error
+            }
+    }
+
+    fun tryReconnect() {
+        if (!paused) reconnect.run()
+    }
+
     val bridge = PhoneBridge(app, this)
     private val reconnect = Runnable {
         if ((visible || service) && enabled("auto", true) && state.selected == null && scan == null)
@@ -149,6 +204,7 @@ class WatchModel(private val app: Application) {
 
     fun search() {
         reset()
+
         paused = true
         guarded {
             if (Build.VERSION.SDK_INT < 31) {
@@ -208,7 +264,9 @@ class WatchModel(private val app: Application) {
         handler.removeCallbacks(scanEnd)
         val active = scan
         scan = null
-        if (active != null) runCatching { scanner?.stopScan(active) }
+        if (active != null) {
+            runCatching { scanner?.stopScan(active) }
+        }
         scanner = null
     }
 
@@ -226,6 +284,7 @@ class WatchModel(private val app: Application) {
 
     fun connect(device: Device) {
         reset()
+
         paused = false
         guarded {
             val remote =
@@ -261,7 +320,9 @@ class WatchModel(private val app: Application) {
 
     fun resume() {
         visible = true
-        if (!paused && state.message == R.string.idle) reconnect.run()
+
+        if (!paused && enabled("background")) background(true)
+        if (state.message == R.string.idle) tryReconnect()
     }
 
     fun leave() {
@@ -272,8 +333,9 @@ class WatchModel(private val app: Application) {
     fun disconnect(forget: Boolean = false) {
         paused = true
         reset()
-        if (service) app.stopService(Intent(app, SyncService::class.java))
+        if (service || starting || enabled("background")) background(false)
         if (forget) {
+            rememberControls(false)
             prefs.edit().remove("address").remove("name").remove("trusted").apply()
             saved = null
         }
@@ -297,7 +359,7 @@ class WatchModel(private val app: Application) {
 
     fun diagnostics() =
         (listOf(
-                "UnboundWatch 0.3.1 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
+                "UnboundWatch 0.3.2 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
             ) +
                 state.info.filterKeys { it in listOf("2a26", "2a28") }.values +
                 state.services +
@@ -315,7 +377,7 @@ class WatchModel(private val app: Application) {
 
     fun trusted() = state.authorized && state.commands && link.canWrite
 
-    fun authorize() {
+    fun authorize(remember: Boolean, automatic: Boolean = false) {
         val ch = rx ?: return
         if (
             !state.commands ||
@@ -329,6 +391,8 @@ class WatchModel(private val app: Application) {
             notice = R.string.transfer_blocked
             return
         }
+        rememberOnSuccess = remember
+        checkRelay = automatic
         state = state.copy(authorized = true)
         if (link.modern) queue.add(Operation(ch, negotiate = true))
         queue.add(Operation(ch, subscribe = true))
@@ -340,7 +404,10 @@ class WatchModel(private val app: Application) {
     fun setForwarding(on: Boolean) {
         state =
             state.copy(forwarding = on && trusted() && link.canRelay && state.messageLimit != null)
-        if (!state.forwarding) queue.removeAll { it.relayed }
+        if (!state.forwarding) {
+            queue.removeAll { it.relayed }
+            set("resumeRelay", false)
+        }
     }
 
     fun forward(text: String, type: Int = 128, song: Boolean = false) {
@@ -363,7 +430,11 @@ class WatchModel(private val app: Application) {
         if (packet == null) notice = R.string.transfer_blocked else send(packet)
     }
 
-    fun send(vararg packets: ByteArray, silent: Boolean = false, relayed: Boolean = false) {
+    fun send(
+        vararg packets: ByteArray,
+        silent: Boolean = false,
+        relayed: Boolean = false,
+    ): Boolean {
         val ch = tx
         if (
             !trusted() ||
@@ -373,13 +444,13 @@ class WatchModel(private val app: Application) {
                 (!silent && state.busy)
         ) {
             if (!silent) notice = R.string.not_ready
-            return
+            return false
         }
         // Validate the entire batch before scheduling any writes.
         if (packets.any { link.encode(it) == null }) {
             trace("BLOCK • capacity ${link.capacity}")
             if (!silent) notice = R.string.transfer_blocked
-            return
+            return false
         }
         packets.forEach { packet ->
             queue.add(Operation(ch, packet.copyOf(), relayed = relayed))
@@ -394,6 +465,7 @@ class WatchModel(private val app: Application) {
         }
         if (!silent) notice = R.string.queued
         guarded { pump() }
+        return trusted()
     }
 
     fun heartHistory() {
@@ -417,6 +489,25 @@ class WatchModel(private val app: Application) {
         val op = queue.removeFirstOrNull()
         if (op == null) {
             state = state.copy(busy = false)
+            // Initial reads are complete. Never retry a failed negotiation in this session.
+            if (
+                restore.shouldAuthorize(currentKey, prefs.getString("controlKey", null)) &&
+                    state.commands &&
+                    state.percent != null &&
+                    !state.authorized
+            ) {
+                authorize(remember = false, automatic = true)
+            } else if (checkRelay) {
+                checkRelay = false
+                if (
+                    restore.requestLimit(
+                        trusted() && link.canRelay && remembered(),
+                        enabled("resumeRelay"),
+                    )
+                ) {
+                    send(Protocol.command(187, 11), silent = true)
+                }
+            }
             return
         }
         state = state.copy(busy = true)
@@ -495,7 +586,14 @@ class WatchModel(private val app: Application) {
                 notice = R.string.command_failed
             }
         } else if (op.subscribe) {
-            if (ch === rx) state = state.copy(subscribed = true)
+            if (ch === rx) {
+                state = state.copy(subscribed = true)
+
+                if (rememberOnSuccess) {
+                    rememberControls(true)
+                }
+                rememberOnSuccess = false
+            }
         } else if (data != null) {
             val now = System.currentTimeMillis()
             when (ch) {
@@ -504,6 +602,7 @@ class WatchModel(private val app: Application) {
                     state = state.copy(message = R.string.updated, percent = p, readAt = now)
                     val d = state.selected!!
                     if (snapshot != null && saved?.address != d.address) {
+                        rememberControls(false)
                         prefs
                             .edit()
                             .putString("address", d.address)
@@ -670,11 +769,19 @@ class WatchModel(private val app: Application) {
         val now = System.currentTimeMillis()
         val first = data.firstOrNull()?.u()
         when (code) {
-            187 ->
-                WatchLink.messageLimit(data)?.let {
-                    state = state.copy(messageLimit = it)
-                    trace("Message limit $it B")
+            187 -> {
+                val limit = WatchLink.messageLimit(data) ?: return
+                state = state.copy(messageLimit = limit)
+                trace("Message limit $limit B")
+                if (
+                    restore.consumeLimit(
+                        trusted() && link.canRelay && remembered(),
+                        enabled("resumeRelay"),
+                    )
+                ) {
+                    setForwarding(true)
                 }
+            }
             37 ->
                 state =
                     state.copy(features = data.map { it.u() }.filter { it in 1..127 }.distinct())
@@ -730,12 +837,14 @@ class WatchModel(private val app: Application) {
             98 -> if (enabled("phone")) bridge.ring(first == null || first == 0)
             103 -> if (enabled("music") && first != null) bridge.music(first)
             102 -> if (visible) camera?.invoke()
+            83 -> if (cameraExit(data)) exitCamera?.invoke()
         }
     }
 
     private fun fail(reason: Int) {
         val services = state.services
         val wasConnected = synced
+        if (active?.packet != null || reason == R.string.command_failed) set("resumeRelay", false)
         if (state.authorized)
             trace("Session ended • ${link.profileLabel} • MTU ${link.mtu} • controls cleared")
         val retry = state.selected?.address != null && state.selected?.address == saved?.address
@@ -757,6 +866,11 @@ class WatchModel(private val app: Application) {
         tx = null
         rx = null
         frames.clear()
+        restore = RestorePlan()
+        rememberOnSuccess = false
+        checkRelay = false
+        camera = null
+        exitCamera = null
         pacer.clear()
         lastRelay = -10000L
         active = null

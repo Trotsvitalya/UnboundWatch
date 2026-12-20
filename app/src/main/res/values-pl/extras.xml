@@ -2,7 +2,7 @@
     <string name="aod">Zawsze włączony ekran</string>
     <string name="screen_time">Czas wygaszenia ekranu</string>
     <string name="photo_hint">Tylko podgląd. Zdjęcie nie zostanie wysłane do zegarka.</string>
-    <string name="camera_hint">Sygnał zegarka otworzy aparat telefonu. Potwierdź wykonanie zdjęcia na telefonie.</string>
+    <string name="camera_hint">Otwórz tutaj podgląd i naciśnij spust migawki na zegarku. Pozostaw ten ekran otwarty.</string>
     <string name="local">Dane lokalne</string>
     <string name="provider">Źródło prognozy</string>
     <string name="share_gps">Eksport trasy (GPX)</string>

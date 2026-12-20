@@ -5,6 +5,8 @@ import android.app.*
 import android.appwidget.*
 import android.content.*
 import android.media.*
+import android.media.session.MediaSessionManager
+import android.media.session.PlaybackState
 import android.os.*
 import android.service.notification.*
 import android.view.KeyEvent
@@ -60,26 +62,82 @@ class PhoneBridge(private val app: Application, private val watch: WatchModel) {
         }
     }
 
-    fun music(action: Int) {
+    private var lastToggle = -1000L
+
+    fun music(code: Int) {
         val audio = app.getSystemService(AudioManager::class.java)
-        if (action == 4 || action == 5) {
-            runCatching {
-                audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, if (action == 4) 1 else -1, 0)
+        if (code in 1..5) {
+            when (mediaAction(code, false)) {
+                MediaAction.PREVIOUS -> key(audio, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+                MediaAction.NEXT -> key(audio, KeyEvent.KEYCODE_MEDIA_NEXT)
+                MediaAction.LOUDER,
+                MediaAction.QUIETER ->
+                    runCatching {
+                        audio.adjustStreamVolume(
+                            AudioManager.STREAM_MUSIC,
+                            if (code == 4) 1 else -1,
+                            0,
+                        )
+                    }
+                else -> return
             }
             return
         }
-        val key =
-            when (action) {
-                0 -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
-                1 -> KeyEvent.KEYCODE_MEDIA_PREVIOUS
-                2 -> KeyEvent.KEYCODE_MEDIA_NEXT
-                6 -> KeyEvent.KEYCODE_MEDIA_PLAY
-                7 -> KeyEvent.KEYCODE_MEDIA_PAUSE
-                else -> return
+        if (code !in listOf(0, 6, 7)) return
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastToggle < 350) return
+        lastToggle = now
+        // Notification access is optional. Without it Android still routes media keys.
+        val sessions =
+            runCatching {
+                    app.getSystemService(MediaSessionManager::class.java)
+                        .getActiveSessions(ComponentName(app, NotificationRelay::class.java))
+                }
+                .getOrNull()
+                .orEmpty()
+        val active =
+            sessions.firstOrNull {
+                it.playbackState?.state in
+                    listOf(PlaybackState.STATE_PLAYING, PlaybackState.STATE_BUFFERING)
             }
-        audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, key))
-        audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, key))
+        val playing = active != null || audio.isMusicActive
+        val controller =
+            active
+                ?: sessions.firstOrNull {
+                    !playing && it.playbackState?.state == PlaybackState.STATE_PAUSED
+                }
+        val pause = mediaAction(code, playing) == MediaAction.PAUSE
+        val action = if (pause) PlaybackState.ACTION_PAUSE else PlaybackState.ACTION_PLAY
+        val supported = controller?.playbackState?.actions ?: 0L
+        val handled =
+            controller != null &&
+                (supported and action) != 0L &&
+                runCatching {
+                        if (pause) controller.transportControls.pause()
+                        else controller.transportControls.play()
+                    }
+                    .isSuccess
+        if (!handled) {
+            val toggleOnly = (supported and PlaybackState.ACTION_PLAY_PAUSE) != 0L
+            val keyCode =
+                when {
+                    toggleOnly -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+                    pause -> KeyEvent.KEYCODE_MEDIA_PAUSE
+                    else -> KeyEvent.KEYCODE_MEDIA_PLAY
+                }
+            if (!key(audio, keyCode)) return
+        }
+        watch.trace("Media $code • " + if (pause) "pause" else "play")
+        watch.send(playerState(!pause), silent = true)
     }
+
+    private fun key(audio: AudioManager, key: Int): Boolean =
+        runCatching {
+                val t = SystemClock.uptimeMillis()
+                audio.dispatchMediaKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_DOWN, key, 0))
+                audio.dispatchMediaKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_UP, key, 0))
+            }
+            .isSuccess
 
     @SuppressLint("MissingPermission")
     fun alert(id: Int, text: Int) {
@@ -168,12 +226,7 @@ class SyncService : Service() {
         object : Runnable {
             override fun run() {
                 if (model.state.percent != null && !model.state.busy) model.refresh()
-                else if (
-                    model.state.selected == null &&
-                        model.enabled("auto", true) &&
-                        model.state.message != R.string.scanning
-                )
-                    model.saved?.let(model::connect)
+                else model.tryReconnect()
                 handler.postDelayed(this, 300000)
             }
         }
@@ -182,15 +235,23 @@ class SyncService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         model.starting = false
+        if (!model.enabled("background") || model.saved == null) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         try {
             startForeground(200, notification(R.string.background, true))
             model.service = true
+            model.tryReconnect()
             handler.removeCallbacks(tick)
             handler.postDelayed(tick, 300000)
-        } catch (_: SecurityException) {
+        } catch (_: RuntimeException) {
+            model.set("background", false)
+            model.notice = R.string.io_error
             stopSelf()
+            return START_NOT_STICKY
         }
-        return START_NOT_STICKY
+        return START_STICKY
     }
 
     override fun onDestroy() {

@@ -4,6 +4,8 @@
 
 **Sicherheitshinweis zu 0.3.1** — Eine X20 startete nach der Übertragung von Wetterdaten und Benachrichtigungen neu. Lassen Sie beide Funktionen in diesem Fall ausgeschaltet. Jede Verbindung beginnt im Lesemodus. Die Weiterleitung setzt eine kompatible Verbindung und eine von der Uhr gemeldete maximale Nachrichtenlänge voraus.
 
+In **0.3.2** können Sie unter **Uhr** die Freigabe merken und die Verbindung im Hintergrund halten. Öffnen Sie **Uhr → Kamera**, lassen Sie die Vorschau geöffnet und drücken Sie den Auslöser auf der X20. Die automatische Weiterleitung nach dem Verbinden lässt sich unter **Hinweise** aktivieren.
+
 UnboundWatch 0.3 ist eine unabhängige Android-App für die Blackview X20. Bluetooth-Synchronisierung, Diagramme und Verlauf funktionieren offline ohne Konto. Wetter, Zifferblattvorschau, Updatesuche und Home Assistant benötigen eine Netzwerkverbindung.
 
 **Gerätetest** — Die vorherige Version zeigte Akkustand und Schritte auf einer X20 mit `MOY-J602-2.0.0` an. Neue Befehle, Maßeinheiten und Ersteinrichtung müssen noch getestet werden.

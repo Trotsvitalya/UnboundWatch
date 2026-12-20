@@ -4,6 +4,8 @@
 
 **Ważne w wersji 0.3.1** — Zgłoszono ponowne uruchomienie X20 po przesłaniu pogody i powiadomień. Jeśli zdarzyło się to na Twoim zegarku, pozostaw obie funkcje wyłączone. Każde połączenie zaczyna się w trybie odczytu. Przekazywanie powiadomień wymaga zgodnego połączenia i informacji z zegarka o limicie długości wiadomości.
 
+W **0.3.2** karta **Zegarek** pozwala zapamiętać zgodę na sterowanie i utrzymać połączenie w tle. Otwórz **Zegarek → Aparat**, pozostaw podgląd otwarty i naciśnij spust migawki na X20. Automatyczne wznawianie przekazywania można włączyć w karcie **Alerty**.
+
 UnboundWatch 0.3 to niezależna aplikacja na Androida do zegarka Blackview X20. Synchronizacja Bluetooth, wykresy i historia działają bez konta i internetu. Pogoda, katalog tarcz, sprawdzanie aktualizacji i Home Assistant wymagają sieci.
 
 **Test urządzenia** — poprzednia wersja odczytała baterię i kroki na X20 z oprogramowaniem `MOY-J602-2.0.0`. Nowe polecenia, jednostki i pierwsza konfiguracja wymagają sprawdzenia.

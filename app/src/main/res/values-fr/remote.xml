@@ -1,0 +1,11 @@
+<resources>
+    <string name="remember_controls">Mémoriser l’autorisation pour cette montre</string>
+    <string name="disable_controls">Désactiver les commandes et déconnecter</string>
+    <string name="background_hint">Synchronisation toutes les 5 minutes avec une notification permanente. Une déconnexion manuelle arrête ce service.</string>
+    <string name="resume_relay">Reprendre le transfert à la reconnexion</string>
+    <string name="camera_error">Caméra indisponible. Vérifiez l’autorisation et l’espace libre.</string>
+    <string name="swap_camera">Changer de caméra</string>
+    <string name="shutter">Prendre une photo</string>
+    <string name="photo_saved">Photos dans Pictures/UnboundWatch · %1$d</string>
+    <string name="photo_private">Photos dans le dossier de l’application · %1$d</string>
+</resources>

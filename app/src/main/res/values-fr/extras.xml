@@ -2,7 +2,7 @@
     <string name="aod">Écran toujours allumé</string>
     <string name="screen_time">Durée d’affichage</string>
     <string name="photo_hint">Aperçu uniquement. Aucun transfert vers la montre.</string>
-    <string name="camera_hint">Le signal ouvre l’appareil photo. Confirmez la prise sur le téléphone.</string>
+    <string name="camera_hint">Ouvrez ici l’aperçu et appuyez sur le déclencheur de la montre. Gardez cet écran ouvert.</string>
     <string name="local">Données locales</string>
     <string name="provider">Fournisseur météo</string>
     <string name="share_gps">Exporter le parcours (GPX)</string>

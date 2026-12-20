@@ -37,7 +37,7 @@
     <string name="about">Про пристрій</string>
     <string name="features">Функції годинника</string>
     <string name="auto">Автопідключення</string>
-    <string name="background">Синхронізація кожні 5 хвилин</string>
+    <string name="background">Підтримувати зв’язок у фоні</string>
     <string name="alert_lost">Сповіщення про втрату зв’язку</string>
     <string name="low_battery">Низький заряд годинника</string>
     <string name="goal_met">Денну ціль досягнуто</string>

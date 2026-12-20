@@ -4,6 +4,8 @@
 
 **Précaution pour la version 0.3.1** — Une X20 a redémarré après réception de la météo et de notifications. Si cela vous arrive, laissez ces deux fonctions désactivées. Chaque connexion commence en lecture seule. Le transfert exige une connexion compatible et la taille maximale des messages communiquée par la montre.
 
+Dans la version **0.3.2**, l’onglet **Montre** permet de mémoriser l’autorisation des commandes et de maintenir la connexion en arrière-plan. Ouvrez **Montre → Appareil photo**, gardez l’aperçu ouvert et appuyez sur le déclencheur de la X20. Activez la reprise du transfert dans **Alertes**.
+
 UnboundWatch 0.3 est une application Android indépendante pour la Blackview X20. La synchronisation Bluetooth, les graphiques et l’historique fonctionnent hors ligne sans compte. La météo, le catalogue de cadrans, la recherche de mises à jour et Home Assistant utilisent le réseau.
 
 **Essai sur la montre** — La version précédente a affiché la batterie et les pas sur une X20 sous `MOY-J602-2.0.0`. Les nouvelles commandes, les unités et la configuration initiale restent à vérifier.

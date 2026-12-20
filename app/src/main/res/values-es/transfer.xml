@@ -1,6 +1,6 @@
 <resources>
     <string name="transfer_blocked">No se confirmó un modo Bluetooth compatible. No se envió nada.</string>
-    <string name="read_only">Solo lectura por defecto. Los controles se desactivan al desconectar.</string>
+    <string name="read_only">Solo lectura hasta que actives los controles o se recupere un permiso guardado.</string>
     <string name="session_guard">Transmisión experimental. Algunos X20 se reiniciaron al recibir el tiempo o mensajes. Si te ocurrió, deja estas funciones desactivadas.</string>
     <string name="query_limit">Consultar límite de mensajes</string>
     <string name="weather_phone">Con esta conexión el tiempo solo está disponible en el teléfono.</string>

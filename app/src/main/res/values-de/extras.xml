@@ -2,7 +2,7 @@
     <string name="aod">Always-on-Display</string>
     <string name="screen_time">Anzeigedauer</string>
     <string name="photo_hint">Nur Vorschau. Kein Upload zur Uhr.</string>
-    <string name="camera_hint">Der Uhrauslöser öffnet die Kamera. Aufnahme am Telefon bestätigen.</string>
+    <string name="camera_hint">Öffnen Sie hier die Vorschau und drücken Sie den Auslöser auf der Uhr. Lassen Sie die Vorschau geöffnet.</string>
     <string name="local">Lokale Daten</string>
     <string name="provider">Wetteranbieter</string>
     <string name="share_gps">Route exportieren (GPX)</string>

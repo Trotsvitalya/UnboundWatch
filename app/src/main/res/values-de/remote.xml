@@ -1,0 +1,11 @@
+<resources>
+    <string name="remember_controls">Freigabe für diese Uhr merken</string>
+    <string name="disable_controls">Steuerung deaktivieren und trennen</string>
+    <string name="background_hint">Synchronisierung alle 5 Minuten mit dauerhafter Benachrichtigung. Manuelles Trennen beendet den Dienst.</string>
+    <string name="resume_relay">Weiterleitung nach erneutem Verbinden fortsetzen</string>
+    <string name="camera_error">Kamera nicht verfügbar. Kameraberechtigung und Speicherplatz prüfen.</string>
+    <string name="swap_camera">Kamera wechseln</string>
+    <string name="shutter">Foto aufnehmen</string>
+    <string name="photo_saved">In Pictures/UnboundWatch gespeichert · %1$d</string>
+    <string name="photo_private">In den App-Bildern gespeichert · %1$d</string>
+</resources>

@@ -70,8 +70,10 @@ fun Controls(w: WatchModel, home: () -> Unit) {
     val s = w.state
     w.revision
     val enabled = w.trusted()
-    var confirm by remember { mutableStateOf(false) }
-    if (confirm) Confirm(tr(R.string.experimental), w::authorize) { confirm = false }
+    var confirm by remember(s.selected) { mutableStateOf(false) }
+    var rememberGrant by remember(s.selected) { mutableStateOf(true) }
+    if (confirm && s.commands)
+        Confirm(tr(R.string.experimental), { w.authorize(rememberGrant) }) { confirm = false }
     Tile {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             val color = primary
@@ -108,10 +110,18 @@ fun Controls(w: WatchModel, home: () -> Unit) {
         if (s.percent == null) Action(R.string.home, click = home)
         else if (s.commands && !enabled) {
             if (!s.busy && !w.link.known) Hint(tr(R.string.transfer_blocked))
-            else Action(R.string.allow_controls, !s.busy && !s.authorized) { confirm = true }
+            else if (!s.busy && !s.authorized) {
+                Toggle(tr(R.string.remember_controls), rememberGrant) {
+                    rememberGrant = it
+                    if (!it && w.remembered()) w.rememberControls(false)
+                }
+                Action(R.string.allow_controls) { confirm = true }
+            }
             Hint(tr(R.string.read_only))
         } else if (!s.commands) Hint(tr(R.string.not_ready))
         if (enabled) {
+            Toggle(tr(R.string.remember_controls), w.remembered(), w::rememberControls)
+            BackgroundSwitch(w)
             Action(R.string.find) { w.send(Protocol.command(97)) }
             Hint(tr(R.string.experimental))
         }
@@ -236,7 +246,10 @@ fun Controls(w: WatchModel, home: () -> Unit) {
         }
     }
     if (enabled)
-        Line(tr(R.string.allow_controls) + " · " + tr(R.string.off_label)) { w.disconnect() }
+        Line(tr(R.string.disable_controls)) {
+            w.rememberControls(false)
+            w.disconnect()
+        }
     if (s.selected != null) Line(tr(R.string.disconnect)) { w.disconnect() }
     if (w.saved != null) Line(tr(R.string.forget)) { w.disconnect(true) }
 }
@@ -272,6 +285,9 @@ fun Alerts(w: WatchModel) {
             Hint("${w.state.messageLimit} B")
             Toggle(tr(R.string.relay), w.state.forwarding, w::setForwarding)
         } else if (w.trusted()) Hint(tr(R.string.transfer_blocked))
+        if (w.remembered() && (w.state.forwarding || w.enabled("resumeRelay"))) {
+            Toggle(tr(R.string.resume_relay), w.enabled("resumeRelay")) { w.set("resumeRelay", it) }
+        }
         Hint(tr(R.string.access_warning))
         Hint(tr(R.string.only_selected))
         Line(tr(R.string.access)) {

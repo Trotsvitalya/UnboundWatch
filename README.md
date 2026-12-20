@@ -4,6 +4,8 @@
 
 **0.3.1 safety update** — An X20 restarted after weather and notification transfers. Keep both off if this happened to your watch. Each connection starts in read-only mode. Forwarding requires a compatible connection and a message size limit from the watch.
 
+**0.3.2** adds **Remember controls for this watch** and **Keep connected in background** in **Watch**. Open **Watch → Camera** and keep the preview open while pressing the shutter on the X20. Enable **Resume forwarding after reconnection** in **Alerts** if you want forwarding to resume automatically.
+
 UnboundWatch 0.3 is an independent Android companion for the Blackview X20. Bluetooth sync, charts and local history work without an account. Weather, watch face previews, update checks and Home Assistant are optional online tools.
 
 **Device status** — The previous build displayed battery and step readings on a physical X20 with `MOY-J602-2.0.0`. The new commands, timing, measurement units and first-time setup still need hardware testing.

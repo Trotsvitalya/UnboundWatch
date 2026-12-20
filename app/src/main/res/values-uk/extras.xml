@@ -2,7 +2,7 @@
     <string name="aod">Завжди активний екран</string>
     <string name="screen_time">Час до вимкнення екрана</string>
     <string name="photo_hint">Лише перегляд. Фото не надсилається на годинник.</string>
-    <string name="camera_hint">Сигнал із годинника відкриє камеру телефона. Підтвердьте знімок на телефоні.</string>
+    <string name="camera_hint">Відкрийте камеру тут і натисніть кнопку зйомки на годиннику. Залиште цей екран відкритим.</string>
     <string name="local">Локальні дані</string>
     <string name="provider">Джерело прогнозу</string>
     <string name="share_gps">Експорт маршруту (GPX)</string>
