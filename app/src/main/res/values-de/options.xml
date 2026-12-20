@@ -15,7 +15,6 @@
     <string name="route">GPS-Spaziergang</string>
     <string name="gps_hint">Lassen Sie diesen Bildschirm während der Aufzeichnung geöffnet. Beim Verlassen wird der Spaziergang gespeichert und GPS beendet.</string>
     <string name="minutes">Min</string>
-    <string name="photo">Fotovorschau</string>
     <string name="offline">Getrennt</string>
     <string name="search_apps">Apps suchen</string>
     <string name="stop_measure">Messung stoppen</string>

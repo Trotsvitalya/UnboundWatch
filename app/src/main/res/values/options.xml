@@ -15,7 +15,6 @@
     <string name="route">GPS walk</string>
     <string name="gps_hint">Keep this screen open to record. Leaving it saves the walk and stops GPS.</string>
     <string name="minutes">min</string>
-    <string name="photo">Photo preview</string>
     <string name="offline">No connection</string>
     <string name="search_apps">Search apps</string>
     <string name="stop_measure">Stop measurement</string>

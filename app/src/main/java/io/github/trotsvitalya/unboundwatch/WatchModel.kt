@@ -461,7 +461,7 @@ class WatchModel(private val app: Application) {
 
     fun diagnostics() =
         (listOf(
-                "UnboundWatch 0.3.13 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
+                "UnboundWatch 0.3.14 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
             ) +
                 state.info.filterKeys { it in listOf("2a26", "2a28") }.values +
                 state.services +
@@ -492,18 +492,21 @@ class WatchModel(private val app: Application) {
             ?: reported.firstOrNull()
     }
 
-    internal fun faceInstallBlock(): FaceInstallBlock? =
+    internal fun faceInstallBlock(file: FaceFile): FaceInstallBlock? =
         when {
             state.percent == null -> FaceInstallBlock.DISCONNECTED
             !trusted() -> FaceInstallBlock.CONTROLS
             reportedWatchFirmware()?.let(::catalogueFirmware) != x20SampleFirmware ->
                 FaceInstallBlock.FIRMWARE
             !link.modern || faceData == null -> FaceInstallBlock.LINK
+            file is X20PhotoPackage &&
+                faceChecksumOrder(reportedWatchFirmware(), state.info.values, link.profile) !=
+                    FaceChecksumOrder.BIG_ENDIAN -> FaceInstallBlock.PHOTO_PROFILE
             else -> null
         }
 
-    internal fun installFace(file: X20FacePackage, catalogueFaceId: Int? = null) {
-        if (faceInstallBlock() != null || state.busy || active != null || queue.isNotEmpty()) {
+    internal fun installFace(file: FaceFile, catalogueFaceId: Int? = null) {
+        if (faceInstallBlock(file) != null || state.busy || active != null || queue.isNotEmpty()) {
             notice = R.string.not_ready
             return
         }
@@ -588,15 +591,20 @@ class WatchModel(private val app: Application) {
             is FaceUpload.Step.End -> {
                 step.detail?.let { trace("Face transfer result · $it") }
                 val control = tx
-                if (control != null && step.stop != null && upload.started) {
-                    queue.add(
-                        Operation(
-                            control,
-                            step.stop,
-                            faceTraffic = true,
-                            written = { finishFace(step.result) },
+                val commands = listOfNotNull(step.stop, step.restoreLayout)
+                if (control != null && commands.isNotEmpty()) {
+                    commands.forEachIndexed { index, command ->
+                        queue.add(
+                            Operation(
+                                control,
+                                command,
+                                faceTraffic = true,
+                                written =
+                                    if (index == commands.lastIndex) ({ finishFace(step.result) })
+                                    else null,
+                            )
                         )
-                    )
+                    }
                 } else finishFace(step.result)
             }
         }
@@ -1174,7 +1182,7 @@ class WatchModel(private val app: Application) {
 
     private fun incoming(code: Int, data: ByteArray) {
         val upload = faceUpload
-        if (upload != null && code in listOf(0x29, 0x74, 0x84, 0xb4, 0xba)) {
+        if (upload != null && code in listOf(0x29, 0x39, 0x6e, 0x74, 0x84, 0xb4, 0xba)) {
             if (upload.phase == FaceUpload.Phase.END) return
             when {
                 code == 0xba && data.size >= 7 && data[0].u() == 0 -> {
@@ -1202,6 +1210,7 @@ class WatchModel(private val app: Application) {
                 code == 0xb4 && data.size >= 2 && data[0].u() == 2 ->
                     trace("Face install result · ${data[1].u()}")
                 code == 0x29 -> activeFace(data)?.let { trace("Face upload active slot · $it") }
+                code == 0x39 -> trace("Photo layout reply · ${data.size} B")
             }
             if (faceReplies.size >= 8) {
                 trace("Face reply queue exceeded · ${upload.phase.name}")

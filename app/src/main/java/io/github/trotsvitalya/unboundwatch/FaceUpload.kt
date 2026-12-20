@@ -5,12 +5,12 @@ internal enum class FaceInstallBlock {
     CONTROLS,
     FIRMWARE,
     LINK,
+    PHOTO_PROFILE,
 }
 
 // The file is kept unchanged. These checks cover the two scanline tables found in
 // the supplied X20 cache. They do not authenticate the publisher of a package.
-internal class X20FacePackage
-private constructor(private val source: ByteArray, val thumbnail: FaceHeader) {
+internal sealed class FaceFile(private val source: ByteArray) {
     val size
         get() = source.size
 
@@ -18,7 +18,10 @@ private constructor(private val source: ByteArray, val thumbnail: FaceHeader) {
 
     fun block(index: Int, blockSize: Int): ByteArray =
         source.copyOfRange(index * blockSize, minOf(size, (index + 1) * blockSize))
+}
 
+internal class X20FacePackage private constructor(source: ByteArray, val thumbnail: FaceHeader) :
+    FaceFile(source) {
     companion object {
         const val MAX_SIZE = 1_048_576
 
@@ -112,15 +115,17 @@ internal fun faceChecksumOrder(
 }
 
 internal class FaceUpload(
-    private val file: X20FacePackage,
+    private val file: FaceFile,
     private val checksumOrder: FaceChecksumOrder = FaceChecksumOrder.LITTLE_ENDIAN,
     catalogueFaceId: Int? = null,
 ) {
     enum class Phase {
+        PHOTO_LAYOUT,
         DEVICE,
         TEMPLATE,
         JIELI_TEMPLATE,
         BLOCK_SIZE,
+        PHOTO_PREPARE,
         RECEIVE,
         INSTALL,
         REGISTER,
@@ -155,10 +160,16 @@ internal class FaceUpload(
             val result: Result,
             val stop: ByteArray? = null,
             val detail: String? = null,
+            val restoreLayout: ByteArray? = null,
         ) : Step
     }
 
-    var phase = Phase.DEVICE
+    private val photo = file as? X20PhotoPackage
+    private val transferCode = if (photo != null) 0x6e else 0x74
+    private val targetSlot = if (photo != null) 1 else 8
+    private var originalPhotoSettings: ByteArray? = null
+    private var photoLayoutTouched = false
+    var phase = if (photo != null) Phase.PHOTO_LAYOUT else Phase.DEVICE
         private set
 
     var started = false
@@ -170,7 +181,6 @@ internal class FaceUpload(
     // The J6O configuration has seven built-in faces and one catalogue slot.
     private val catalogueId =
         catalogueFaceId?.takeIf { it > 0 && checksumOrder == FaceChecksumOrder.BIG_ENDIAN }
-    private val catalogueSlot = 8
     private var confirmedJieli = false
     private var matchedSlot = false
     private var matchedId = false
@@ -183,10 +193,19 @@ internal class FaceUpload(
     val canCancel
         get() = phase < Phase.INSTALL
 
-    fun start() = Step.Command(Protocol.command(0xba, 0))
+    fun start() =
+        Step.Command(if (photo != null) Protocol.command(0x39) else Protocol.command(0xba, 0))
 
     fun receive(code: Int, data: ByteArray): Step? {
         return when (phase) {
+            Phase.PHOTO_LAYOUT -> {
+                if (code != 0x39) return null
+                val info = PhotoLayoutReply.read(data)
+                if (info?.rawRgb565 != true) return end(Result.INCOMPATIBLE, "photo layout format")
+                originalPhotoSettings = info.settings
+                phase = Phase.BLOCK_SIZE
+                Step.Command(Protocol.command(0xba, 1))
+            }
             Phase.DEVICE -> {
                 if (code != 0xba) return null
                 when (data.firstOrNull()?.u()) {
@@ -223,8 +242,13 @@ internal class FaceUpload(
             Phase.BLOCK_SIZE -> {
                 if (code != 0xba || data.firstOrNull()?.u() != 1) return null
                 if (!setBlockSize(data.blockLength())) return end(Result.INCOMPATIBLE)
-                announceFile()
+                if (photo != null) {
+                    phase = Phase.PHOTO_PREPARE
+                    photoLayoutTouched = true
+                    Step.Command(Protocol.frame(0x38, photo.settings), followUpMs = 350)
+                } else announceFile()
             }
+            Phase.PHOTO_PREPARE -> null
             Phase.RECEIVE -> {
                 if (code == 0xba && data.size == 3 && data[0].u() == 1) {
                     val size = data.le16(1)
@@ -232,7 +256,7 @@ internal class FaceUpload(
                         return end(Result.FAILED, "block size changed from $blockSize to $size")
                     return null
                 }
-                if (code != 0x74) return null
+                if (code != transferCode) return null
                 if (data.size !in 2..4)
                     return end(Result.FAILED, "unexpected reply length ${data.size}")
                 val block = (data[0].u() shl 8) or data[1].u()
@@ -246,9 +270,11 @@ internal class FaceUpload(
                     if (actual != file.checksum) return end(Result.CHECKSUM_MISMATCH, detail)
                     phase = Phase.INSTALL
                     Step.Command(
-                        Protocol.command(0x74, 0, 0, 0, 0),
+                        Protocol.command(transferCode, 0, 0, 0, 0),
                         detail,
-                        followUpMs = if (confirmedJieli && catalogueId != null) 1000 else null,
+                        followUpMs =
+                            if (photo != null || (confirmedJieli && catalogueId != null)) 1000
+                            else null,
                     )
                 } else {
                     // The companion decodes only the first two bytes of a block request.
@@ -271,10 +297,15 @@ internal class FaceUpload(
 
     fun end(result: Result, detail: String? = null): Step.End {
         val stop =
-            if (started && phase == Phase.RECEIVE) Protocol.command(0x74, 255, 255, 255, 255)
+            if (started && phase == Phase.RECEIVE)
+                Protocol.command(transferCode, 255, 255, 255, 255)
             else null
+        val restore =
+            originalPhotoSettings
+                ?.takeIf { photoLayoutTouched && phase < Phase.INSTALL }
+                ?.let { Protocol.frame(0x38, it) }
         phase = Phase.END
-        return Step.End(result, stop, detail)
+        return Step.End(result, stop, detail, restore)
     }
 
     fun interrupted() =
@@ -284,35 +315,51 @@ internal class FaceUpload(
 
     fun afterControlWrite(code: Int): Step? =
         when {
+            phase == Phase.PHOTO_PREPARE && code == 0x38 -> announceFile()
+            phase == Phase.INSTALL && code == transferCode && photo != null -> activate()
             phase == Phase.INSTALL && code == 0x74 && confirmedJieli && catalogueId != null -> {
                 phase = Phase.REGISTER
                 Step.Command(Protocol.frame(0xb4, bytes(0x11) + catalogueId.le()), followUpMs = 350)
             }
             phase == Phase.REGISTER && code == 0xb4 -> {
-                phase = Phase.ACTIVATE
-                Step.Command(Protocol.command(0x19, catalogueSlot), followUpMs = 700)
+                activate()
             }
             phase == Phase.ACTIVATE && code == 0x19 -> {
                 phase = Phase.VERIFY
                 Step.Command(Protocol.command(0x29), followUpMs = 350)
             }
-            phase == Phase.VERIFY && code == 0x29 -> Step.Command(Protocol.command(0xb4, 0x10))
+            phase == Phase.VERIFY && code == 0x29 ->
+                Step.Command(
+                    if (photo != null) Protocol.command(0x39) else Protocol.command(0xb4, 0x10)
+                )
             else -> null
         }
 
+    private fun activate(): Step {
+        phase = Phase.ACTIVATE
+        return Step.Command(Protocol.command(0x19, targetSlot), followUpMs = 700)
+    }
+
     private fun receiveInstallation(code: Int, data: ByteArray): Step? {
-        if (code == 0xb4 && data.size >= 2 && data[0].u() == 2) {
+        if (photo == null && code == 0xb4 && data.size >= 2 && data[0].u() == 2) {
             val status = data[1].u()
             if (status != 0) return end(Result.DEVICE_REJECTED, "status $status")
             if (catalogueId == null || !confirmedJieli) return end(Result.INSTALLED)
         }
         if (phase != Phase.VERIFY) return null
-        if (code == 0x29) matchedSlot = activeFace(data) == catalogueSlot
-        if (code == 0xb4 && data.firstOrNull()?.u() == 0x10) {
+        if (code == 0x29) matchedSlot = activeFace(data) == targetSlot
+        if (photo != null && code == 0x39) {
+            val reply = PhotoLayoutReply.read(data)
+            matchedId = reply?.rawRgb565 == true && reply.settings.contentEquals(photo.settings)
+        } else if (photo == null && code == 0xb4 && data.firstOrNull()?.u() == 0x10) {
             matchedId = downloadedFaceId(data) == catalogueId
         }
         return if (matchedSlot && matchedId) {
-            end(Result.INSTALLED, "active slot $catalogueSlot · catalogue face $catalogueId")
+            end(
+                Result.INSTALLED,
+                if (photo != null) "active photo slot $targetSlot · layout verified"
+                else "active slot $targetSlot · catalogue face $catalogueId",
+            )
         } else null
     }
 
@@ -329,7 +376,7 @@ internal class FaceUpload(
         started = true
         return Step.Command(
             Protocol.command(
-                0x74,
+                transferCode,
                 file.size ushr 24,
                 file.size ushr 16,
                 file.size ushr 8,

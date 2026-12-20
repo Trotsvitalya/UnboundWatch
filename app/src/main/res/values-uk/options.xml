@@ -15,7 +15,6 @@
     <string name="route">Прогулянка GPS</string>
     <string name="gps_hint">Тримайте цей екран відкритим для запису. Вихід збереже прогулянку й зупинить GPS.</string>
     <string name="minutes">хв</string>
-    <string name="photo">Перегляд фото</string>
     <string name="offline">Немає з’єднання</string>
     <string name="search_apps">Пошук застосунків</string>
     <string name="stop_measure">Зупинити вимірювання</string>

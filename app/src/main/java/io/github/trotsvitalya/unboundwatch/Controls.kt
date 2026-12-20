@@ -155,6 +155,13 @@ fun Controls(w: WatchModel, home: () -> Unit) {
         FirmwareCheck(w)
     }
     Fold(tr(R.string.faces)) { WatchFaces(w, home) }
+    Fold(tr(R.string.watch_calls)) {
+        val context = LocalContext.current
+        Hint(tr(R.string.watch_calls_pair))
+        Line(tr(R.string.watch_calls_settings)) {
+            context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+        }
+    }
     if (enabled) {
         Fold(tr(R.string.screen)) {
             Text(tr(R.string.brightness))

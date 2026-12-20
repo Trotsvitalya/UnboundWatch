@@ -3,9 +3,7 @@ package io.github.trotsvitalya.unboundwatch
 import android.Manifest.permission
 import android.content.*
 import android.content.pm.PackageManager
-import android.graphics.BitmapFactory
 import android.location.*
-import android.net.Uri
 import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.*
@@ -165,58 +163,4 @@ fun GpsWalk(w: WatchModel) {
                     )
             }
     }
-}
-
-@Composable
-fun PhotoPreview() {
-    val c = LocalContext.current
-    var photo by remember { mutableStateOf<ImageBitmap?>(null) }
-    val scope = rememberCoroutineScope()
-    val pick =
-        rememberLauncherForActivityResult(GetContent()) { uri: Uri? ->
-            if (uri != null)
-                scope.launch {
-                    photo =
-                        withContext(Dispatchers.IO) {
-                            runCatching {
-                                    val opts =
-                                        BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                                    c.contentResolver.openInputStream(uri).use {
-                                        BitmapFactory.decodeStream(it, null, opts)
-                                    }
-                                    opts.inJustDecodeBounds = false
-                                    while (
-                                        max(opts.outWidth, opts.outHeight) /
-                                            opts.inSampleSize.coerceAtLeast(1) > 1024
-                                    ) opts.inSampleSize = opts.inSampleSize.coerceAtLeast(1) * 2
-                                    c.contentResolver
-                                        .openInputStream(uri)
-                                        .use { BitmapFactory.decodeStream(it, null, opts) }
-                                        ?.asImageBitmap()
-                                }
-                                .getOrNull()
-                        }
-                }
-        }
-    Line(tr(R.string.photo)) { pick.launch("image/*") }
-    photo?.let {
-        Box(
-            Modifier.size(190.dp).clip(androidx.compose.foundation.shape.CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Image(
-                it,
-                null,
-                Modifier.fillMaxSize(),
-                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-            )
-            Text(
-                LocalTime.now().withSecond(0).withNano(0).toString(),
-                Modifier.background(Color.Black.copy(.45f)).padding(4.dp),
-                fontSize = 30.sp,
-                color = Color.White,
-            )
-        }
-    }
-    Hint(tr(R.string.photo_hint))
 }

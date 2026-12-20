@@ -1,0 +1,22 @@
+<resources>
+    <string name="photo_builder">Photo face builder</string>
+    <string name="photo_face_choose">Choose photo</string>
+    <string name="photo_face_preview">Photo face preview</string>
+    <string name="photo_face_image_error">The selected photo could not be opened.</string>
+    <string name="photo_face_position">Clock position</string>
+    <string name="photo_face_top">Top</string>
+    <string name="photo_face_bottom">Bottom</string>
+    <string name="photo_face_color">Text color</string>
+    <string name="photo_face_above">Above the clock</string>
+    <string name="photo_face_below">Below the clock</string>
+    <string name="photo_face_none">None</string>
+    <string name="photo_face_date">Date</string>
+    <string name="photo_face_profile">Photo installation requires the supported X20 firmware and Bluetooth profile.</string>
+    <string name="photo_face_incompatible">The watch did not confirm the X20 photo format. No photo was sent.</string>
+    <string name="photo_face_confirm">Replace the photo in the X20’s editable watch face and activate it?</string>
+    <string name="photo_face_done">The watch confirmed the photo face and its layout.</string>
+    <string name="watch_calls">Bluetooth calls</string>
+    <string name="watch_calls_pair">Enable Phone call on the watch. Pair the X20 in Android Bluetooth settings and enable Phone calls for it. During a call, you can select the X20 as the audio output.</string>
+    <string name="watch_calls_settings">Open Bluetooth settings</string>
+    <string name="photo_face_install">Install photo face</string>
+</resources>

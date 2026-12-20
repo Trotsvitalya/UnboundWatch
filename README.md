@@ -28,6 +28,8 @@
 
 **0.3.13** shows measurements and sleep intervals directly on the selected chart marker. For the reported JieLi X20 revision, a catalogue install sends the selected face ID after the CRC check, activates the catalogue slot, and reads back both values.
 
+**0.3.14** adds a photo face builder in **Watch → Watch faces** with a round preview, clock color and position, and two optional fields. The supported X20 reports its photo format before the app sends the image. **Watch → Bluetooth calls** opens Android’s pairing settings.
+
 UnboundWatch 0.3 is an independent Android companion for the Blackview X20. Bluetooth sync, charts and local history work without an account. Weather, watch face previews, update checks and Home Assistant are optional online tools.
 
 **Device status** — The previous build displayed battery and step readings on a physical X20 with `MOY-J602-2.0.0`. The new commands, timing, measurement units and first-time setup still need hardware testing.

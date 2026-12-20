@@ -1,0 +1,22 @@
+<resources>
+    <string name="photo_builder">Конструктор фотоциферблатів</string>
+    <string name="photo_face_choose">Вибрати фото</string>
+    <string name="photo_face_preview">Попередній перегляд фотоциферблата</string>
+    <string name="photo_face_image_error">Не вдалося відкрити вибране фото.</string>
+    <string name="photo_face_position">Позиція часу</string>
+    <string name="photo_face_top">Угорі</string>
+    <string name="photo_face_bottom">Унизу</string>
+    <string name="photo_face_color">Колір тексту</string>
+    <string name="photo_face_above">Над часом</string>
+    <string name="photo_face_below">Під часом</string>
+    <string name="photo_face_none">Нічого</string>
+    <string name="photo_face_date">Дата</string>
+    <string name="photo_face_profile">Для встановлення фото потрібні сумісна прошивка X20 і відповідний профіль Bluetooth.</string>
+    <string name="photo_face_incompatible">Годинник не підтвердив формат фото для X20. Фото не передано.</string>
+    <string name="photo_face_confirm">Замінити фото у власному циферблаті X20 й активувати його?</string>
+    <string name="photo_face_done">Годинник підтвердив фотоциферблат і його макет.</string>
+    <string name="watch_calls">Дзвінки через Bluetooth</string>
+    <string name="watch_calls_pair">Увімкніть дзвінки в налаштуваннях годинника. Створіть пару з X20 у налаштуваннях Bluetooth Android і дозвольте дзвінки для нього. Під час дзвінка можна вибрати X20 для звуку.</string>
+    <string name="watch_calls_settings">Відкрити налаштування Bluetooth</string>
+    <string name="photo_face_install">Встановити фотоциферблат</string>
+</resources>

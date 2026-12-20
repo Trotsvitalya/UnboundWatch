@@ -28,6 +28,8 @@ W **0.3.12** można pobrać z zegarka do sześciu poprzednich nocy i wyświetli�
 
 W **0.3.13** pomiary i przedziały snu pojawiają się przy wybranym punkcie wykresu. W zgłoszonej wersji JieLi X20 aplikacja po sprawdzeniu CRC przesyła ID wybranej tarczy z katalogu, aktywuje jej pozycję i odczytuje obie wartości.
 
+W **0.3.14** dodano w **Zegarek → Tarcze** edytor z okrągłym podglądem, kolorem i położeniem godziny oraz dwoma opcjonalnymi polami. Przed przesłaniem zdjęcia aplikacja sprawdza format zgłoszony przez X20. **Zegarek → Połączenia Bluetooth** otwiera ustawienia parowania w Androidzie.
+
 UnboundWatch 0.3 to niezależna aplikacja na Androida do zegarka Blackview X20. Synchronizacja Bluetooth, wykresy i historia działają bez konta i internetu. Pogoda, katalog tarcz, sprawdzanie aktualizacji i Home Assistant wymagają sieci.
 
 **Test urządzenia** — poprzednia wersja odczytała baterię i kroki na X20 z oprogramowaniem `MOY-J602-2.0.0`. Nowe polecenia, jednostki i pierwsza konfiguracja wymagają sprawdzenia.

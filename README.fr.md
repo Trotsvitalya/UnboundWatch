@@ -28,6 +28,8 @@ La version **0.3.12** demande jusqu’à six nuits précédentes à la montre et
 
 La version **0.3.13** affiche les mesures et les intervalles de sommeil directement sur le repère sélectionné. Sur la révision JieLi du X20 signalée, l’installation depuis le catalogue envoie l’identifiant du cadran après le contrôle CRC, active son emplacement et relit les deux valeurs.
 
+La version **0.3.14** ajoute dans **Montre → Cadrans** un éditeur avec aperçu rond, couleur et position de l’heure et deux champs facultatifs. L’application vérifie le format indiqué par la X20 avant le transfert. **Montre → Appels Bluetooth** ouvre les paramètres d’association Android.
+
 UnboundWatch 0.3 est une application Android indépendante pour la Blackview X20. La synchronisation Bluetooth, les graphiques et l’historique fonctionnent hors ligne sans compte. La météo, le catalogue de cadrans, la recherche de mises à jour et Home Assistant utilisent le réseau.
 
 **Essai sur la montre** — La version précédente a affiché la batterie et les pas sur une X20 sous `MOY-J602-2.0.0`. Les nouvelles commandes, les unités et la configuration initiale restent à vérifier.

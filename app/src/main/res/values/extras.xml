@@ -1,7 +1,6 @@
 <resources>
     <string name="aod">Always-on display</string>
     <string name="screen_time">Screen timeout</string>
-    <string name="photo_hint">Preview only. No upload to watch.</string>
     <string name="camera_hint">Open the preview here and press the shutter on your watch. Leave this screen open.</string>
     <string name="local">Local data</string>
     <string name="provider">Forecast provider</string>

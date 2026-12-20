@@ -15,7 +15,6 @@
     <string name="route">Marche GPS</string>
     <string name="gps_hint">Gardez cet écran ouvert. Le quitter enregistre la marche et arrête le GPS.</string>
     <string name="minutes">min</string>
-    <string name="photo">Aperçu photo</string>
     <string name="offline">Déconnectée</string>
     <string name="search_apps">Rechercher une application</string>
     <string name="stop_measure">Arrêter la mesure</string>

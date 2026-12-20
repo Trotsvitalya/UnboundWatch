@@ -1,0 +1,22 @@
+<resources>
+    <string name="photo_builder">Foto-Zifferblatt erstellen</string>
+    <string name="photo_face_choose">Foto auswählen</string>
+    <string name="photo_face_preview">Vorschau des Foto-Zifferblatts</string>
+    <string name="photo_face_image_error">Das ausgewählte Foto konnte nicht geöffnet werden.</string>
+    <string name="photo_face_position">Position der Uhrzeit</string>
+    <string name="photo_face_top">Oben</string>
+    <string name="photo_face_bottom">Unten</string>
+    <string name="photo_face_color">Textfarbe</string>
+    <string name="photo_face_above">Über der Uhrzeit</string>
+    <string name="photo_face_below">Unter der Uhrzeit</string>
+    <string name="photo_face_none">Keine</string>
+    <string name="photo_face_date">Datum</string>
+    <string name="photo_face_profile">Für Foto-Zifferblätter sind eine unterstützte X20-Firmware und ein passendes Bluetooth-Profil erforderlich.</string>
+    <string name="photo_face_incompatible">Die Uhr hat das X20-Fotoformat nicht bestätigt. Das Foto wurde nicht übertragen.</string>
+    <string name="photo_face_confirm">Foto auf dem anpassbaren X20-Zifferblatt ersetzen und dieses aktivieren?</string>
+    <string name="photo_face_done">Die Uhr hat das Foto-Zifferblatt und das Layout bestätigt.</string>
+    <string name="watch_calls">Bluetooth-Anrufe</string>
+    <string name="watch_calls_pair">Aktiviere Anrufe auf der Uhr. Kopple die X20 in den Bluetooth-Einstellungen von Android und aktiviere dort Telefonanrufe. Im Anruf kannst du die X20 als Audiogerät auswählen.</string>
+    <string name="watch_calls_settings">Bluetooth-Einstellungen öffnen</string>
+    <string name="photo_face_install">Foto-Zifferblatt installieren</string>
+</resources>

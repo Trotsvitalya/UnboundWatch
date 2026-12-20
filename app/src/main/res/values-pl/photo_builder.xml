@@ -1,0 +1,22 @@
+<resources>
+    <string name="photo_builder">Kreator tarczy ze zdjęciem</string>
+    <string name="photo_face_choose">Wybierz zdjęcie</string>
+    <string name="photo_face_preview">Podgląd tarczy ze zdjęciem</string>
+    <string name="photo_face_image_error">Nie można otworzyć wybranego zdjęcia.</string>
+    <string name="photo_face_position">Położenie godziny</string>
+    <string name="photo_face_top">U góry</string>
+    <string name="photo_face_bottom">U dołu</string>
+    <string name="photo_face_color">Kolor tekstu</string>
+    <string name="photo_face_above">Nad godziną</string>
+    <string name="photo_face_below">Pod godziną</string>
+    <string name="photo_face_none">Brak</string>
+    <string name="photo_face_date">Data</string>
+    <string name="photo_face_profile">Instalacja wymaga obsługiwanego oprogramowania X20 i profilu Bluetooth.</string>
+    <string name="photo_face_incompatible">Zegarek nie potwierdził formatu zdjęć X20. Zdjęcie nie zostało wysłane.</string>
+    <string name="photo_face_confirm">Zastąpić zdjęcie w edytowalnej tarczy X20 i ją aktywować?</string>
+    <string name="photo_face_done">Zegarek potwierdził tarczę ze zdjęciem i jej układ.</string>
+    <string name="watch_calls">Połączenia Bluetooth</string>
+    <string name="watch_calls_pair">Włącz połączenia na zegarku. Sparuj X20 w ustawieniach Bluetooth w Androidzie i włącz dla niego połączenia. Podczas rozmowy możesz wybrać X20 jako wyjście audio.</string>
+    <string name="watch_calls_settings">Otwórz ustawienia Bluetooth</string>
+    <string name="photo_face_install">Zainstaluj tarczę ze zdjęciem</string>
+</resources>

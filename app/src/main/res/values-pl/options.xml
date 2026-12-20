@@ -15,7 +15,6 @@
     <string name="route">Spacer GPS</string>
     <string name="gps_hint">Podczas zapisu zostaw ten ekran otwarty. Wyjście zapisuje spacer i zatrzymuje GPS.</string>
     <string name="minutes">min</string>
-    <string name="photo">Podgląd zdjęcia</string>
     <string name="offline">Brak połączenia</string>
     <string name="search_apps">Szukaj aplikacji</string>
     <string name="stop_measure">Zatrzymaj pomiar</string>

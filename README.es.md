@@ -28,6 +28,8 @@ La versión **0.3.12** solicita al reloj hasta seis noches anteriores y muestra 
 
 La versión **0.3.13** muestra las mediciones y los intervalos de sueño en la marca seleccionada del gráfico. En la revisión JieLi del X20 registrada, la instalación desde el catálogo envía el ID de la esfera tras comprobar el CRC, activa su ranura y lee ambos valores.
 
+La versión **0.3.14** añade en **Reloj → Esferas** un editor con vista previa circular, color y posición de la hora y dos campos opcionales. La aplicación comprueba el formato indicado por el X20 antes de transferir la foto. **Reloj → Llamadas por Bluetooth** abre los ajustes de emparejamiento de Android.
+
 UnboundWatch 0.3 es una aplicación independiente para el Blackview X20. La sincronización Bluetooth, los gráficos y el historial funcionan sin cuenta ni conexión. El tiempo, el catálogo de esferas, las consultas de actualizaciones y Home Assistant requieren red.
 
 **Prueba física** — La versión anterior mostró batería y pasos en un X20 con `MOY-J602-2.0.0`. Falta comprobar los comandos nuevos, las unidades y la configuración inicial.

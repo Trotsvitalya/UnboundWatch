@@ -1,0 +1,22 @@
+<resources>
+    <string name="photo_builder">Créateur de cadrans photo</string>
+    <string name="photo_face_choose">Choisir une photo</string>
+    <string name="photo_face_preview">Aperçu du cadran photo</string>
+    <string name="photo_face_image_error">Impossible d’ouvrir la photo sélectionnée.</string>
+    <string name="photo_face_position">Position de l’heure</string>
+    <string name="photo_face_top">En haut</string>
+    <string name="photo_face_bottom">En bas</string>
+    <string name="photo_face_color">Couleur du texte</string>
+    <string name="photo_face_above">Au-dessus de l’heure</string>
+    <string name="photo_face_below">Au-dessous de l’heure</string>
+    <string name="photo_face_none">Aucun</string>
+    <string name="photo_face_date">Date</string>
+    <string name="photo_face_profile">L’installation requiert un micrologiciel X20 et un profil Bluetooth compatibles.</string>
+    <string name="photo_face_incompatible">La montre n’a pas confirmé le format photo du X20. La photo n’a pas été envoyée.</string>
+    <string name="photo_face_confirm">Remplacer la photo du cadran modifiable de la X20 et l’activer ?</string>
+    <string name="photo_face_done">La montre a confirmé le cadran photo et sa disposition.</string>
+    <string name="watch_calls">Appels Bluetooth</string>
+    <string name="watch_calls_pair">Activez les appels sur la montre. Associez la X20 dans les paramètres Bluetooth d’Android et autorisez les appels pour cet appareil. Pendant un appel, vous pouvez choisir la X20 comme sortie audio.</string>
+    <string name="watch_calls_settings">Ouvrir les paramètres Bluetooth</string>
+    <string name="photo_face_install">Installer le cadran photo</string>
+</resources>

@@ -1,0 +1,22 @@
+<resources>
+    <string name="photo_builder">Editor de esferas con foto</string>
+    <string name="photo_face_choose">Elegir foto</string>
+    <string name="photo_face_preview">Vista previa de la esfera con foto</string>
+    <string name="photo_face_image_error">No se pudo abrir la foto seleccionada.</string>
+    <string name="photo_face_position">Posición de la hora</string>
+    <string name="photo_face_top">Arriba</string>
+    <string name="photo_face_bottom">Abajo</string>
+    <string name="photo_face_color">Color del texto</string>
+    <string name="photo_face_above">Encima de la hora</string>
+    <string name="photo_face_below">Debajo de la hora</string>
+    <string name="photo_face_none">Ninguno</string>
+    <string name="photo_face_date">Fecha</string>
+    <string name="photo_face_profile">La instalación requiere firmware X20 y un perfil Bluetooth compatibles.</string>
+    <string name="photo_face_incompatible">El reloj no confirmó el formato de foto del X20. No se envió la foto.</string>
+    <string name="photo_face_confirm">¿Sustituir la foto de la esfera editable del X20 y activarla?</string>
+    <string name="photo_face_done">El reloj confirmó la esfera con foto y su diseño.</string>
+    <string name="watch_calls">Llamadas por Bluetooth</string>
+    <string name="watch_calls_pair">Activa las llamadas en el reloj. Empareja el X20 en los ajustes de Bluetooth de Android y habilita las llamadas para él. Durante la llamada, puedes seleccionar el X20 como salida de audio.</string>
+    <string name="watch_calls_settings">Abrir ajustes de Bluetooth</string>
+    <string name="photo_face_install">Instalar esfera con foto</string>
+</resources>

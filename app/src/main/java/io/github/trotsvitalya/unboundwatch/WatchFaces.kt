@@ -116,7 +116,7 @@ internal fun WatchFaces(w: WatchModel, home: () -> Unit) {
     } else Hint(tr(R.string.sync_hint))
     Fold(tr(R.string.catalogue)) { Catalogue(w, home) }
     Fold(tr(R.string.face_local)) { LocalFaceFiles(w, home) }
-    Fold(tr(R.string.photo)) { PhotoPreview() }
+    PhotoFaceBuilder(w, home)
 }
 
 @Composable
@@ -231,14 +231,14 @@ private fun inspectFace(input: InputStream): Pair<FaceHeader?, X20FacePackage?> 
 @Composable
 internal fun InstallFaceAction(
     w: WatchModel,
-    candidate: X20FacePackage,
+    candidate: FaceFile,
     home: () -> Unit,
     enabled: Boolean = true,
     catalogueFaceId: Int? = null,
 ) {
     var confirmInstall by remember(candidate) { mutableStateOf(false) }
     var confirmControls by remember { mutableStateOf(false) }
-    val block = w.faceInstallBlock()
+    val block = w.faceInstallBlock(candidate)
     Hint(tr(R.string.face_install_size, candidate.size))
     if (w.facePhase == null) {
         when (block) {
@@ -257,26 +257,39 @@ internal fun InstallFaceAction(
             FaceInstallBlock.FIRMWARE ->
                 Hint(tr(R.string.face_install_firmware, w.reportedWatchFirmware() ?: "—"))
             FaceInstallBlock.LINK -> Hint(tr(R.string.face_install_link))
+            FaceInstallBlock.PHOTO_PROFILE -> Hint(tr(R.string.photo_face_profile))
             null -> Unit
         }
-        Action(R.string.face_install, enabled && block == null && !w.state.busy) {
+        Action(
+            if (candidate is X20PhotoPackage) R.string.photo_face_install
+            else R.string.face_install,
+            enabled && block == null && !w.state.busy,
+        ) {
             confirmInstall = true
         }
     }
-    FaceTransferStatus(w)
+    FaceTransferStatus(w, candidate is X20PhotoPackage)
     if (confirmControls)
         Confirm(tr(R.string.experimental), { w.authorize(remember = true) }) {
             confirmControls = false
         }
     if (confirmInstall)
-        Confirm(tr(R.string.face_install_confirm), { w.installFace(candidate, catalogueFaceId) }) {
+        Confirm(
+            tr(
+                if (candidate is X20PhotoPackage) R.string.photo_face_confirm
+                else R.string.face_install_confirm
+            ),
+            { w.installFace(candidate, catalogueFaceId) },
+        ) {
             confirmInstall = false
         }
 }
 
 @Composable
-private fun FaceTransferStatus(w: WatchModel) {
+private fun FaceTransferStatus(w: WatchModel, photo: Boolean) {
     when (w.facePhase) {
+        FaceUpload.Phase.PHOTO_LAYOUT,
+        FaceUpload.Phase.PHOTO_PREPARE,
         FaceUpload.Phase.DEVICE,
         FaceUpload.Phase.TEMPLATE,
         FaceUpload.Phase.JIELI_TEMPLATE,
@@ -297,7 +310,8 @@ private fun FaceTransferStatus(w: WatchModel) {
     }
     val result =
         when (w.faceResult) {
-            FaceUpload.Result.INCOMPATIBLE -> R.string.face_install_incompatible
+            FaceUpload.Result.INCOMPATIBLE ->
+                if (photo) R.string.photo_face_incompatible else R.string.face_install_incompatible
             FaceUpload.Result.TOO_LARGE -> R.string.face_install_too_large
             FaceUpload.Result.PREFLIGHT_TIMEOUT -> R.string.face_install_preflight_timeout
             FaceUpload.Result.INCOMPLETE -> R.string.face_install_incomplete
@@ -305,7 +319,8 @@ private fun FaceTransferStatus(w: WatchModel) {
             FaceUpload.Result.DEVICE_REJECTED -> R.string.face_install_rejected
             FaceUpload.Result.FAILED -> R.string.face_install_failed
             FaceUpload.Result.CANCELLED -> R.string.face_install_cancelled
-            FaceUpload.Result.INSTALLED -> R.string.face_install_done
+            FaceUpload.Result.INSTALLED ->
+                if (photo) R.string.photo_face_done else R.string.face_install_done
             FaceUpload.Result.UNCONFIRMED -> R.string.face_install_unconfirmed
             null -> null
         }

@@ -1,7 +1,6 @@
 <resources>
     <string name="aod">Pantalla siempre activa</string>
     <string name="screen_time">Tiempo de pantalla</string>
-    <string name="photo_hint">Solo vista previa. Sin envío al reloj.</string>
     <string name="camera_hint">Abre aquí la vista previa y pulsa el disparador del reloj. Deja esta pantalla abierta.</string>
     <string name="local">Datos locales</string>
     <string name="provider">Proveedor meteorológico</string>
