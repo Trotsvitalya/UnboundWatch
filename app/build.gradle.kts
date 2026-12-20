@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.trotsvitalya.unboundwatch"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "0.3.3-dev"
+        versionCode = 6
+        versionName = "0.3.4-dev"
         resourceConfigurations += listOf("en", "uk", "de", "fr", "es", "pl")
     }
     bundle { language { enableSplit = false } }

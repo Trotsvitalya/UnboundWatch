@@ -1,0 +1,16 @@
+<resources>
+    <string name="face_list">Odczytaj zainstalowane tarcze</string>
+    <string name="face_active">Aktywna tarcza · Miejsce %1$d</string>
+    <string name="face_slot">Miejsce %1$d</string>
+    <string name="face_select_confirm">Włączyć tarczę z miejsca %1$d?</string>
+    <string name="face_no_slots">Zegarek nie zwrócił listy miejsc.</string>
+    <string name="face_confirmed">Zegarek potwierdził wybraną tarczę.</string>
+    <string name="face_unconfirmed">Zegarek nie potwierdził zmiany.</string>
+    <string name="face_local">Lokalne pliki tarcz</string>
+    <string name="face_local_hint">Otwórz własne podglądy lub sprawdź nagłówek pakietu na telefonie.</string>
+    <string name="face_import">Otwórz podglądy</string>
+    <string name="face_inspect">Sprawdź nagłówek BIN</string>
+    <string name="face_header_unknown">Nieznany nagłówek pakietu</string>
+    <string name="face_header_size">Wymiary w nagłówku · %1$d × %2$d</string>
+    <string name="face_templates">Szablony katalogu · %1$s</string>
+</resources>

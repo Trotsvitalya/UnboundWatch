@@ -137,28 +137,35 @@ private fun thumbnail(link: String): ImageBitmap? {
 @Composable
 fun Catalogue(w: WatchModel) {
     val scope = rememberCoroutineScope()
-    val templates = w.state.templates.joinToString(",")
-    var version by remember {
-        mutableStateOf(w.state.info.values.firstOrNull { it.startsWith("MOY-") }.orEmpty())
-    }
+    val reported = w.state.info.values.firstOrNull { it.startsWith("MOY-") }
+    val versionHint = reported ?: x20SampleFirmware
+    var version by remember(versionHint) { mutableStateOf(versionHint) }
+    val templates = catalogueTemplates(version, w.state.templates)
     var busy by remember { mutableStateOf(false) }
     var faces by remember { mutableStateOf<List<Pair<Int, ImageBitmap?>>?>(null) }
     Hint(tr(R.string.catalogue_tip))
+    if (templates.isNotEmpty()) Hint(tr(R.string.face_templates, templates.joinToString(", ")))
     OutlinedTextField(
         version,
         { version = it.trim().take(40) },
         label = { Text(tr(R.string.version)) },
     )
-    Action(R.string.catalogue, !busy && version.matches(Regex("MOY-[A-Za-z0-9]+-[0-9.]+"))) {
+    Action(
+        R.string.catalogue,
+        !busy && templates.isNotEmpty() && version.matches(Regex("MOY-[A-Za-z0-9]+-[0-9.]+")),
+    ) {
         val url =
-            "https://api.moyoung.com/faces/v3/list?lang=en&tpls=$templates&fv=$version&per_page=6&p=1&tested=yes&tag_id=0&ver="
+            "https://api-cdn.moyoung.com/faces/v3/list?lang=en&tpls=${templates.joinToString(",")}&fv=$version&per_page=6&p=1&tested=yes&tag_id=0&ver=&max_size=1048576"
         scope.launch {
             busy = true
+            faces = null
             faces =
                 runCatching {
                         withContext(Dispatchers.IO) {
-                            val result =
-                                JSONObject(web(url)).optJSONObject("data")?.optJSONArray("faces")
+                            val response = JSONObject(web(url))
+                            val code = response.optInt("code", -1)
+                            check(code == 0 || code == -4)
+                            val result = response.optJSONObject("data")?.optJSONArray("faces")
                             if (result == null) emptyList()
                             else
                                 List(minOf(6, result.length())) { i ->
@@ -170,8 +177,9 @@ fun Catalogue(w: WatchModel) {
                         }
                     }
                     .getOrElse {
+                        if (it is CancellationException) throw it
                         w.notice = R.string.io_error
-                        emptyList()
+                        null
                     }
             busy = false
         }

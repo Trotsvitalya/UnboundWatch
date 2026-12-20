@@ -81,7 +81,7 @@ object Protocol {
 
     fun faces(data: ByteArray): List<Int>? {
         if (data.size < 2 || data[0].u() != 1 || (data.size - 2) % 4 != 0) return null
-        return (2 until data.size step 4).map { data[it].u() }.distinct()
+        return (2 until data.size step 4).map { data[it].u() }.filter { it != 255 }.distinct()
     }
 
     fun workouts(data: ByteArray, zone: ZoneId = ZoneId.systemDefault()): List<Pair<Long, Int>> {

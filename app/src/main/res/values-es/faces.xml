@@ -1,0 +1,16 @@
+<resources>
+    <string name="face_list">Leer esferas instaladas</string>
+    <string name="face_active">Esfera activa · Ranura %1$d</string>
+    <string name="face_slot">Ranura %1$d</string>
+    <string name="face_select_confirm">¿Activar la esfera de la ranura %1$d?</string>
+    <string name="face_no_slots">El reloj no informó de las ranuras instaladas.</string>
+    <string name="face_confirmed">El reloj confirmó la esfera seleccionada.</string>
+    <string name="face_unconfirmed">El reloj no confirmó el cambio.</string>
+    <string name="face_local">Archivos locales de esferas</string>
+    <string name="face_local_hint">Abre tus imágenes de vista previa o inspecciona el encabezado de un paquete en el teléfono.</string>
+    <string name="face_import">Abrir imágenes de vista previa</string>
+    <string name="face_inspect">Inspeccionar encabezado BIN</string>
+    <string name="face_header_unknown">Encabezado de paquete desconocido</string>
+    <string name="face_header_size">Dimensiones del encabezado · %1$d × %2$d</string>
+    <string name="face_templates">Plantillas del catálogo · %1$s</string>
+</resources>

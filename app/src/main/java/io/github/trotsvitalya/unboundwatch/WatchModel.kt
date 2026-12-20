@@ -54,6 +54,7 @@ data class WatchState(
     val info: Map<String, String> = emptyMap(),
     val features: List<Int>? = null,
     val faces: List<Int>? = null,
+    val activeFace: Int? = null,
     val templates: List<Int> = emptyList(),
     val commands: Boolean = false,
     val subscribed: Boolean = false,
@@ -397,7 +398,7 @@ class WatchModel(private val app: Application) {
 
     fun diagnostics() =
         (listOf(
-                "UnboundWatch 0.3.3 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
+                "UnboundWatch 0.3.4 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
             ) +
                 state.info.filterKeys { it in listOf("2a26", "2a28") }.values +
                 state.services +
@@ -414,6 +415,23 @@ class WatchModel(private val app: Application) {
     }
 
     fun trusted() = state.authorized && state.commands && link.canWrite
+
+    fun readFaces(): Boolean {
+        if (!trusted() || state.busy) return false
+        state = state.copy(faces = null, activeFace = null)
+        return send(
+            Protocol.command(166, 1),
+            Protocol.command(41),
+            Protocol.command(132),
+            silent = true,
+        )
+    }
+
+    fun selectFace(slot: Int): Boolean {
+        if (!trusted() || state.busy || state.activeFace == slot) return false
+        val select = selectFaceCommand(slot, state.faces) ?: return false
+        return send(select, Protocol.command(41), silent = true)
+    }
 
     fun authorize(remember: Boolean, automatic: Boolean = false) {
         val ch = rx ?: return
@@ -838,7 +856,12 @@ class WatchModel(private val app: Application) {
             37 ->
                 state =
                     state.copy(features = data.map { it.u() }.filter { it in 1..127 }.distinct())
-            166 -> state = state.copy(faces = Protocol.faces(data))
+            41 -> activeFace(data)?.let { state = state.copy(activeFace = it) }
+            166 ->
+                Protocol.faces(data)?.let {
+                    state = state.copy(faces = it)
+                    trace("Watch face slots · ${it.joinToString(",")}")
+                }
             132 ->
                 if (data.size >= 2)
                     state = state.copy(templates = data.drop(2).map { it.u() }.distinct())

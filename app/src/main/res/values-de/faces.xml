@@ -1,0 +1,16 @@
+<resources>
+    <string name="face_list">Installierte Zifferblätter abfragen</string>
+    <string name="face_active">Aktives Zifferblatt · Platz %1$d</string>
+    <string name="face_slot">Platz %1$d</string>
+    <string name="face_select_confirm">Zifferblatt auf Platz %1$d aktivieren?</string>
+    <string name="face_no_slots">Die Uhr hat keine Plätze gemeldet.</string>
+    <string name="face_confirmed">Die Uhr hat die Auswahl bestätigt.</string>
+    <string name="face_unconfirmed">Die Uhr hat die Änderung nicht bestätigt.</string>
+    <string name="face_local">Lokale Zifferblattdateien</string>
+    <string name="face_local_hint">Öffnen Sie eigene Vorschaubilder oder sehen Sie sich den Paketkopf auf dem Telefon an.</string>
+    <string name="face_import">Vorschaubilder öffnen</string>
+    <string name="face_inspect">BIN-Kopf prüfen</string>
+    <string name="face_header_unknown">Paketkopf nicht erkannt</string>
+    <string name="face_header_size">Abmessungen im Kopf · %1$d × %2$d</string>
+    <string name="face_templates">Katalogvorlagen · %1$s</string>
+</resources>

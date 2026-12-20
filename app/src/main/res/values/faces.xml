@@ -1,0 +1,16 @@
+<resources>
+    <string name="face_list">Read installed watch faces</string>
+    <string name="face_active">Active face · Slot %1$d</string>
+    <string name="face_slot">Slot %1$d</string>
+    <string name="face_select_confirm">Activate the watch face in slot %1$d?</string>
+    <string name="face_no_slots">The watch did not report installed slots.</string>
+    <string name="face_confirmed">The watch confirmed the selected face.</string>
+    <string name="face_unconfirmed">The watch did not confirm the change.</string>
+    <string name="face_local">Local watch face files</string>
+    <string name="face_local_hint">Open your own preview images or inspect a package header on the phone.</string>
+    <string name="face_import">Open preview images</string>
+    <string name="face_inspect">Inspect BIN header</string>
+    <string name="face_header_unknown">Unrecognized package header</string>
+    <string name="face_header_size">Dimensions in header · %1$d × %2$d</string>
+    <string name="face_templates">Catalogue templates · %1$s</string>
+</resources>

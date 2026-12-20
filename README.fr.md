@@ -8,6 +8,8 @@ Dans la version **0.3.2**, l’onglet **Montre** permet de mémoriser l’autori
 
 Dans la version **0.3.3**, **Montre → Météo** propose un intervalle de 30, 60 ou 180 minutes. Les alertes disposent de règles par application et d’heures silencieuses. L’accueil affiche l’état de la connexion. L’appareil photo propose un retardateur de 3 ou 10 secondes. Les marches restent sur le téléphone et peuvent être exportées en GPX depuis **Santé**.
 
+Dans la version **0.3.4**, **Montre → Cadrans** permet de lire les emplacements installés et de vérifier le cadran actif après un changement. On peut aussi ouvrir des aperçus locaux et examiner les en-têtes BIN. Voir les [notes sur les cadrans X20](docs/watch-faces.md).
+
 UnboundWatch 0.3 est une application Android indépendante pour la Blackview X20. La synchronisation Bluetooth, les graphiques et l’historique fonctionnent hors ligne sans compte. La météo, le catalogue de cadrans, la recherche de mises à jour et Home Assistant utilisent le réseau.
 
 **Essai sur la montre** — La version précédente a affiché la batterie et les pas sur une X20 sous `MOY-J602-2.0.0`. Les nouvelles commandes, les unités et la configuration initiale restent à vérifier.

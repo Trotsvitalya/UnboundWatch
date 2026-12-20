@@ -8,6 +8,8 @@ W **0.3.2** karta **Zegarek** pozwala zapamiętać zgodę na sterowanie i utrzym
 
 W **0.3.3** karta **Zegarek → Pogoda** pozwala odświeżać prognozę co 30, 60 lub 180 minut. **Alerty** mają reguły dla poszczególnych aplikacji i godziny ciszy. Ekran główny pokazuje stan połączenia. Aparat ma samowyzwalacz na 3 lub 10 sekund. Trasy spacerów pozostają w telefonie i można je wyeksportować do GPX z karty **Zdrowie**.
 
+W **0.3.4** karta **Zegarek → Tarcze** pozwala odczytać zainstalowane tarcze i sprawdzić, która stała się aktywna. Na telefonie można również otworzyć podglądy i sprawdzić nagłówki BIN. Zobacz [notatki o tarczach X20](docs/watch-faces.md).
+
 UnboundWatch 0.3 to niezależna aplikacja na Androida do zegarka Blackview X20. Synchronizacja Bluetooth, wykresy i historia działają bez konta i internetu. Pogoda, katalog tarcz, sprawdzanie aktualizacji i Home Assistant wymagają sieci.
 
 **Test urządzenia** — poprzednia wersja odczytała baterię i kroki na X20 z oprogramowaniem `MOY-J602-2.0.0`. Nowe polecenia, jednostki i pierwsza konfiguracja wymagają sprawdzenia.

@@ -154,13 +154,8 @@ fun Controls(w: WatchModel, home: () -> Unit) {
         }
         FirmwareCheck(w)
     }
+    Fold(tr(R.string.faces)) { WatchFaces(w) }
     if (enabled) {
-        Fold(tr(R.string.faces)) {
-            Line(tr(R.string.refresh)) { w.send(Protocol.command(166, 1), Protocol.command(132)) }
-            s.faces?.forEach { id -> Line("№ $id") { w.send(Protocol.command(25, id)) } }
-            if (s.templates.isNotEmpty()) Catalogue(w)
-            PhotoPreview()
-        }
         Fold(tr(R.string.screen)) {
             Text(tr(R.string.brightness))
             Choices((1..5).map(Int::toString)) { w.send(Protocol.command(127, it + 1)) }

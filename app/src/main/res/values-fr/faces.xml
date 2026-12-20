@@ -1,0 +1,16 @@
+<resources>
+    <string name="face_list">Lire les cadrans installés</string>
+    <string name="face_active">Cadran actif · Emplacement %1$d</string>
+    <string name="face_slot">Emplacement %1$d</string>
+    <string name="face_select_confirm">Activer le cadran de l’emplacement %1$d ?</string>
+    <string name="face_no_slots">La montre n’a renvoyé aucun emplacement.</string>
+    <string name="face_confirmed">La montre a confirmé le cadran choisi.</string>
+    <string name="face_unconfirmed">La montre n’a pas confirmé le changement.</string>
+    <string name="face_local">Fichiers de cadran locaux</string>
+    <string name="face_local_hint">Ouvrez vos aperçus ou examinez l’en-tête d’un paquet sur le téléphone.</string>
+    <string name="face_import">Ouvrir des aperçus</string>
+    <string name="face_inspect">Examiner l’en-tête BIN</string>
+    <string name="face_header_unknown">En-tête de paquet non reconnu</string>
+    <string name="face_header_size">Dimensions dans l’en-tête · %1$d × %2$d</string>
+    <string name="face_templates">Modèles du catalogue · %1$s</string>
+</resources>

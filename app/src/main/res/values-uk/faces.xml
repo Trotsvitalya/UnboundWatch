@@ -1,0 +1,16 @@
+<resources>
+    <string name="face_list">Зчитати встановлені циферблати</string>
+    <string name="face_active">Активний циферблат · слот %1$d</string>
+    <string name="face_slot">Слот %1$d</string>
+    <string name="face_select_confirm">Увімкнути циферблат зі слота %1$d?</string>
+    <string name="face_no_slots">Годинник не повернув список слотів.</string>
+    <string name="face_confirmed">Годинник підтвердив вибір циферблата.</string>
+    <string name="face_unconfirmed">Годинник не підтвердив зміну.</string>
+    <string name="face_local">Локальні файли циферблатів</string>
+    <string name="face_local_hint">Відкрийте свої ескізи або перегляньте заголовок пакета на телефоні.</string>
+    <string name="face_import">Відкрити ескізи</string>
+    <string name="face_inspect">Перевірити заголовок BIN</string>
+    <string name="face_header_unknown">Заголовок пакета не розпізнано</string>
+    <string name="face_header_size">Розміри в заголовку · %1$d × %2$d</string>
+    <string name="face_templates">Шаблони каталогу · %1$s</string>
+</resources>

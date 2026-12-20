@@ -8,6 +8,8 @@
 
 **0.3.3** adds a 30, 60 or 180 minute weather schedule in **Watch → Weather**, per-app rules and quiet hours in **Alerts**, and connection details in **Home**. **Watch → Camera** has 3 and 10 second timers. **Health → Walk history** keeps completed routes on the phone and exports GPX.
 
+**0.3.4** adds readback for installed watch faces and a local preview gallery in **Watch → Watch faces**. The gallery can inspect a BIN header from an existing file. See the [X20 watch face notes](docs/watch-faces.md) for what the catalogue and cache reveal.
+
 UnboundWatch 0.3 is an independent Android companion for the Blackview X20. Bluetooth sync, charts and local history work without an account. Weather, watch face previews, update checks and Home Assistant are optional online tools.
 
 **Device status** — The previous build displayed battery and step readings on a physical X20 with `MOY-J602-2.0.0`. The new commands, timing, measurement units and first-time setup still need hardware testing.

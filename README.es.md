@@ -8,6 +8,8 @@ En **0.3.2**, desde **Reloj** puedes guardar el permiso de control y mantener la
 
 En **0.3.3**, **Reloj → Tiempo** permite actualizar cada 30, 60 o 180 minutos. **Avisos** ofrece reglas por aplicación y horas de silencio. **Inicio** muestra el estado de conexión. La cámara cuenta con temporizadores de 3 y 10 segundos. En **Salud** se guardan las rutas en el teléfono y se pueden exportar como GPX.
 
+En **0.3.4**, **Reloj → Esferas** permite leer las ranuras instaladas y comprobar qué esfera quedó activa. También puedes abrir imágenes locales e inspeccionar encabezados BIN. Consulta las [notas sobre las esferas del X20](docs/watch-faces.md).
+
 UnboundWatch 0.3 es una aplicación independiente para el Blackview X20. La sincronización Bluetooth, los gráficos y el historial funcionan sin cuenta ni conexión. El tiempo, el catálogo de esferas, las consultas de actualizaciones y Home Assistant requieren red.
 
 **Prueba física** — La versión anterior mostró batería y pasos en un X20 con `MOY-J602-2.0.0`. Falta comprobar los comandos nuevos, las unidades y la configuración inicial.
