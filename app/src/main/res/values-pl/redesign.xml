@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigate_back">Wstecz</string>
+    <string name="studio_title">Studio tarcz</string>
+    <string name="studio_install">Zainstaluj na X20</string>
+    <string name="studio_background">Tło</string>
+    <string name="studio_text">Tekst</string>
+    <string name="studio_alpine">Jezioro alpejskie</string>
+    <string name="steps_today">Kroki dzisiaj</string>
+    <string name="home_connection">Połączenie</string>
+    <string name="sleep_past_nights">Poprzednie noce</string>
+    <string name="sleep_minutes">%1$d min</string>
+    <string name="sleep_hours">%1$d godz.</string>
+</resources>

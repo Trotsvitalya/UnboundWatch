@@ -1,5 +1,6 @@
 package io.github.trotsvitalya.unboundwatch
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -9,6 +10,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
@@ -16,13 +18,24 @@ import kotlin.math.roundToInt
 internal data class ChartLabel(val title: String, val detail: String)
 
 @Composable
-internal fun ChartTooltip(label: ChartLabel, x: Float, y: Float, modifier: Modifier = Modifier) {
+internal fun ChartTooltip(
+    label: ChartLabel,
+    x: Float,
+    y: Float,
+    modifier: Modifier = Modifier,
+    accent: Color? = null,
+) {
     Layout(
         modifier = modifier.fillMaxSize(),
         content = {
             Surface(
-                color = MaterialTheme.colorScheme.inverseSurface,
-                contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                color =
+                    if (accent == null) MaterialTheme.colorScheme.inverseSurface
+                    else MaterialTheme.colorScheme.secondaryContainer,
+                contentColor =
+                    if (accent == null) MaterialTheme.colorScheme.inverseOnSurface
+                    else MaterialTheme.colorScheme.onSecondaryContainer,
+                border = accent?.let { BorderStroke(1.dp, it) },
                 shape = RoundedCornerShape(8.dp),
                 shadowElevation = 2.dp,
             ) {

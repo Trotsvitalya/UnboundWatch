@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigate_back">Назад</string>
+    <string name="studio_title">Конструктор</string>
+    <string name="studio_install">Встановити на X20</string>
+    <string name="studio_background">Фон</string>
+    <string name="studio_text">Текст</string>
+    <string name="studio_alpine">Альпійське озеро</string>
+    <string name="steps_today">Кроки сьогодні</string>
+    <string name="home_connection">З’єднання</string>
+    <string name="sleep_past_nights">Попередні ночі</string>
+    <string name="sleep_minutes">%1$d хв</string>
+    <string name="sleep_hours">%1$d год</string>
+</resources>

@@ -8,28 +8,39 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource as tr
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import java.time.LocalTime
@@ -44,23 +55,24 @@ private val photoColors =
     listOf(0xffffffff, 0xff111111, 0xffffcf69, 0xff77e5bf, 0xff78b8ff, 0xffff8c9f)
 
 @Composable
-internal fun PhotoFaceBuilder(w: WatchModel, home: () -> Unit) {
+internal fun PhotoFaceBuilder(w: WatchModel, modifier: Modifier, home: () -> Unit) {
     val context = LocalContext.current
     var uri by rememberSaveable { mutableStateOf<String?>(null) }
-    var preset by rememberSaveable { mutableStateOf(PhotoFacePreset.AURORA) }
-    var timeAtBottom by rememberSaveable { mutableStateOf(false) }
-    var above by rememberSaveable { mutableStateOf(PhotoFaceField.DATE) }
-    var below by rememberSaveable { mutableStateOf(PhotoFaceField.STEPS) }
+    var preset by rememberSaveable { mutableStateOf(PhotoFacePreset.ALPINE) }
+    var timeAtBottom by rememberSaveable { mutableStateOf(true) }
+    var above by rememberSaveable { mutableStateOf(PhotoFaceField.NONE) }
+    var below by rememberSaveable { mutableStateOf(PhotoFaceField.DATE) }
     var color by rememberSaveable { mutableIntStateOf(photoColors.first().toInt()) }
-    var accent by rememberSaveable { mutableIntStateOf(photoColors[2].toInt()) }
+    var accent by rememberSaveable { mutableIntStateOf(0xff77e7c3.toInt()) }
     var zoom by rememberSaveable { mutableFloatStateOf(1f) }
     var horizontal by rememberSaveable { mutableFloatStateOf(0f) }
     var vertical by rememberSaveable { mutableFloatStateOf(0f) }
     var turns by rememberSaveable { mutableIntStateOf(0) }
     var dim by rememberSaveable { mutableFloatStateOf(0f) }
-    var ring by rememberSaveable { mutableStateOf(false) }
+    var ring by rememberSaveable { mutableStateOf(true) }
     var frame by rememberSaveable { mutableIntStateOf(0) }
     var playing by rememberSaveable { mutableStateOf(false) }
+    var pane by rememberSaveable { mutableIntStateOf(0) }
     fun resetCrop() {
         zoom = 1f
         horizontal = 0f
@@ -72,32 +84,23 @@ internal fun PhotoFaceBuilder(w: WatchModel, home: () -> Unit) {
         rememberLauncherForActivityResult(OpenDocument()) { picked ->
             if (picked != null) {
                 uri = picked.toString()
+                pane = 0
                 frame = 0
                 playing = true
                 resetCrop()
             }
         }
 
-    Fold(tr(R.string.photo_builder)) {
+    Column(modifier) {
         val editing = w.facePhase == null
-        Line(tr(R.string.photo_face_choose), editing) { picker.launch(arrayOf("image/*")) }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            PhotoFacePreset.entries.forEach { choice ->
-                FilterChip(
-                    selected = uri == null && preset == choice,
-                    onClick = {
-                        preset = choice
-                        uri = null
-                        playing = false
-                        frame = 0
-                        resetCrop()
-                    },
-                    label = { Text(choice.label()) },
-                    enabled = editing,
-                )
-            }
+        val pick = { picker.launch(arrayOf("image/*")) }
+        val selectPreset: (PhotoFacePreset) -> Unit = {
+            preset = it
+            uri = null
+            playing = false
+            frame = 0
+            resetCrop()
         }
-
         val currentUri = uri
         var backdrop by remember(currentUri, preset) { mutableStateOf<FaceBackdrop?>(null) }
         var error by remember(currentUri, preset) { mutableIntStateOf(0) }
@@ -105,7 +108,7 @@ internal fun PhotoFaceBuilder(w: WatchModel, home: () -> Unit) {
             try {
                 backdrop =
                     withContext(Dispatchers.IO) {
-                        if (currentUri == null) presetFace(preset)
+                        if (currentUri == null) presetFace(preset, context.resources)
                         else readFaceBackdrop(context.contentResolver, Uri.parse(currentUri))
                     }
                 if (backdrop == null) error = R.string.photo_face_image_error
@@ -119,8 +122,12 @@ internal fun PhotoFaceBuilder(w: WatchModel, home: () -> Unit) {
         }
         val picture = backdrop
         if (picture == null) {
-            if (error == 0) LinearProgressIndicator() else Hint(tr(error))
-            return@Fold
+            if (error == 0) LinearProgressIndicator(Modifier.fillMaxWidth())
+            else {
+                Hint(tr(error))
+                StudioBackdrops(if (uri == null) preset else null, editing, pick, selectPreset)
+            }
+            return@Column
         }
 
         var visibleFrame by remember(picture) { mutableIntStateOf(frame) }
@@ -140,124 +147,172 @@ internal fun PhotoFaceBuilder(w: WatchModel, home: () -> Unit) {
         val crop = FaceCrop(zoom, horizontal, vertical, turns)
         val design = FaceDesign(crop, dim, ring, accent)
         val layout = PhotoFaceLayout(timeAtBottom, above, below, color)
-        PhotoFacePreview(picture, design, layout, { visibleFrame }, editing) { dx, dy, size ->
-            val moved = crop.move(dx, dy, picture.width, picture.height, size)
-            horizontal = moved.horizontal
-            vertical = moved.vertical
-        }
+        Column(
+            Modifier.weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            PhotoFacePreview(picture, design, layout, { visibleFrame }, editing) { dx, dy, size ->
+                val moved = crop.move(dx, dy, picture.width, picture.height, size)
+                horizontal = moved.horizontal
+                vertical = moved.vertical
+            }
 
-        if (picture.duration > 0) {
-            Hint(tr(R.string.photo_gif_hint))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = {
-                        if (playing) frame = visibleFrame
-                        playing = !playing
-                    },
-                    enabled = editing,
-                ) {
-                    Text(tr(if (playing) R.string.photo_gif_pause else R.string.photo_gif_play))
+            StudioTabs(pane) { next ->
+                if (next != 0 && moving) {
+                    frame = visibleFrame
+                    playing = false
                 }
-                if (moving) {
-                    TextButton(
-                        onClick = {
-                            frame = visibleFrame
-                            playing = false
+                pane = next
+            }
+            Tile {
+                when (pane) {
+                    0 -> {
+                        StudioBackdrops(
+                            if (uri == null) preset else null,
+                            editing,
+                            pick,
+                            selectPreset,
+                        )
+                        Text(tr(R.string.photo_dim, (dim * 100).toInt()))
+                        Slider(
+                            value = dim,
+                            onValueChange = { dim = it },
+                            valueRange = 0f..0.8f,
+                            enabled = editing,
+                            modifier =
+                                Modifier.semantics {
+                                    contentDescription =
+                                        context.getString(R.string.photo_dim, (dim * 100).toInt())
+                                },
+                        )
+                        if (picture.duration > 0) {
+                            Hint(tr(R.string.photo_gif_hint))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(
+                                    onClick = {
+                                        if (playing) frame = visibleFrame
+                                        playing = !playing
+                                    },
+                                    enabled = editing,
+                                ) {
+                                    Text(
+                                        tr(
+                                            if (playing) R.string.photo_gif_pause
+                                            else R.string.photo_gif_play
+                                        )
+                                    )
+                                }
+                                if (moving) {
+                                    TextButton(
+                                        onClick = {
+                                            frame = visibleFrame
+                                            playing = false
+                                        }
+                                    ) {
+                                        Text(tr(R.string.photo_gif_use_frame))
+                                    }
+                                }
+                            }
+                            if (!moving) {
+                                Slider(
+                                    value =
+                                        frame
+                                            .toFloat()
+                                            .coerceIn(0f, picture.duration.toFloat() - 1f),
+                                    onValueChange = { frame = it.toInt() },
+                                    valueRange =
+                                        0f..(picture.duration - 1).coerceAtLeast(1).toFloat(),
+                                    enabled = editing,
+                                    modifier =
+                                        Modifier.semantics {
+                                            contentDescription =
+                                                context.getString(R.string.photo_gif_frame)
+                                        },
+                                )
+                            }
                         }
-                    ) {
-                        Text(tr(R.string.photo_gif_use_frame))
+                    }
+                    1 -> {
+                        Hint(tr(R.string.photo_drag))
+                        Text(tr(R.string.photo_zoom, (zoom * 100).toInt()))
+                        Slider(
+                            value = zoom,
+                            onValueChange = {
+                                zoom = it
+                                val position =
+                                    crop
+                                        .copy(zoom = it)
+                                        .placement(picture.width, picture.height, 1f)
+                                horizontal = position.x
+                                vertical = position.y
+                            },
+                            valueRange = 1f..3f,
+                            enabled = editing,
+                            modifier =
+                                Modifier.semantics {
+                                    contentDescription =
+                                        context.getString(R.string.photo_zoom, (zoom * 100).toInt())
+                                },
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(
+                                onClick = {
+                                    turns = (turns + 1) % 4
+                                    horizontal = 0f
+                                    vertical = 0f
+                                },
+                                enabled = editing,
+                            ) {
+                                Text(tr(R.string.photo_rotate))
+                            }
+                            TextButton(onClick = ::resetCrop, enabled = editing) {
+                                Text(tr(R.string.photo_reset_crop))
+                            }
+                        }
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(tr(R.string.photo_ring), Modifier.weight(1f))
+                            Switch(ring, onCheckedChange = { ring = it }, enabled = editing)
+                        }
+                        if (ring)
+                            FaceColorControl(tr(R.string.photo_ring_color), accent, editing) {
+                                accent = it
+                            }
+                    }
+
+                    else -> {
+                        Text(tr(R.string.photo_face_position))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(R.string.photo_face_top, R.string.photo_face_bottom)
+                                .forEachIndexed { index, label ->
+                                    val bottom = index == 1
+                                    FilterChip(
+                                        selected = timeAtBottom == bottom,
+                                        onClick = { timeAtBottom = bottom },
+                                        label = { Text(tr(label)) },
+                                        enabled = editing,
+                                    )
+                                }
+                        }
+                        FaceColorControl(tr(R.string.photo_face_color), color, editing) {
+                            color = it
+                        }
+                        PhotoFieldControl(tr(R.string.photo_face_above), above, editing) {
+                            above = it
+                        }
+                        PhotoFieldControl(tr(R.string.photo_face_below), below, editing) {
+                            below = it
+                        }
                     }
                 }
             }
-            if (!moving) {
-                Slider(
-                    value = frame.toFloat().coerceIn(0f, picture.duration.toFloat() - 1f),
-                    onValueChange = { frame = it.toInt() },
-                    valueRange = 0f..(picture.duration - 1).coerceAtLeast(1).toFloat(),
-                    enabled = editing,
-                    modifier =
-                        Modifier.semantics {
-                            contentDescription = context.getString(R.string.photo_gif_frame)
-                        },
-                )
-            }
         }
-
-        Fold(tr(R.string.photo_composition)) {
-            Hint(tr(R.string.photo_drag))
-            Text(tr(R.string.photo_zoom, (zoom * 100).toInt()))
-            Slider(
-                value = zoom,
-                onValueChange = {
-                    zoom = it
-                    val position = crop.copy(zoom = it).placement(picture.width, picture.height, 1f)
-                    horizontal = position.x
-                    vertical = position.y
-                },
-                valueRange = 1f..3f,
-                enabled = editing,
-                modifier =
-                    Modifier.semantics {
-                        contentDescription =
-                            context.getString(R.string.photo_zoom, (zoom * 100).toInt())
-                    },
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = {
-                        turns = (turns + 1) % 4
-                        horizontal = 0f
-                        vertical = 0f
-                    },
-                    enabled = editing,
-                ) {
-                    Text(tr(R.string.photo_rotate))
-                }
-                TextButton(onClick = ::resetCrop, enabled = editing) {
-                    Text(tr(R.string.photo_reset_crop))
-                }
-            }
-            Text(tr(R.string.photo_dim, (dim * 100).toInt()))
-            Slider(
-                value = dim,
-                onValueChange = { dim = it },
-                valueRange = 0f..0.8f,
-                enabled = editing,
-                modifier =
-                    Modifier.semantics {
-                        contentDescription =
-                            context.getString(R.string.photo_dim, (dim * 100).toInt())
-                    },
-            )
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(tr(R.string.photo_ring), Modifier.weight(1f))
-                Switch(ring, onCheckedChange = { ring = it }, enabled = editing)
-            }
-            if (ring)
-                FaceColorControl(tr(R.string.photo_ring_color), accent, editing) { accent = it }
-        }
-
-        Text(tr(R.string.photo_face_position))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(R.string.photo_face_top, R.string.photo_face_bottom).forEachIndexed {
-                index,
-                label ->
-                val bottom = index == 1
-                FilterChip(
-                    selected = timeAtBottom == bottom,
-                    onClick = { timeAtBottom = bottom },
-                    label = { Text(tr(label)) },
-                    enabled = editing,
-                )
-            }
-        }
-        FaceColorControl(tr(R.string.photo_face_color), color, editing) { color = it }
-        PhotoFieldControl(tr(R.string.photo_face_above), above, editing) { above = it }
-        PhotoFieldControl(tr(R.string.photo_face_below), below, editing) { below = it }
 
         var prepared by
             remember(picture, design, layout, frame) { mutableStateOf<X20PhotoPackage?>(null) }
@@ -266,8 +321,115 @@ internal fun PhotoFaceBuilder(w: WatchModel, home: () -> Unit) {
             prepared =
                 withContext(Dispatchers.Default) { picture.facePackage(design, layout, frame) }
         }
-        prepared?.let { InstallFaceAction(w, it, home, enabled = !moving) }
-            ?: LinearProgressIndicator()
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            prepared?.let { InstallFaceAction(w, it, home, enabled = !moving, compact = true) }
+                ?: Action(R.string.studio_install, enabled = false) {}
+        }
+    }
+}
+
+@Composable
+private fun StudioTabs(selected: Int, choose: (Int) -> Unit) {
+    val labels =
+        listOf(R.string.studio_background, R.string.photo_composition, R.string.studio_text)
+    val colors = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(colors.surfaceVariant)
+            .padding(4.dp)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        labels.forEachIndexed { index, label ->
+            val active = index == selected
+            Box(
+                Modifier.weight(1f)
+                    .heightIn(min = 40.dp)
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(if (active) colors.primary else Color.Transparent)
+                    .selectable(active, role = Role.Tab) { choose(index) }
+                    .padding(horizontal = 4.dp, vertical = 7.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    tr(label),
+                    color = if (active) colors.onPrimary else colors.onSurface,
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StudioBackdrops(
+    selected: PhotoFacePreset?,
+    editing: Boolean,
+    choosePhoto: () -> Unit,
+    choosePreset: (PhotoFacePreset) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val add = tr(R.string.photo_face_choose)
+    val shape = RoundedCornerShape(10.dp)
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+        Box(
+            Modifier.size(52.dp)
+                .clip(shape)
+                .background(colors.surfaceVariant)
+                .selectable(
+                    selected == null,
+                    enabled = editing,
+                    role = Role.RadioButton,
+                    onClick = choosePhoto,
+                )
+                .semantics { contentDescription = add }
+                .border(
+                    1.dp,
+                    if (selected == null) colors.primary else colors.outlineVariant,
+                    shape,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Default.Add, null)
+        }
+        PhotoFacePreset.entries.forEach { preset ->
+            val label = preset.label()
+            val active = preset == selected
+            Box(
+                Modifier.size(52.dp)
+                    .clip(shape)
+                    .background(
+                        Brush.linearGradient(
+                            listOf(Color(preset.glow), Color(preset.base), Color(preset.accent))
+                        )
+                    )
+                    .selectable(active, enabled = editing, role = Role.RadioButton) {
+                        choosePreset(preset)
+                    }
+                    .semantics { contentDescription = label }
+                    .border(
+                        if (active) 2.dp else 1.dp,
+                        if (active) colors.primary else colors.outlineVariant,
+                        shape,
+                    )
+            ) {
+                if (preset == PhotoFacePreset.ALPINE) {
+                    Image(
+                        painterResource(R.drawable.dial_alpine),
+                        null,
+                        Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -333,6 +495,7 @@ private fun FaceColorControl(label: String, color: Int, enabled: Boolean, change
 private fun PhotoFacePreset.label() =
     tr(
         when (this) {
+            PhotoFacePreset.ALPINE -> R.string.studio_alpine
             PhotoFacePreset.AURORA -> R.string.photo_aurora
             PhotoFacePreset.ECLIPSE -> R.string.photo_eclipse
             PhotoFacePreset.DEEP_BLUE -> R.string.photo_deep_blue
@@ -415,7 +578,7 @@ private fun PhotoFacePreview(
     val textColor = Color(layout.color)
     val clock = if (android.text.format.DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm"
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(230.dp).clip(CircleShape)) {
+        Box(Modifier.size(262.dp).clip(CircleShape)) {
             Canvas(
                 Modifier.matchParentSize()
                     .semantics { contentDescription = description }

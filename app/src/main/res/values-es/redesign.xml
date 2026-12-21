@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigate_back">Atrás</string>
+    <string name="studio_title">Estudio de esferas</string>
+    <string name="studio_install">Instalar en el X20</string>
+    <string name="studio_background">Fondo</string>
+    <string name="studio_text">Texto</string>
+    <string name="studio_alpine">Lago alpino</string>
+    <string name="steps_today">Pasos de hoy</string>
+    <string name="home_connection">Conexión</string>
+    <string name="sleep_past_nights">Noches anteriores</string>
+    <string name="sleep_minutes">%1$d min</string>
+    <string name="sleep_hours">%1$d h</string>
+</resources>

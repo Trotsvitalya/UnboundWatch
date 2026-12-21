@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigate_back">Zurück</string>
+    <string name="studio_title">Zifferblattstudio</string>
+    <string name="studio_install">Auf X20 installieren</string>
+    <string name="studio_background">Hintergrund</string>
+    <string name="studio_text">Text</string>
+    <string name="studio_alpine">Alpensee</string>
+    <string name="steps_today">Schritte heute</string>
+    <string name="home_connection">Verbindung</string>
+    <string name="sleep_past_nights">Vergangene Nächte</string>
+    <string name="sleep_minutes">%1$d min</string>
+    <string name="sleep_hours">%1$d Std.</string>
+</resources>

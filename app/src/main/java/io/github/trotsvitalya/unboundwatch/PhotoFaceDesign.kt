@@ -1,6 +1,7 @@
 package io.github.trotsvitalya.unboundwatch
 
 import android.content.ContentResolver
+import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -15,6 +16,7 @@ import java.io.ByteArrayOutputStream
 import java.io.InputStream
 
 internal enum class PhotoFacePreset(val base: Int, val glow: Int, val accent: Int) {
+    ALPINE(0xff101b33.toInt(), 0xff627fa8.toInt(), 0xff77e7c3.toInt()),
     AURORA(0xff141833.toInt(), 0xff6941bf.toInt(), 0xff3ce2b5.toInt()),
     ECLIPSE(0xff19151a.toInt(), 0xffce503e.toInt(), 0xffffce7b.toInt()),
     DEEP_BLUE(0xff091d35.toInt(), 0xff2361a6.toInt(), 0xff75dcf5.toInt()),
@@ -96,7 +98,12 @@ internal sealed interface FaceBackdrop {
     }
 }
 
-internal fun presetFace(preset: PhotoFacePreset): FaceBackdrop {
+internal fun presetFace(preset: PhotoFacePreset, resources: Resources): FaceBackdrop {
+    if (preset == PhotoFacePreset.ALPINE) {
+        return FaceBackdrop.Still(
+            checkNotNull(BitmapFactory.decodeResource(resources, R.drawable.dial_alpine))
+        )
+    }
     val bitmap = Bitmap.createBitmap(photoFaceSize, photoFaceSize, Bitmap.Config.ARGB_8888)
     val side = photoFaceSize.toFloat()
     val canvas = Canvas(bitmap)

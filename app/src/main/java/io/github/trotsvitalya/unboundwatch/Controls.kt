@@ -66,7 +66,7 @@ private fun YesNo(w: WatchModel, label: Int, packet: (Int) -> ByteArray) {
 }
 
 @Composable
-fun Controls(w: WatchModel, home: () -> Unit) {
+fun Controls(w: WatchModel, home: () -> Unit, openStudio: () -> Unit) {
     val s = w.state
     w.revision
     val enabled = w.trusted()
@@ -154,7 +154,7 @@ fun Controls(w: WatchModel, home: () -> Unit) {
         }
         FirmwareCheck(w)
     }
-    Fold(tr(R.string.faces)) { WatchFaces(w, home) }
+    Fold(tr(R.string.faces)) { WatchFaces(w, home, openStudio) }
     Fold(tr(R.string.watch_calls)) {
         val context = LocalContext.current
         Hint(tr(R.string.watch_calls_pair))

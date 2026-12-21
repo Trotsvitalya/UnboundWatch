@@ -41,7 +41,9 @@ Open **Local watch face files** to browse up to 12 images or inspect a local BIN
 
 ## Building a photo face
 
-Open **Watch → Watch faces → Photo face builder**, choose a gallery image or a preset, and set the clock position and color. The two optional fields can show the date, sleep, heart rate or steps. Drag the background, adjust the zoom or rotate it by 90 degrees. Shading and the color ring are rendered into the image that the watch receives. The watch draws its own clock and live fields.
+Open **Watch → Watch faces → Photo face builder**. Choose a gallery image or a preset under **Background**. Under **Composition**, drag the background, adjust the zoom, rotate it by 90 degrees, or set a color ring. Under **Text**, set the clock position and color. The two optional fields can show the date, sleep, heart rate or steps. Shading and the color ring are rendered into the image that the watch receives. The watch draws its own clock and live fields. Tap **Install on X20** below the editor when the watch is ready.
+
+The [Alpine lake preset](../app/src/main/res/drawable-nodpi/dial_alpine.webp) was created for UnboundWatch with ImageGen. The prompt requested a photorealistic square photograph of a snow-dusted mountain reflected in a still lake at blue hour, with conifers, mauve clouds and evenly toned foreground water for the clock. It specified a circular crop and asked for an image with no text or frame.
 
 The X20 configuration saved by Iowofit identifies the first of seven built-in faces as editable. Its saved layout records a 466 × 466 background, a 280 × 280 thumbnail and the original RGB565 format. UnboundWatch requires a fresh `39` reply matching this format before changing the layout with `38`. It sends the cropped background and thumbnail as big-endian RGB565 over the `6E` photo transfer and acknowledges the file after the watch’s CRC matches. It then activates slot 1 and verifies the active slot and layout. If a transfer stops before checksum acknowledgement and the connection is still open, it restores the prior layout.
 

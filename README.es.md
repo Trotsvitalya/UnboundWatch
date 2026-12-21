@@ -30,6 +30,8 @@ La versión **0.3.13** muestra las mediciones y los intervalos de sueño en la m
 
 La versión **0.3.14** añade en **Reloj → Esferas** un editor con vista previa circular, color y posición de la hora y dos campos opcionales. La aplicación comprueba el formato indicado por el X20 antes de transferir la foto. **Reloj → Llamadas por Bluetooth** abre los ajustes de emparejamiento de Android.
 
+**0.3.16** incorpora un inicio en color grafito con el estado de conexión, la batería y una gráfica de pasos diarios. La pantalla de sueño permite elegir una noche y tocar sus fases. El estudio de esferas agrupa el fondo, la composición y el texto en pestañas y mantiene visible el botón de instalación en el X20.
+
 La versión **0.3.15** añade fondos predefinidos, encuadre con desplazamiento y zoom, giro de 90°, oscurecimiento, borde de color y colores personalizados. Selecciona un fotograma de la vista previa de un GIF para usarlo como fondo en el X20.
 
 UnboundWatch 0.3 es una aplicación independiente para el Blackview X20. La sincronización Bluetooth, los gráficos y el historial funcionan sin cuenta ni conexión. El tiempo, el catálogo de esferas, las consultas de actualizaciones y Home Assistant requieren red.

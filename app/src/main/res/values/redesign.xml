@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigate_back">Back</string>
+    <string name="studio_title">Watch face studio</string>
+    <string name="studio_install">Install on X20</string>
+    <string name="studio_background">Background</string>
+    <string name="studio_text">Text</string>
+    <string name="studio_alpine">Alpine lake</string>
+    <string name="steps_today">Steps today</string>
+    <string name="home_connection">Connection</string>
+    <string name="sleep_past_nights">Past nights</string>
+    <string name="sleep_minutes">%1$d min</string>
+    <string name="sleep_hours">%1$d h</string>
+</resources>

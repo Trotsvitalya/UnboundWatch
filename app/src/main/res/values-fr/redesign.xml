@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigate_back">Retour</string>
+    <string name="studio_title">Studio de cadrans</string>
+    <string name="studio_install">Installer sur la X20</string>
+    <string name="studio_background">Arrière-plan</string>
+    <string name="studio_text">Texte</string>
+    <string name="studio_alpine">Lac alpin</string>
+    <string name="steps_today">Pas aujourd’hui</string>
+    <string name="home_connection">Connexion</string>
+    <string name="sleep_past_nights">Nuits précédentes</string>
+    <string name="sleep_minutes">%1$d min</string>
+    <string name="sleep_hours">%1$d h</string>
+</resources>

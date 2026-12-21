@@ -61,7 +61,7 @@ internal data class FaceHeader(val width: Int, val height: Int) {
 }
 
 @Composable
-internal fun WatchFaces(w: WatchModel, home: () -> Unit) {
+internal fun WatchFaces(w: WatchModel, home: () -> Unit, openStudio: () -> Unit) {
     val state = w.state
     var choice by remember(state.selected) { mutableStateOf<Int?>(null) }
     var requested by remember(state.selected) { mutableIntStateOf(0) }
@@ -92,6 +92,7 @@ internal fun WatchFaces(w: WatchModel, home: () -> Unit) {
         }
     }
 
+    Action(R.string.photo_builder, click = openStudio)
     if (w.trusted()) {
         state.activeFace
             ?.takeUnless { state.faces?.contains(it) == true }
@@ -116,7 +117,6 @@ internal fun WatchFaces(w: WatchModel, home: () -> Unit) {
     } else Hint(tr(R.string.sync_hint))
     Fold(tr(R.string.catalogue)) { Catalogue(w, home) }
     Fold(tr(R.string.face_local)) { LocalFaceFiles(w, home) }
-    PhotoFaceBuilder(w, home)
 }
 
 @Composable
@@ -235,11 +235,12 @@ internal fun InstallFaceAction(
     home: () -> Unit,
     enabled: Boolean = true,
     catalogueFaceId: Int? = null,
+    compact: Boolean = false,
 ) {
     var confirmInstall by remember(candidate) { mutableStateOf(false) }
     var confirmControls by remember { mutableStateOf(false) }
     val block = w.faceInstallBlock(candidate)
-    Hint(tr(R.string.face_install_size, candidate.size))
+    if (!compact) Hint(tr(R.string.face_install_size, candidate.size))
     if (w.facePhase == null) {
         when (block) {
             FaceInstallBlock.DISCONNECTED -> {
@@ -261,7 +262,8 @@ internal fun InstallFaceAction(
             null -> Unit
         }
         Action(
-            if (candidate is X20PhotoPackage) R.string.photo_face_install
+            if (compact) R.string.studio_install
+            else if (candidate is X20PhotoPackage) R.string.photo_face_install
             else R.string.face_install,
             enabled && block == null && !w.state.busy,
         ) {

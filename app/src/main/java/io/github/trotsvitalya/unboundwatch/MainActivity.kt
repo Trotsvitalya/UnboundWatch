@@ -17,28 +17,42 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource as tr
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import java.util.Locale
 
-private val mint = Color(0xFF76E5C5)
-private val ink = Color(0xFF0C1118)
-private val panel = Color(0xFF19222E)
+private val mint = Color(0xFF77E7C3)
+private val ink = Color(0xFF101118)
+private val panel = Color(0xFF1B1C25)
+
+private enum class WatchPage(val tab: Int, val title: Int) {
+    SLEEP(1, R.string.sleep),
+    STUDIO(2, R.string.studio_title),
+}
 
 val languages =
     linkedMapOf(
@@ -89,7 +103,8 @@ class MainActivity : ComponentActivity() {
             val w = watch
             w.revision
             val mode = w.prefs.getInt("theme", 0)
-            val color = accents[w.prefs.getInt("accent", 0)]
+            val accent = w.prefs.getInt("accent", 0).coerceIn(accents.indices)
+            val color = accents[accent]
             val colors =
                 if (mode == 1)
                     lightColorScheme(
@@ -99,7 +114,7 @@ class MainActivity : ComponentActivity() {
                                 Color(0xFF255AAC),
                                 Color(0xFF7144A7),
                                 Color(0xFF95450B),
-                            )[w.prefs.getInt("accent", 0)],
+                            )[accent],
                         surface = Color(0xFFE7EEF3),
                         background = Color(0xFFF7FAFC),
                     )
@@ -107,11 +122,26 @@ class MainActivity : ComponentActivity() {
                     darkColorScheme(
                         primary = color,
                         onPrimary = ink,
-                        surface = if (mode == 2) Color(0xFF101214) else panel,
+                        surface = if (mode == 2) Color(0xFF101115) else panel,
+                        surfaceVariant = if (mode == 2) Color(0xFF1B1D24) else Color(0xFF242630),
                         background = if (mode == 2) Color.Black else ink,
-                        onSurface = Color.White,
-                        onBackground = Color.White,
+                        onSurface = Color(0xFFF6F5FA),
+                        onBackground = Color(0xFFF6F5FA),
+                        onSurfaceVariant = Color(0xFFC5C4D0),
+                        outline = Color(0xFF777785),
+                        outlineVariant = Color(0xFF30313D),
+                        secondary = Color(0xFFCEADFF),
+                        secondaryContainer = Color(0xFF30263F),
+                        onSecondaryContainer = Color(0xFFF0DBFF),
                     )
+            SideEffect {
+                window.statusBarColor = colors.background.toArgb()
+                window.navigationBarColor = colors.background.toArgb()
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = mode == 1
+                    isAppearanceLightNavigationBars = mode == 1
+                }
+            }
             MaterialTheme(colorScheme = colors) {
                 val host = remember { SnackbarHostState() }
                 val msg = w.notice
@@ -124,6 +154,21 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 var tab by rememberSaveable { mutableIntStateOf(0) }
+                var page by rememberSaveable { mutableStateOf<WatchPage?>(null) }
+                var returnTab by rememberSaveable { mutableIntStateOf(0) }
+                val screenState = rememberSaveableStateHolder()
+                fun navigate(index: Int) {
+                    tab = index
+                    page = null
+                }
+                fun open(destination: WatchPage) {
+                    returnTab = tab
+                    tab = destination.tab
+                    page = destination
+                }
+                fun back() {
+                    navigate(if (page != null) returnTab else 0)
+                }
                 val tabs =
                     listOf(
                         R.string.home,
@@ -132,99 +177,105 @@ class MainActivity : ComponentActivity() {
                         R.string.alerts,
                         R.string.more,
                     )
-                val icons =
-                    listOf(
-                        Icons.Default.Home,
-                        Icons.Default.Favorite,
-                        Icons.Default.Phone,
-                        Icons.Default.Notifications,
-                        Icons.Default.Settings,
-                    )
-                androidx.activity.compose.BackHandler(tab != 0) { tab = 0 }
+                androidx.activity.compose.BackHandler(tab != 0 || page != null) { back() }
                 Scaffold(
+                    containerColor = colors.background,
                     snackbarHost = { SnackbarHost(host) },
-                    bottomBar = {
-                        NavigationBar(containerColor = colors.background, tonalElevation = 0.dp) {
-                            tabs.forEachIndexed { i, id ->
-                                NavigationBarItem(
-                                    selected = tab == i,
-                                    onClick = { tab = i },
-                                    icon = { if (i == 2) WatchGlyph() else Icon(icons[i], null) },
-                                    label = {
-                                        Text(
-                                            tr(id),
-                                            maxLines = 1,
-                                            fontSize = 10.sp,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    },
-                                    colors =
-                                        NavigationBarItemDefaults.colors(
-                                            indicatorColor = colors.primary,
-                                            selectedIconColor = colors.onPrimary,
-                                        ),
-                                )
-                            }
-                        }
-                    },
+                    bottomBar = { WatchNavigation(tabs, tab, ::navigate) },
                 ) { padding ->
-                    key(tab) {
+                    val destination = page
+                    screenState.SaveableStateProvider(destination?.name ?: "tab-$tab") {
                         val scroll = rememberScrollState()
+                        val scrollModifier =
+                            if (destination == WatchPage.STUDIO) Modifier
+                            else Modifier.verticalScroll(scroll)
                         Column(
                             Modifier.fillMaxSize()
                                 .padding(padding)
-                                .verticalScroll(scroll)
+                                .then(scrollModifier)
                                 .padding(horizontal = 18.dp, vertical = 10.dp),
                             verticalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                if (tab == 0) WatchGlyph(colors.primary)
+                                if (destination != null) {
+                                    IconButton(
+                                        onClick = ::back,
+                                        modifier = Modifier.offset(x = (-8).dp),
+                                    ) {
+                                        Icon(
+                                            Icons.AutoMirrored.Filled.ArrowBack,
+                                            tr(R.string.navigate_back),
+                                        )
+                                    }
+                                }
                                 Text(
-                                    if (tab == 0) " UnboundWatch" else tr(tabs[tab]),
+                                    if (tab == 0) "UnboundWatch"
+                                    else tr(destination?.title ?: tabs[tab]),
                                     Modifier.weight(1f),
-                                    fontSize = if (tab == 0) 23.sp else 28.sp,
+                                    fontSize = 28.sp,
                                     fontWeight = FontWeight.Bold,
                                 )
                                 if (tab == 4) LanguagePicker(language, ::setLanguage)
-                                else if (w.state.percent != null)
+                                else if (tab == 0)
+                                    IconButton(onClick = { navigate(4) }) {
+                                        Icon(Icons.Outlined.Settings, tr(R.string.settings))
+                                    }
+                                else if (destination == null && w.state.percent != null)
                                     IconButton(onClick = w::refresh, enabled = !w.state.busy) {
                                         Icon(Icons.Default.Refresh, tr(R.string.sync))
                                     }
                             }
                             if (w.state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                            when (tab) {
-                                0 ->
-                                    Home(w, { request.launch(scanPermissions) }, { tab = it }) {
-                                        val intent =
-                                            when (w.state.message) {
-                                                R.string.bluetooth_off ->
-                                                    Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
-                                                R.string.location ->
-                                                    if (
-                                                        checkSelfPermission(
-                                                            scanPermissions.first()
-                                                        ) == PackageManager.PERMISSION_GRANTED
-                                                    )
-                                                        Intent(
-                                                            Settings.ACTION_LOCATION_SOURCE_SETTINGS
+                            when (destination) {
+                                WatchPage.SLEEP -> SleepScreen(w)
+                                WatchPage.STUDIO ->
+                                    PhotoFaceBuilder(w, Modifier.weight(1f)) { navigate(0) }
+                                null ->
+                                    when (tab) {
+                                        0 ->
+                                            Home(
+                                                w,
+                                                { request.launch(scanPermissions) },
+                                                ::navigate,
+                                                { open(WatchPage.SLEEP) },
+                                            ) {
+                                                val intent =
+                                                    when (w.state.message) {
+                                                        R.string.bluetooth_off ->
+                                                            Intent(
+                                                                Settings.ACTION_BLUETOOTH_SETTINGS
+                                                            )
+                                                        R.string.location ->
+                                                            if (
+                                                                checkSelfPermission(
+                                                                    scanPermissions.first()
+                                                                ) ==
+                                                                    PackageManager
+                                                                        .PERMISSION_GRANTED
+                                                            )
+                                                                Intent(
+                                                                    Settings
+                                                                        .ACTION_LOCATION_SOURCE_SETTINGS
+                                                                )
+                                                            else null
+                                                        else -> null
+                                                    }
+                                                startActivity(
+                                                    intent
+                                                        ?: Intent(
+                                                            Settings
+                                                                .ACTION_APPLICATION_DETAILS_SETTINGS,
+                                                            Uri.parse("package:$packageName"),
                                                         )
-                                                    else null
-                                                else -> null
-                                            }
-                                        startActivity(
-                                            intent
-                                                ?: Intent(
-                                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                                    Uri.parse("package:$packageName"),
                                                 )
-                                        )
+                                            }
+                                        1 -> Health(w) { open(WatchPage.SLEEP) }
+                                        2 -> Controls(w, { navigate(0) }) { open(WatchPage.STUDIO) }
+                                        3 -> Alerts(w)
+                                        4 -> Options(w)
                                     }
-                                1 -> Health(w)
-                                2 -> Controls(w) { tab = 0 }
-                                3 -> Alerts(w)
-                                4 -> Options(w)
                             }
-                            Spacer(Modifier.height(6.dp))
+                            if (destination != WatchPage.STUDIO) Spacer(Modifier.height(6.dp))
                         }
                     }
                 }
@@ -240,6 +291,63 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         if (!isChangingConfigurations) watch.leave()
         super.onStop()
+    }
+}
+
+@Composable
+private fun WatchNavigation(labels: List<Int>, selected: Int, navigate: (Int) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(color = colors.background) {
+        Column {
+            HorizontalDivider(color = colors.outlineVariant)
+            Row(
+                Modifier.fillMaxWidth().navigationBarsPadding().selectableGroup(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                labels.forEachIndexed { index, label ->
+                    val active = index == selected
+                    val tint = if (active) colors.primary else colors.onSurfaceVariant
+                    Column(
+                        Modifier.weight(1f)
+                            .selectable(active, role = Role.Tab) { navigate(index) }
+                            .heightIn(min = 60.dp)
+                            .padding(horizontal = 3.dp, vertical = 7.dp),
+                        verticalArrangement =
+                            Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        when (index) {
+                            0 -> Icon(Icons.Outlined.Home, null, tint = tint)
+                            1 -> Icon(Icons.Outlined.FavoriteBorder, null, tint = tint)
+                            2 -> WatchGlyph(tint)
+                            3 -> Icon(Icons.Outlined.Notifications, null, tint = tint)
+                            else ->
+                                Canvas(Modifier.size(24.dp)) {
+                                    for (x in listOf(.25f, .5f, .75f)) drawCircle(
+                                        tint,
+                                        1.7.dp.toPx(),
+                                        Offset(size.width * x, center.y),
+                                    )
+                                }
+                        }
+                        Text(
+                            tr(label),
+                            color = tint,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                        Box(
+                            Modifier.size(24.dp, 2.dp)
+                                .background(
+                                    if (active) colors.primary else Color.Transparent,
+                                    RoundedCornerShape(1.dp),
+                                )
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
