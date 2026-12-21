@@ -76,4 +76,6 @@
     <string name="send">Надіслати на годинник</string>
     <string name="history">Історія</string>
     <string name="sync_hint">Тестові функції вмикаються у вкладці «Годинник».</string>
+    <string name="chart_peak">Макс. %1$s</string>
+    <string name="chart_average">Сер. %1$s</string>
 </resources>

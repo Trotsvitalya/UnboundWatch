@@ -5,7 +5,7 @@
     <string name="local">Local data</string>
     <string name="provider">Forecast provider</string>
     <string name="share_gps">Export route (GPX)</string>
-    <string name="goal_hint">The ring uses your local goal.</string>
+    <string name="goal_hint">The step and calorie goals set the top of their charts.</string>
     <string name="gps_prompt">Allow precise location for this walk.</string>
     <string name="send_phone">Send</string>
     <string name="weather_hint">Only the city is sent to Open-Meteo for a forecast.</string>

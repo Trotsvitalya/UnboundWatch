@@ -5,7 +5,7 @@
     <string name="local">Lokale Daten</string>
     <string name="provider">Wetteranbieter</string>
     <string name="share_gps">Route exportieren (GPX)</string>
-    <string name="goal_hint">Der Ring zeigt dein lokales Ziel.</string>
+    <string name="goal_hint">Die Schritt- und Kalorienziele legen die Obergrenze ihrer Diagramme fest.</string>
     <string name="gps_prompt">Genauen Standort für den Spaziergang erlauben.</string>
     <string name="send_phone">Senden</string>
     <string name="weather_hint">Nur der Ort wird an Open-Meteo gesendet.</string>

@@ -5,7 +5,7 @@
     <string name="local">Datos locales</string>
     <string name="provider">Proveedor meteorológico</string>
     <string name="share_gps">Exportar ruta (GPX)</string>
-    <string name="goal_hint">El anillo usa la meta local.</string>
+    <string name="goal_hint">Las metas de pasos y calorías fijan el límite superior de sus gráficas.</string>
     <string name="gps_prompt">Activa la ubicación precisa.</string>
     <string name="send_phone">Enviar</string>
     <string name="weather_hint">Solo se envía la ciudad a Open-Meteo.</string>

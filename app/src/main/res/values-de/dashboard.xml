@@ -76,4 +76,6 @@
     <string name="send">An Uhr senden</string>
     <string name="history">Verlauf</string>
     <string name="sync_hint">Aktiviere Testfunktionen im Tab Uhr.</string>
+    <string name="chart_peak">Max. %1$s</string>
+    <string name="chart_average">Ø %1$s</string>
 </resources>

@@ -76,4 +76,6 @@
     <string name="send">Wyślij na zegarek</string>
     <string name="history">Historia</string>
     <string name="sync_hint">Włącz funkcje eksperymentalne na karcie Zegarek.</string>
+    <string name="chart_peak">Maks. %1$s</string>
+    <string name="chart_average">Śr. %1$s</string>
 </resources>

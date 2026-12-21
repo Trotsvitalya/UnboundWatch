@@ -5,7 +5,7 @@
     <string name="local">Données locales</string>
     <string name="provider">Fournisseur météo</string>
     <string name="share_gps">Exporter le parcours (GPX)</string>
-    <string name="goal_hint">L’anneau utilise votre objectif local.</string>
+    <string name="goal_hint">Les objectifs de pas et de calories fixent le haut de leurs graphiques.</string>
     <string name="gps_prompt">Autorisez la position précise pour la marche.</string>
     <string name="send_phone">Envoyer</string>
     <string name="weather_hint">Seule la ville est envoyée à Open-Meteo.</string>

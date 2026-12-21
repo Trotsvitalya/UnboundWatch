@@ -30,6 +30,8 @@ La version **0.3.13** affiche les mesures et les intervalles de sommeil directem
 
 La version **0.3.14** ajoute dans **Montre → Cadrans** un éditeur avec aperçu rond, couleur et position de l’heure et deux champs facultatifs. L’application vérifie le format indiqué par la X20 avant le transfert. **Montre → Appels Bluetooth** ouvre les paramètres d’association Android.
 
+**0.3.17** ajoute une échelle, le maximum et la moyenne aux graphiques de Santé. Les objectifs quotidiens de pas et de calories fixent le haut de leurs graphiques.
+
 **0.3.16** propose un accueil graphite avec l’état de la connexion, la batterie et un graphique des pas du jour. L’écran de sommeil permet de choisir une nuit et de toucher les phases sur le graphique. Le studio de cadrans regroupe le fond, la composition et le texte dans des onglets et garde le bouton d’installation sur la X20 en bas.
 
 La version **0.3.15** ajoute des fonds prédéfinis, le déplacement et le zoom, la rotation de 90°, l’assombrissement, une bordure colorée et des couleurs personnalisées. Sélectionnez une image dans l’aperçu d’un GIF pour l’utiliser comme fond sur la X20.

@@ -30,6 +30,8 @@ W **0.3.13** pomiary i przedziały snu pojawiają się przy wybranym punkcie wyk
 
 W **0.3.14** dodano w **Zegarek → Tarcze** edytor z okrągłym podglądem, kolorem i położeniem godziny oraz dwoma opcjonalnymi polami. Przed przesłaniem zdjęcia aplikacja sprawdza format zgłoszony przez X20. **Zegarek → Połączenia Bluetooth** otwiera ustawienia parowania w Androidzie.
 
+W **0.3.17** wykresy w sekcji Zdrowie pokazują skalę, maksimum i średnią. Dzienne cele kroków i kalorii wyznaczają górną granicę ich wykresów.
+
 W **0.3.16** grafitowy ekran główny pokazuje stan połączenia, baterię i wykres kroków z dnia. Na ekranie snu można wybrać noc i dotknąć fazy na wykresie. Studio tarcz rozdziela tło, kompozycję i tekst na karty, a przycisk instalacji na X20 jest dostępny na dole.
 
 W **0.3.15** kreator zyskał gotowe tła, przesuwanie i powiększanie, obrót o 90°, przyciemnienie, kolorowy pierścień i własne kolory. W podglądzie GIF można wybrać klatkę na tło zegarka X20.

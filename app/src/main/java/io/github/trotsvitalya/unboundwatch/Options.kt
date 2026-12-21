@@ -17,11 +17,13 @@ import androidx.activity.result.contract.ActivityResultContracts.*
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.*
@@ -29,6 +31,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource as tr
 import androidx.compose.ui.text.font.*
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
@@ -90,16 +93,32 @@ fun Options(w: WatchModel) {
         Pref(w, "above", R.string.arrange)
     }
     Fold(tr(R.string.target)) {
-        var goal by remember { mutableStateOf(p.getInt("goal", 10000).toString()) }
+        var goal by rememberSaveable {
+            mutableStateOf(p.getInt("goal", DEFAULT_STEP_GOAL).toString())
+        }
+        var calories by rememberSaveable {
+            mutableStateOf(p.getInt("calorieGoal", DEFAULT_CALORIE_GOAL).toString())
+        }
+        val digits = KeyboardOptions(keyboardType = KeyboardType.Number)
         OutlinedTextField(
             goal,
             { goal = it.filter(Char::isDigit).take(5) },
             label = { Text(tr(R.string.steps)) },
+            keyboardOptions = digits,
+            singleLine = true,
+        )
+        OutlinedTextField(
+            calories,
+            { calories = it.filter(Char::isDigit).take(5) },
+            label = { Text(tr(R.string.kcal)) },
+            keyboardOptions = digits,
+            singleLine = true,
         )
         Hint(tr(R.string.goal_hint))
         val value = goal.toIntOrNull() ?: 0
-        Action(R.string.goal_edit, value >= 100) {
-            p.edit().putInt("goal", value).apply()
+        val calorieGoal = calories.toIntOrNull() ?: 0
+        Action(R.string.goal_edit, value >= 100 && calorieGoal > 0) {
+            p.edit().putInt("goal", value).putInt("calorieGoal", calorieGoal).apply()
             w.revision++
             w.notice = R.string.done
         }
@@ -148,7 +167,7 @@ fun Options(w: WatchModel) {
             )
         }
     }
-    Hint("UnboundWatch · 0.3.1-dev")
+    Hint("UnboundWatch · 0.3.17-dev")
 }
 
 fun WatchModel.file(context: Context, uri: Uri, data: () -> String) {

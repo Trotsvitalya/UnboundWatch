@@ -5,7 +5,7 @@
     <string name="local">Dane lokalne</string>
     <string name="provider">Źródło prognozy</string>
     <string name="share_gps">Eksport trasy (GPX)</string>
-    <string name="goal_hint">Pierścień pokazuje postęp względem celu w telefonie.</string>
+    <string name="goal_hint">Cele kroków i kalorii wyznaczają górną granicę ich wykresów.</string>
     <string name="gps_prompt">Zezwól na dokładną lokalizację podczas spaceru.</string>
     <string name="send_phone">Wyślij</string>
     <string name="weather_hint">Do Open-Meteo wysyłana jest tylko nazwa miasta.</string>

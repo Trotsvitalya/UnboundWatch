@@ -30,6 +30,8 @@
 
 **0.3.14** adds a photo face builder in **Watch → Watch faces** with a round preview, clock color and position, and two optional fields. The supported X20 reports its photo format before the app sends the image. **Watch → Bluetooth calls** opens Android’s pairing settings.
 
+**0.3.17** labels Health charts with a value scale, the maximum and the average. Daily step and calorie goals set the top of their charts.
+
 **0.3.16** adds a graphite dashboard with connection status, battery and a daily step chart. Open a dedicated Sleep screen to explore past nights and tap sleep phases. The watch face studio groups background, composition and text settings and keeps the X20 install button within reach.
 
 **0.3.15** adds background presets, drag and zoom, quarter-turn rotation, shading, an accent ring and custom colors to the photo face builder. Preview a GIF and select a frame to install as the X20 background.

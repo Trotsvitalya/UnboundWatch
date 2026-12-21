@@ -19,14 +19,15 @@ import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource as tr
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import java.text.DateFormat
+import java.text.NumberFormat
 import java.time.*
 import java.util.Date
-import java.util.Locale
 import kotlin.math.*
 
 val primary: Color
@@ -183,7 +184,7 @@ fun Home(
         remember(w.history, today) { w.history.filter { it.kind == "steps" && it.day == today } }
     val steps = s.steps ?: points.lastOrNull()?.value
     val sleep = w.history.lastOrNull { it.kind == "sleep" && it.day == today }?.value
-    val goal = w.prefs.getInt("goal", 10000).coerceAtLeast(1)
+    val goal = w.prefs.getInt("goal", DEFAULT_STEP_GOAL).coerceAtLeast(1)
     val color = primary
     Tile(Modifier.clickable { navigate(2) }) {
         Row(
@@ -479,6 +480,7 @@ internal fun Chart(
     bars: Boolean = true,
     selectedIndex: Int? = null,
     selectedLabel: ChartLabel? = null,
+    scale: HealthChartScale? = null,
     select: ((Int) -> Unit)? = null,
 ) {
     val onSelect by rememberUpdatedState(select)
@@ -496,11 +498,17 @@ internal fun Chart(
     val bottom = if (bars) 0 else ((real.minOrNull() ?: 0) - 5).coerceAtLeast(0)
     val valueSpan = max(1, top - bottom)
     val selection = MaterialTheme.colorScheme.onSurface
+    val inset = if (scale == null) 4.dp else 8.dp
+    fun fraction(value: Int) =
+        scale?.fraction(value.toDouble()) ?: (value - bottom).toFloat() / valueSpan
     Box(Modifier.fillMaxWidth().height(height.dp).then(tap)) {
         Canvas(Modifier.matchParentSize()) {
+            val topY = inset.toPx()
+            val bottomY = size.height - topY
+            fun y(fraction: Float) = bottomY - (bottomY - topY) * fraction
             repeat(3) {
-                val y = size.height * it / 2
-                drawLine(color.copy(alpha = .15f), Offset(0f, y), Offset(size.width, y))
+                val tickY = y(it / 2f)
+                drawLine(color.copy(alpha = .18f), Offset(0f, tickY), Offset(size.width, tickY))
             }
             if (real.isEmpty()) return@Canvas
             val dx = size.width / values.size
@@ -514,17 +522,24 @@ internal fun Chart(
                     prev = null
                     return@forEachIndexed
                 }
-                val h = (size.height - 6.dp.toPx()).coerceAtLeast(0f) * (v - bottom) / valueSpan
-                val p = Offset((i + .5f) * dx, size.height - h - 2.dp.toPx())
+                val p = Offset((i + .5f) * dx, y(fraction(v)))
                 if (bars) {
                     val b = min(dx * .72f, 30.dp.toPx())
                     drawRoundRect(
                         if (i == selectedIndex) selection
                         else if (i == values.lastIndex) color else color.copy(alpha = .62f),
                         Offset(p.x - b / 2, p.y),
-                        Size(b, h + 1),
+                        Size(b, (bottomY - p.y).coerceAtLeast(1.dp.toPx())),
                         CornerRadius(4.dp.toPx()),
                     )
+                    if (scale != null && v > scale.top)
+                        drawLine(
+                            color,
+                            Offset(p.x - b / 2, topY),
+                            Offset(p.x + b / 2, topY),
+                            strokeWidth = 2.dp.toPx(),
+                            cap = StrokeCap.Round,
+                        )
                 } else {
                     prev?.let { drawLine(color, it, p, 2.dp.toPx()) }
                     if (i == selectedIndex) drawCircle(selection, 5.dp.toPx(), p)
@@ -532,11 +547,20 @@ internal fun Chart(
                     prev = p
                 }
             }
+            if (scale != null && scale.average <= scale.top) {
+                val averageY = y(scale.fraction(scale.average))
+                drawLine(
+                    color,
+                    Offset(0f, averageY),
+                    Offset(size.width, averageY),
+                    strokeWidth = 1.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())),
+                )
+            }
         }
         if (selectedIndex != null && selectedLabel != null) {
             val value = values[selectedIndex] ?: return@Box
-            val valueFraction = (value - bottom).toFloat() / valueSpan
-            val y = 1f - (valueFraction * (height - 6) + 2) / height
+            val y = (height - inset.value - (height - 2 * inset.value) * fraction(value)) / height
             ChartTooltip(selectedLabel, (selectedIndex + .5f) / values.size, y)
         }
     }
@@ -556,6 +580,7 @@ internal fun buckets(points: List<Point>, days: Int, today: LocalDate): List<Poi
 
 @Composable
 fun Health(w: WatchModel, openSleep: () -> Unit) {
+    w.revision
     var range by rememberSaveable { mutableIntStateOf(1) }
     var details by rememberSaveable { mutableStateOf<String?>(null) }
     Choices(
@@ -629,6 +654,12 @@ fun Health(w: WatchModel, openSleep: () -> Unit) {
                         else -> primary
                     }
                 val chart = remember(pts, days, now) { buckets(pts, days, now) }
+                val goal =
+                    when (key) {
+                        "steps" -> w.prefs.getInt("goal", DEFAULT_STEP_GOAL)
+                        "kcal" -> w.prefs.getInt("calorieGoal", DEFAULT_CALORIE_GOAL)
+                        else -> null
+                    }
                 var selectedAt by rememberSaveable(key, days) { mutableStateOf<Long?>(null) }
                 val selection =
                     chart.indexOfFirst { it != null && it.at == selectedAt }.takeIf { it >= 0 }
@@ -638,35 +669,17 @@ fun Health(w: WatchModel, openSleep: () -> Unit) {
                             ChartLabel(healthValue(key, it.value), timestamp(it.at))
                         }
                     }
-                Chart(
-                    chart.map { it?.value },
-                    color,
-                    bars = key !in listOf("pulse", "battery", "oxygen"),
+                HealthChart(
+                    kind = key,
+                    values = chart.map { it?.value },
+                    color = color,
+                    goal = goal,
+                    days = days,
+                    today = now,
                     selectedIndex = selection,
                     selectedLabel = marker,
                 ) { index ->
                     selectedAt = chart[index]?.at?.takeUnless { it == selectedAt }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    if (days == 1) {
-                        Hint("00:00")
-                        Hint("12:00")
-                        Hint("24:00")
-                    } else if (days == 7)
-                        repeat(7) {
-                            Hint(
-                                now.minusDays(6L - it)
-                                    .dayOfWeek
-                                    .getDisplayName(
-                                        java.time.format.TextStyle.SHORT,
-                                        Locale.getDefault(),
-                                    )
-                            )
-                        }
-                    else {
-                        Hint(now.minusDays(days - 1L).toString())
-                        Hint(now.toString())
-                    }
                 }
                 if (key == "battery")
                     estimateHours(w.history)?.let { Hint(tr(R.string.remaining) + " ≈ " + it) }
@@ -711,6 +724,90 @@ fun Health(w: WatchModel, openSleep: () -> Unit) {
     }
     GpsWalk(w)
     WalkHistory(w)
+}
+
+@Composable
+private fun HealthChart(
+    kind: String,
+    values: List<Int?>,
+    color: Color,
+    goal: Int?,
+    days: Int,
+    today: LocalDate,
+    selectedIndex: Int?,
+    selectedLabel: ChartLabel?,
+    select: (Int) -> Unit,
+) {
+    val bars = kind !in listOf("pulse", "battery", "oxygen")
+    val scale = remember(values, bars, goal) { healthChartScale(values, bars, goal) } ?: return
+    val locale = LocalConfiguration.current.locales[0]
+    val numbers = remember(locale) { NumberFormat.getNumberInstance(locale) }
+    val chartHeight = 105
+    val labelStyle = MaterialTheme.typography.labelSmall
+    val ticks = listOf(scale.top, scale.midpoint, scale.bottom).distinct()
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            Modifier.height(chartHeight.dp),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            ticks.forEach { value ->
+                val label =
+                    when (kind) {
+                        "sleep",
+                        "nap" -> duration(value)
+                        "m" -> numbers.format(value / 1000.0)
+                        "oxygen",
+                        "battery" -> "$value%"
+                        else -> numbers.format(value)
+                    }
+                Text(label, color = muted, style = labelStyle)
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Chart(
+                values,
+                color,
+                height = chartHeight,
+                bars = bars,
+                selectedIndex = selectedIndex,
+                selectedLabel = selectedLabel,
+                scale = scale,
+                select = select,
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                if (days == 7) {
+                    repeat(7) { index ->
+                        val weekday =
+                            today
+                                .minusDays(6L - index)
+                                .dayOfWeek
+                                .getDisplayName(java.time.format.TextStyle.SHORT, locale)
+                        Text(
+                            weekday,
+                            Modifier.weight(1f),
+                            color = muted,
+                            style = labelStyle,
+                            maxLines = 1,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                } else {
+                    val labels =
+                        if (days == 1) listOf("00:00", "12:00", "24:00")
+                        else listOf(today.minusDays(days - 1L).toString(), today.toString())
+                    labels.forEach { Text(it, color = muted, style = labelStyle) }
+                }
+            }
+        }
+    }
+    val maximum = healthValue(kind, scale.peak)
+    val average = healthValue(kind, scale.average.roundToInt())
+    Text(
+        tr(R.string.chart_peak, maximum) + "  ·  " + tr(R.string.chart_average, average),
+        color = muted,
+        style = MaterialTheme.typography.labelMedium,
+    )
 }
 
 @Composable

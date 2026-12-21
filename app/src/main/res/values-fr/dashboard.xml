@@ -76,4 +76,6 @@
     <string name="send">Envoyer à la montre</string>
     <string name="history">Historique</string>
     <string name="sync_hint">Activez les fonctions expérimentales dans Montre.</string>
+    <string name="chart_peak">Max. %1$s</string>
+    <string name="chart_average">Moy. %1$s</string>
 </resources>

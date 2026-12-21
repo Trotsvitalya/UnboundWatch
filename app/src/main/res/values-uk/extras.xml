@@ -5,7 +5,7 @@
     <string name="local">Локальні дані</string>
     <string name="provider">Джерело прогнозу</string>
     <string name="share_gps">Експорт маршруту (GPX)</string>
-    <string name="goal_hint">Кільце показує прогрес за ціллю на телефоні.</string>
+    <string name="goal_hint">Денні цілі для кроків і калорій задають верхню межу їхніх графіків.</string>
     <string name="gps_prompt">Дозвольте точну геолокацію для прогулянки.</string>
     <string name="send_phone">Надіслати</string>
     <string name="weather_hint">Для прогнозу в Open-Meteo передається лише місто.</string>

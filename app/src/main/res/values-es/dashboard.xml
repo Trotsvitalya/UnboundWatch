@@ -76,4 +76,6 @@
     <string name="send">Enviar al reloj</string>
     <string name="history">Historial</string>
     <string name="sync_hint">Activa las funciones experimentales en Reloj.</string>
+    <string name="chart_peak">Máx. %1$s</string>
+    <string name="chart_average">Media %1$s</string>
 </resources>
