@@ -58,6 +58,13 @@ internal data class FaceDesign(
     val accent: Int,
 )
 
+internal class X20FaceTemplate(val name: String, private val pixels: IntArray) {
+    fun backdrop(): FaceBackdrop =
+        FaceBackdrop.Still(
+            Bitmap.createBitmap(pixels, photoFaceSize, photoFaceSize, Bitmap.Config.ARGB_8888)
+        )
+}
+
 internal fun parseFaceColor(input: String): Int? =
     input
         .trim()

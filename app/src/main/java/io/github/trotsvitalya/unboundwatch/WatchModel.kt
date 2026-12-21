@@ -127,6 +127,9 @@ class WatchModel(private val app: Application) {
     internal var facePercent by mutableIntStateOf(0)
         private set
 
+    internal var faceCatalogue by mutableStateOf<CatalogueSession?>(null)
+    internal var faceTemplate by mutableStateOf<X20FaceTemplate?>(null)
+
     val prefs = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
     val db = Journal(app)
     val log = mutableStateListOf<String>()
@@ -461,7 +464,7 @@ class WatchModel(private val app: Application) {
 
     fun diagnostics() =
         (listOf(
-                "UnboundWatch 0.3.17 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
+                "UnboundWatch 0.3.18 • Android ${Build.VERSION.SDK_INT} • ${link.profileLabel} • MTU ${link.mtu} • capacity ${link.capacity}"
             ) +
                 state.info.filterKeys { it in listOf("2a26", "2a28") }.values +
                 state.services +

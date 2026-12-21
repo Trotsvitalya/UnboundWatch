@@ -38,4 +38,14 @@
     <string name="face_install_incomplete">El reloj dejó de solicitar bloques antes de recibir todo el archivo.</string>
     <string name="face_install_checksum">La suma de comprobación del reloj no coincide. Se detuvo la instalación.</string>
     <string name="face_install_rejected">El reloj recibió el archivo y rechazó la instalación.</string>
+    <string name="face_catalogue_loading">Cargando todas las categorías…</string>
+    <string name="face_catalogue_search">Buscar por nombre o ID</string>
+    <string name="face_catalogue_all">Todas</string>
+    <string name="face_catalogue_empty">No hay esferas que coincidan con la búsqueda.</string>
+    <string name="face_catalogue_results">Esferas · %1$d</string>
+    <string name="face_template_open">Abrir como plantilla</string>
+    <string name="face_template_local">BIN local</string>
+    <string name="face_template_note">El fondo procede del BIN. Ajusta el reloj y los campos en Texto.</string>
+    <string name="face_template_restore">Usar el fondo del BIN</string>
+    <string name="face_template_unsupported">No se pudo leer el fondo de este BIN.</string>
 </resources>

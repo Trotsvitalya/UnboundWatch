@@ -38,4 +38,14 @@
     <string name="face_install_incomplete">The watch stopped requesting blocks before the whole file was sent.</string>
     <string name="face_install_checksum">The watch reported a different file checksum. Installation stopped.</string>
     <string name="face_install_rejected">The watch received the file and declined to install the face.</string>
+    <string name="face_catalogue_loading">Loading all categories…</string>
+    <string name="face_catalogue_search">Search by name or ID</string>
+    <string name="face_catalogue_all">All</string>
+    <string name="face_catalogue_empty">No watch faces match your search.</string>
+    <string name="face_catalogue_results">Watch faces · %1$d</string>
+    <string name="face_template_open">Open as template</string>
+    <string name="face_template_local">Local BIN</string>
+    <string name="face_template_note">The BIN provides the background. Set the watch’s clock and fields under Text.</string>
+    <string name="face_template_restore">Use BIN background</string>
+    <string name="face_template_unsupported">UnboundWatch could not decode this BIN background.</string>
 </resources>

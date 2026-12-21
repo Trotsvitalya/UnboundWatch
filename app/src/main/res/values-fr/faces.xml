@@ -38,4 +38,14 @@
     <string name="face_install_incomplete">La montre a cessé de demander des blocs avant la fin du transfert.</string>
     <string name="face_install_checksum">La somme de contrôle de la montre diffère. L’installation a été arrêtée.</string>
     <string name="face_install_rejected">La montre a reçu le fichier et a refusé son installation.</string>
+    <string name="face_catalogue_loading">Chargement de toutes les catégories…</string>
+    <string name="face_catalogue_search">Rechercher par nom ou identifiant</string>
+    <string name="face_catalogue_all">Tous</string>
+    <string name="face_catalogue_empty">Aucun cadran ne correspond à la recherche.</string>
+    <string name="face_catalogue_results">Cadrans · %1$d</string>
+    <string name="face_template_open">Ouvrir comme modèle</string>
+    <string name="face_template_local">BIN local</string>
+    <string name="face_template_note">Le fond provient du BIN. Réglez l’heure et les champs dans Texte.</string>
+    <string name="face_template_restore">Utiliser le fond du BIN</string>
+    <string name="face_template_unsupported">Impossible de lire le fond de ce BIN.</string>
 </resources>

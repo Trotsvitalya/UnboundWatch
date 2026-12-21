@@ -20,8 +20,43 @@ internal sealed class FaceFile(private val source: ByteArray) {
         source.copyOfRange(index * blockSize, minOf(size, (index + 1) * blockSize))
 }
 
-internal class X20FacePackage private constructor(source: ByteArray, val thumbnail: FaceHeader) :
-    FaceFile(source) {
+internal class X20FacePackage
+private constructor(
+    private val source: ByteArray,
+    val thumbnail: FaceHeader,
+    private val backdropOffset: Int,
+) : FaceFile(source) {
+    fun backdropPixels(): IntArray? {
+        val pixels = IntArray(photoFaceSize * photoFaceSize)
+        // The previously validated row table gives an exact byte budget for every row.
+        for (row in 0 until photoFaceSize) {
+            val entry = source.le32(backdropOffset + row * 4)
+            var input = backdropOffset + (entry and 0x1fffff)
+            val end = input + (entry ushr 21)
+            var output = row * photoFaceSize
+            val rowEnd = output + photoFaceSize
+            while (input < end) {
+                val control = source[input++].u()
+                val count = control and 0x7f
+                val repeated = control >= 0x80
+                if (count == 0 || count > rowEnd - output) return null
+                if ((if (repeated) 3 else count * 3) > end - input) return null
+                if (repeated) {
+                    pixels.fill(source.dialPixel(input), output, output + count)
+                    input += 3
+                    output += count
+                } else {
+                    repeat(count) {
+                        pixels[output++] = source.dialPixel(input)
+                        input += 3
+                    }
+                }
+            }
+            if (output != rowEnd) return null
+        }
+        return pixels
+    }
+
     companion object {
         const val MAX_SIZE = 1_048_576
 
@@ -32,18 +67,18 @@ internal class X20FacePackage private constructor(source: ByteArray, val thumbna
             if (preview !in 12..data.size - 1120 || preview % 4 != 0) return null
             val previewEnd = scanlineEnd(data, preview, 280, data.size) ?: return null
             if (data.size - previewEnd !in 0..3) return null
-            val background =
-                (22..minOf(preview - 4, 4096)).any { at ->
-                    data.le16(at) == 466 &&
-                        data.le16(at + 2) == 466 &&
+            val descriptor =
+                (22..minOf(preview - 4, 4096)).firstOrNull { at ->
+                    data.le16(at) == photoFaceSize &&
+                        data.le16(at + 2) == photoFaceSize &&
                         data[at - 10].u() == 1 &&
                         data.le32(at - 8) == 0 &&
                         data.le32(at - 4).let { offset ->
-                            offset >= at + 4 && scanlineEnd(data, offset, 466, preview) != null
+                            offset >= at + 4 &&
+                                scanlineEnd(data, offset, photoFaceSize, preview) != null
                         }
-                }
-            if (!background) return null
-            return X20FacePackage(data.copyOf(), header)
+                } ?: return null
+            return X20FacePackage(data.copyOf(), header, data.le32(descriptor - 4))
         }
 
         private fun scanlineEnd(data: ByteArray, offset: Int, rows: Int, limit: Int): Int? {
@@ -59,6 +94,18 @@ internal class X20FacePackage private constructor(source: ByteArray, val thumbna
             return offset + next
         }
     }
+}
+
+// A scanline pixel is alpha followed by a big-endian RGB565 word.
+private fun ByteArray.dialPixel(at: Int): Int {
+    val color = (this[at + 1].u() shl 8) or this[at + 2].u()
+    val red = color ushr 11
+    val green = (color ushr 5) and 63
+    val blue = color and 31
+    return (this[at].u() shl 24) or
+        (((red shl 3) or (red ushr 2)) shl 16) or
+        (((green shl 2) or (green ushr 4)) shl 8) or
+        ((blue shl 3) or (blue ushr 2))
 }
 
 private fun ByteArray.le16(at: Int): Int = this[at].u() or (this[at + 1].u() shl 8)

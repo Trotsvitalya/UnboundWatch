@@ -50,6 +50,32 @@ class WatchFacesTest {
             faceCatalogueUrl(x20SampleFirmware, listOf(88), null)!!.endsWith("api_ver=0&func_ver=0")
         )
         assertFalse(url.contains("tag_id="))
+        val next = faceCategoryPageUrl(url, 7, 2)
+        assertTrue(next.contains("/faces/new/face-list?"))
+        assertTrue(next.contains("per_page=100&p=2&"))
+        assertTrue(next.endsWith("api_ver=4&func_ver=7&tag_id=7"))
+    }
+
+    @Test
+    fun catalogueSearchDeduplicatesAcrossCategoriesAndMatchesNamesOrIds() {
+        val green = CatalogueFace(627, "Gréen Time", "")
+        val alpine = CatalogueFace(39, "Alpine", "")
+        val session =
+            CatalogueSession(
+                x20SampleFirmware,
+                listOf(88),
+                true,
+                null,
+                listOf(
+                    FaceCategory(1, "New", listOf(green)),
+                    FaceCategory(7, "Classic", listOf(green, alpine)),
+                ),
+            )
+        assertEquals(listOf(green, alpine), session.matching(null, ""))
+        assertEquals(listOf(green), session.matching(null, "GREEN time"))
+        assertEquals(listOf(green), session.matching(null, "#627"))
+        assertEquals(listOf(alpine), session.matching(null, "39"))
+        assertTrue(session.matching(1, "alpine").isEmpty())
     }
 
     @Test

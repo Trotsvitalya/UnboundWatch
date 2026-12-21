@@ -2,6 +2,11 @@
 
 Release notes for the Android companion app. The 0.3 series consists of development builds.
 
+## 0.3.18
+
+- Browse every available X20 catalogue category and page. The All view deduplicates entries and supports searching by name or exact face ID.
+- Use a supported downloaded or local X20 BIN as a template in the studio. The editor extracts the full-size background and lets you set the X20’s clock, optional fields and composition before creating a photo face.
+
 ## 0.3.17
 
 - Added value scales, a dashed average line when it fits the chart, and peak and average summaries to Health charts.

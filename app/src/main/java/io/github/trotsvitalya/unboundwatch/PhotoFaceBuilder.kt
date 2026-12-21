@@ -55,13 +55,22 @@ private val photoColors =
     listOf(0xffffffff, 0xff111111, 0xffffcf69, 0xff77e5bf, 0xff78b8ff, 0xffff8c9f)
 
 @Composable
-internal fun PhotoFaceBuilder(w: WatchModel, modifier: Modifier, home: () -> Unit) {
+internal fun PhotoFaceBuilder(
+    w: WatchModel,
+    modifier: Modifier,
+    templateStudio: Boolean,
+    home: () -> Unit,
+) {
     val context = LocalContext.current
+    val template = w.faceTemplate.takeIf { templateStudio }
+    var usingTemplate by rememberSaveable { mutableStateOf(templateStudio) }
     var uri by rememberSaveable { mutableStateOf<String?>(null) }
     var preset by rememberSaveable { mutableStateOf(PhotoFacePreset.ALPINE) }
     var timeAtBottom by rememberSaveable { mutableStateOf(true) }
     var above by rememberSaveable { mutableStateOf(PhotoFaceField.NONE) }
-    var below by rememberSaveable { mutableStateOf(PhotoFaceField.DATE) }
+    var below by rememberSaveable {
+        mutableStateOf(if (templateStudio) PhotoFaceField.NONE else PhotoFaceField.DATE)
+    }
     var color by rememberSaveable { mutableIntStateOf(photoColors.first().toInt()) }
     var accent by rememberSaveable { mutableIntStateOf(0xff77e7c3.toInt()) }
     var zoom by rememberSaveable { mutableFloatStateOf(1f) }
@@ -69,7 +78,7 @@ internal fun PhotoFaceBuilder(w: WatchModel, modifier: Modifier, home: () -> Uni
     var vertical by rememberSaveable { mutableFloatStateOf(0f) }
     var turns by rememberSaveable { mutableIntStateOf(0) }
     var dim by rememberSaveable { mutableFloatStateOf(0f) }
-    var ring by rememberSaveable { mutableStateOf(true) }
+    var ring by rememberSaveable { mutableStateOf(!templateStudio) }
     var frame by rememberSaveable { mutableIntStateOf(0) }
     var playing by rememberSaveable { mutableStateOf(false) }
     var pane by rememberSaveable { mutableIntStateOf(0) }
@@ -83,6 +92,7 @@ internal fun PhotoFaceBuilder(w: WatchModel, modifier: Modifier, home: () -> Uni
     val picker =
         rememberLauncherForActivityResult(OpenDocument()) { picked ->
             if (picked != null) {
+                usingTemplate = false
                 uri = picked.toString()
                 pane = 0
                 frame = 0
@@ -95,6 +105,7 @@ internal fun PhotoFaceBuilder(w: WatchModel, modifier: Modifier, home: () -> Uni
         val editing = w.facePhase == null
         val pick = { picker.launch(arrayOf("image/*")) }
         val selectPreset: (PhotoFacePreset) -> Unit = {
+            usingTemplate = false
             preset = it
             uri = null
             playing = false
@@ -102,14 +113,22 @@ internal fun PhotoFaceBuilder(w: WatchModel, modifier: Modifier, home: () -> Uni
             resetCrop()
         }
         val currentUri = uri
-        var backdrop by remember(currentUri, preset) { mutableStateOf<FaceBackdrop?>(null) }
-        var error by remember(currentUri, preset) { mutableIntStateOf(0) }
-        LaunchedEffect(currentUri, preset) {
+        val sourcePreset = if (usingTemplate || currentUri != null) null else preset
+        var backdrop by
+            remember(currentUri, sourcePreset, usingTemplate) {
+                mutableStateOf<FaceBackdrop?>(null)
+            }
+        var error by remember(currentUri, sourcePreset, usingTemplate) { mutableIntStateOf(0) }
+        LaunchedEffect(currentUri, sourcePreset, usingTemplate) {
             try {
                 backdrop =
                     withContext(Dispatchers.IO) {
-                        if (currentUri == null) presetFace(preset, context.resources)
-                        else readFaceBackdrop(context.contentResolver, Uri.parse(currentUri))
+                        when {
+                            usingTemplate -> template?.backdrop()
+                            currentUri != null ->
+                                readFaceBackdrop(context.contentResolver, Uri.parse(currentUri))
+                            else -> presetFace(preset, context.resources)
+                        }
                     }
                 if (backdrop == null) error = R.string.photo_face_image_error
             } catch (e: CancellationException) {
@@ -125,7 +144,7 @@ internal fun PhotoFaceBuilder(w: WatchModel, modifier: Modifier, home: () -> Uni
             if (error == 0) LinearProgressIndicator(Modifier.fillMaxWidth())
             else {
                 Hint(tr(error))
-                StudioBackdrops(if (uri == null) preset else null, editing, pick, selectPreset)
+                StudioBackdrops(sourcePreset, editing, pick, selectPreset)
             }
             return@Column
         }
@@ -170,12 +189,19 @@ internal fun PhotoFaceBuilder(w: WatchModel, modifier: Modifier, home: () -> Uni
             Tile {
                 when (pane) {
                     0 -> {
-                        StudioBackdrops(
-                            if (uri == null) preset else null,
-                            editing,
-                            pick,
-                            selectPreset,
-                        )
+                        if (usingTemplate && template != null) {
+                            Text(template.name, style = MaterialTheme.typography.titleSmall)
+                            Hint(tr(R.string.face_template_note))
+                        } else if (template != null) {
+                            Line(tr(R.string.face_template_restore), editing) {
+                                usingTemplate = true
+                                uri = null
+                                playing = false
+                                frame = 0
+                                resetCrop()
+                            }
+                        }
+                        StudioBackdrops(sourcePreset, editing, pick, selectPreset)
                         Text(tr(R.string.photo_dim, (dim * 100).toInt()))
                         Slider(
                             value = dim,

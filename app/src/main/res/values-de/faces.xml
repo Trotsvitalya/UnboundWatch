@@ -38,4 +38,14 @@
     <string name="face_install_incomplete">Die Uhr hat vor dem vollständigen Empfang keine weiteren Blöcke angefordert.</string>
     <string name="face_install_checksum">Die Prüfsumme der Uhr stimmt nicht überein. Die Installation wurde beendet.</string>
     <string name="face_install_rejected">Die Uhr hat die Datei empfangen und die Installation abgelehnt.</string>
+    <string name="face_catalogue_loading">Alle Kategorien werden geladen…</string>
+    <string name="face_catalogue_search">Nach Name oder ID suchen</string>
+    <string name="face_catalogue_all">Alle</string>
+    <string name="face_catalogue_empty">Keine Zifferblätter gefunden.</string>
+    <string name="face_catalogue_results">Zifferblätter · %1$d</string>
+    <string name="face_template_open">Als Vorlage öffnen</string>
+    <string name="face_template_local">Lokale BIN-Datei</string>
+    <string name="face_template_note">Der Hintergrund stammt aus der BIN-Datei. Uhrzeit und Felder lassen sich unter „Text“ einstellen.</string>
+    <string name="face_template_restore">BIN-Hintergrund verwenden</string>
+    <string name="face_template_unsupported">Der Hintergrund dieser BIN-Datei konnte nicht gelesen werden.</string>
 </resources>

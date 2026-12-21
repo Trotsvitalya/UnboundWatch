@@ -41,6 +41,8 @@ Open **Local watch face files** to browse up to 12 images or inspect a local BIN
 
 ## Building a photo face
 
+From 0.3.18, open the MoYoung catalogue to browse all available X20 categories and search the combined list by name or exact face ID. After downloading a supported catalogue BIN or inspecting a local one, tap **Open as template**. The studio imports the 466 × 466 background from the package. Clock position, color and live fields use the X20 photo layout. The downloaded BIN remains available for regular installation.
+
 Open **Watch → Watch faces → Photo face builder**. Choose a gallery image or a preset under **Background**. Under **Composition**, drag the background, adjust the zoom, rotate it by 90 degrees, or set a color ring. Under **Text**, set the clock position and color. The two optional fields can show the date, sleep, heart rate or steps. Shading and the color ring are rendered into the image that the watch receives. The watch draws its own clock and live fields. Tap **Install on X20** below the editor when the watch is ready.
 
 The [Alpine lake preset](../app/src/main/res/drawable-nodpi/dial_alpine.webp) was created for UnboundWatch with ImageGen. The prompt requested a photorealistic square photograph of a snow-dusted mountain reflected in a still lake at blue hour, with conifers, mauve clouds and evenly toned foreground water for the clock. It specified a circular crop and asked for an image with no text or frame.

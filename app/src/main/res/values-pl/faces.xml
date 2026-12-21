@@ -38,4 +38,14 @@
     <string name="face_install_incomplete">Zegarek przestał żądać bloków przed zakończeniem przesyłania.</string>
     <string name="face_install_checksum">Suma kontrolna zegarka jest inna. Instalacja została przerwana.</string>
     <string name="face_install_rejected">Zegarek odebrał plik i odrzucił instalację tarczy.</string>
+    <string name="face_catalogue_loading">Wczytywanie wszystkich kategorii…</string>
+    <string name="face_catalogue_search">Szukaj według nazwy lub ID</string>
+    <string name="face_catalogue_all">Wszystkie</string>
+    <string name="face_catalogue_empty">Nie znaleziono pasujących tarcz.</string>
+    <string name="face_catalogue_results">Tarcze · %1$d</string>
+    <string name="face_template_open">Otwórz jako szablon</string>
+    <string name="face_template_local">Lokalny plik BIN</string>
+    <string name="face_template_note">Tło pochodzi z pliku BIN. Zegar i pola ustawisz na karcie Tekst.</string>
+    <string name="face_template_restore">Użyj tła z pliku BIN</string>
+    <string name="face_template_unsupported">Nie udało się odczytać tła z tego pliku BIN.</string>
 </resources>

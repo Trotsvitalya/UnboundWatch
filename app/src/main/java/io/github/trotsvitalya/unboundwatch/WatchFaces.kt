@@ -61,7 +61,7 @@ internal data class FaceHeader(val width: Int, val height: Int) {
 }
 
 @Composable
-internal fun WatchFaces(w: WatchModel, home: () -> Unit, openStudio: () -> Unit) {
+internal fun WatchFaces(w: WatchModel, home: () -> Unit, openStudio: (X20FaceTemplate?) -> Unit) {
     val state = w.state
     var choice by remember(state.selected) { mutableStateOf<Int?>(null) }
     var requested by remember(state.selected) { mutableIntStateOf(0) }
@@ -92,7 +92,7 @@ internal fun WatchFaces(w: WatchModel, home: () -> Unit, openStudio: () -> Unit)
         }
     }
 
-    Action(R.string.photo_builder, click = openStudio)
+    Action(R.string.photo_builder) { openStudio(null) }
     if (w.trusted()) {
         state.activeFace
             ?.takeUnless { state.faces?.contains(it) == true }
@@ -115,12 +115,16 @@ internal fun WatchFaces(w: WatchModel, home: () -> Unit, openStudio: () -> Unit)
         if (pendingSlot != null) LinearProgressIndicator()
         if (result != 0 && (result != R.string.face_no_slots || slots == null)) Hint(tr(result))
     } else Hint(tr(R.string.sync_hint))
-    Fold(tr(R.string.catalogue)) { Catalogue(w, home) }
-    Fold(tr(R.string.face_local)) { LocalFaceFiles(w, home) }
+    Fold(tr(R.string.catalogue)) { Catalogue(w, home, openStudio) }
+    Fold(tr(R.string.face_local)) { LocalFaceFiles(w, home, openStudio) }
 }
 
 @Composable
-private fun LocalFaceFiles(w: WatchModel, home: () -> Unit) {
+private fun LocalFaceFiles(
+    w: WatchModel,
+    home: () -> Unit,
+    openStudio: (X20FaceTemplate?) -> Unit,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var images by remember { mutableStateOf(emptyList<ImageBitmap>()) }
@@ -207,8 +211,44 @@ private fun LocalFaceFiles(w: WatchModel, home: () -> Unit) {
     Line(tr(R.string.face_inspect), !loading && w.facePhase == null) {
         packageFile.launch(arrayOf("*/*"))
     }
-    file?.let { candidate -> InstallFaceAction(w, candidate, home, !loading) }
+    file?.let { candidate ->
+        key(candidate) {
+            FaceTemplateAction(
+                candidate,
+                tr(R.string.face_template_local),
+                !loading && w.facePhase == null,
+                openStudio,
+            )
+        }
+        InstallFaceAction(w, candidate, home, !loading)
+    }
     if (loading) LinearProgressIndicator()
+}
+
+@Composable
+internal fun FaceTemplateAction(
+    candidate: X20FacePackage,
+    name: String,
+    enabled: Boolean,
+    openStudio: (X20FaceTemplate) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    var decoding by remember { mutableStateOf(false) }
+    var unsupported by remember { mutableStateOf(false) }
+    Line(tr(R.string.face_template_open), enabled && !decoding && !unsupported) {
+        decoding = true
+        scope.launch {
+            try {
+                val pixels = withContext(Dispatchers.Default) { candidate.backdropPixels() }
+                if (pixels == null) unsupported = true
+                else openStudio(X20FaceTemplate(name, pixels))
+            } finally {
+                decoding = false
+            }
+        }
+    }
+    if (decoding) LinearProgressIndicator(Modifier.fillMaxWidth())
+    if (unsupported) Hint(tr(R.string.face_template_unsupported))
 }
 
 internal fun readFaceBytes(input: InputStream): ByteArray {

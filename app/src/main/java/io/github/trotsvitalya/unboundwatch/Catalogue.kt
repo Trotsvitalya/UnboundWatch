@@ -1,26 +1,40 @@
 package io.github.trotsvitalya.unboundwatch
 
 import android.graphics.BitmapFactory
+import android.util.LruCache
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource as tr
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.net.URL
+import java.text.Normalizer
 import java.util.Locale
 import javax.net.ssl.HttpsURLConnection
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import org.json.JSONArray
 import org.json.JSONObject
 
 private const val catalogueBase = "https://api-cdn.moyoung.com/faces"
+private const val cataloguePageSize = 100
+private const val cataloguePageLimit = 25
 
 private fun validCatalogueFirmware(raw: String): String? =
     catalogueFirmware(raw).takeIf { it.matches(Regex("MOY-[A-Z0-9]+-[0-9]+(\\.[0-9]+)*")) }
@@ -76,15 +90,29 @@ private fun thumbnail(link: String): ImageBitmap? {
         val opt = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(data, 0, data.size, opt)
         if (opt.outWidth !in 1..1024 || opt.outHeight !in 1..1024) return null
-        return BitmapFactory.decodeByteArray(data, 0, data.size)?.asImageBitmap()
+        opt.inJustDecodeBounds = false
+        opt.inSampleSize = 1
+        while (maxOf(opt.outWidth, opt.outHeight) / opt.inSampleSize > 256) opt.inSampleSize *= 2
+        return BitmapFactory.decodeByteArray(data, 0, data.size, opt)?.asImageBitmap()
     } finally {
         c.disconnect()
     }
 }
 
-private data class CatalogueFace(val id: Int, val name: String, val preview: String)
+internal data class CatalogueFace(val id: Int, val name: String, val preview: String) {
+    val label: String
+        get() = name.ifBlank { "#$id" }
 
-private data class FaceCategory(val name: String, val faces: List<CatalogueFace>)
+    val searchableName: String = searchText(name)
+}
+
+internal data class FaceCategory(val id: Int, val name: String, val faces: List<CatalogueFace>)
+
+private val accentMarks = Regex("\\p{M}+")
+private val querySpaces = Regex("\\s+")
+
+private fun searchText(value: String): String =
+    Normalizer.normalize(value.lowercase(Locale.ROOT), Normalizer.Form.NFD).replace(accentMarks, "")
 
 internal fun x20Catalogue(version: String, templates: List<Int>): Boolean =
     catalogueFirmware(version).startsWith("MOY-J602-") && 88 in templates
@@ -97,52 +125,106 @@ internal fun faceCatalogueUrl(
     val normalized = validCatalogueFirmware(version) ?: return null
     if (templates.isEmpty() || templates.any { it !in 1..255 }) return null
     val selected = templates.distinct().joinToString(",")
-    val query = "lang=en&tpls=$selected&fv=$normalized&per_page=6&p=1&max_size=1048576"
+    val query = "lang=en&tpls=$selected&fv=$normalized&max_size=1048576"
     if (x20Catalogue(version, templates)) {
         // The vendor catalogue also serves part of the list over a 0/0 capability query.
         val (api, feature) = versions ?: (0 to 0)
         if (api !in 0..255 || feature !in 0..255) return null
-        return "$catalogueBase/new/tag-face-list?$query&api_ver=$api&func_ver=$feature"
+        return "$catalogueBase/new/tag-face-list?$query&per_page=$cataloguePageSize&p=1&api_ver=$api&func_ver=$feature"
     }
-    return "$catalogueBase/v3/list?$query&tested=yes&tag_id=0&ver="
+    return "$catalogueBase/v3/list?$query&per_page=6&p=1&tested=yes&tag_id=0&ver="
 }
 
-private fun readCatalogue(url: String, newer: Boolean): List<FaceCategory> {
+internal fun faceCategoryPageUrl(indexUrl: String, category: Int, page: Int): String {
+    require(category > 0 && page in 1..cataloguePageLimit)
+    return indexUrl
+        .replace("/new/tag-face-list?", "/new/face-list?")
+        .replace("&p=1&", "&p=$page&") + "&tag_id=$category"
+}
+
+private fun parseFaces(items: JSONArray?): List<CatalogueFace> = buildList {
+    if (items == null) return@buildList
+    for (i in 0 until items.length()) {
+        val face = items.optJSONObject(i) ?: continue
+        val id = face.optInt("id")
+        if (id > 0)
+            add(CatalogueFace(id, face.optString("name").take(80), face.optString("preview")))
+    }
+}
+
+private suspend fun readCatalogue(url: String, newer: Boolean): List<FaceCategory> {
     val response = JSONObject(web(url))
     val code = response.optInt("code", -1)
     if (code == -4) return emptyList()
     check(code == 0)
-    fun parse(items: org.json.JSONArray?): List<CatalogueFace> = buildList {
-        if (items == null) return@buildList
-        for (i in 0 until minOf(6, items.length())) {
-            val face = items.optJSONObject(i) ?: continue
-            val id = face.optInt("id")
-            if (id > 0)
-                add(CatalogueFace(id, face.optString("name").take(80), face.optString("preview")))
-        }
+    if (!newer) {
+        val faces = parseFaces(response.optJSONObject("data")?.optJSONArray("faces"))
+        return if (faces.isEmpty()) emptyList() else listOf(FaceCategory(0, "", faces))
     }
-    return if (newer) {
-        val tags = response.optJSONArray("data") ?: return emptyList()
-        buildList {
-            for (i in 0 until minOf(12, tags.length())) {
-                val category = tags.optJSONObject(i) ?: continue
-                val faces = parse(category.optJSONArray("faces"))
-                if (faces.isNotEmpty())
-                    add(FaceCategory(category.optString("tag_name").take(48), faces))
+
+    val tags = response.getJSONArray("data")
+    val requests = Semaphore(4)
+    return coroutineScope {
+        (0 until minOf(32, tags.length()))
+            .mapNotNull { tags.optJSONObject(it) }
+            .filter { it.optInt("id") > 0 }
+            .distinctBy { it.optInt("id") }
+            .map { tag ->
+                async {
+                    requests.withPermit {
+                        val category = tag.getInt("id")
+                        val faces = readCategory(url, category)
+                        FaceCategory(category, tag.optString("tag_name").take(48), faces)
+                    }
+                }
             }
-        }
-    } else {
-        val faces = parse(response.optJSONObject("data")?.optJSONArray("faces"))
-        if (faces.isEmpty()) emptyList() else listOf(FaceCategory("", faces))
+            .awaitAll()
+            .filter { it.faces.isNotEmpty() }
     }
 }
 
-private data class CatalogueSession(
+private suspend fun readCategory(indexUrl: String, category: Int): List<CatalogueFace> {
+    val faces = LinkedHashMap<Int, CatalogueFace>()
+    var fetched = 0
+    for (page in 1..cataloguePageLimit) {
+        currentCoroutineContext().ensureActive()
+        val response = JSONObject(web(faceCategoryPageUrl(indexUrl, category, page)))
+        if (response.optInt("code", -1) == -4) return faces.values.toList()
+        check(response.optInt("code", -1) == 0)
+        val items = response.getJSONArray("data")
+        val total = response.getInt("total")
+        fetched += items.length()
+        val previous = faces.size
+        parseFaces(items).forEach { faces.putIfAbsent(it.id, it) }
+        if (fetched >= total || items.length() == 0) return faces.values.toList()
+        check(faces.size > previous)
+    }
+    error("Catalogue category exceeded the page limit")
+}
+
+internal data class CatalogueSession(
     val version: String,
+    val templates: List<Int>,
     val newer: Boolean,
     val versions: Pair<Int, Int>?,
     val categories: List<FaceCategory>,
-)
+) {
+    private val all = categories.flatMap { it.faces }.distinctBy { it.id }
+
+    fun matching(category: Int?, query: String): List<CatalogueFace> {
+        val source =
+            if (category == null) all else categories.find { it.id == category }?.faces.orEmpty()
+        val terms = searchText(query).trim().split(querySpaces).filter { it.isNotEmpty() }
+        return if (terms.isEmpty()) source
+        else
+            source.filter { face ->
+                terms.all { term ->
+                    if (term.startsWith("#")) term.drop(1) == face.id.toString()
+                    else term == face.id.toString() || term in face.searchableName
+                }
+            }
+    }
+}
 
 private fun loadCataloguePackage(url: String): X20FacePackage? {
     val response = JSONObject(web(url))
@@ -164,19 +246,20 @@ private fun loadCataloguePackage(url: String): X20FacePackage? {
 }
 
 @Composable
-internal fun Catalogue(w: WatchModel, home: () -> Unit) {
+internal fun Catalogue(w: WatchModel, home: () -> Unit, openStudio: (X20FaceTemplate?) -> Unit) {
     val scope = rememberCoroutineScope()
     val versionHint = w.reportedWatchFirmware() ?: x20SampleFirmware
-    var version by remember(versionHint) { mutableStateOf(catalogueFirmware(versionHint)) }
+    var version by rememberSaveable(versionHint) { mutableStateOf(catalogueFirmware(versionHint)) }
     val templates = catalogueTemplates(version, w.state.templates)
     var busy by remember { mutableStateOf(false) }
-    var catalogue by remember { mutableStateOf<CatalogueSession?>(null) }
-    var categoryIndex by remember { mutableIntStateOf(0) }
+    var category by rememberSaveable { mutableStateOf<Int?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
     var selected by remember { mutableStateOf<CatalogueFace?>(null) }
 
     fun clearSelection() {
-        catalogue = null
-        categoryIndex = 0
+        w.faceCatalogue = null
+        category = null
+        query = ""
         selected = null
     }
 
@@ -214,9 +297,15 @@ internal fun Catalogue(w: WatchModel, home: () -> Unit) {
                         }
                     } else w.state.faceCatalogueVersions
                 val url = checkNotNull(faceCatalogueUrl(chosenVersion, chosenTemplates, caps))
-                catalogue =
+                w.faceCatalogue =
                     withContext(Dispatchers.IO) {
-                        CatalogueSession(chosenVersion, newer, caps, readCatalogue(url, newer))
+                        CatalogueSession(
+                            chosenVersion,
+                            chosenTemplates,
+                            newer,
+                            caps,
+                            readCatalogue(url, newer),
+                        )
                     }
             } catch (e: CancellationException) {
                 throw e
@@ -227,56 +316,98 @@ internal fun Catalogue(w: WatchModel, home: () -> Unit) {
             }
         }
     }
-    if (busy) LinearProgressIndicator()
-    val session = catalogue ?: return
+    if (busy) {
+        LinearProgressIndicator(Modifier.fillMaxWidth())
+        Hint(tr(R.string.face_catalogue_loading))
+    }
+    val session =
+        w.faceCatalogue?.takeIf {
+            it.version == catalogueFirmware(version) && it.templates == templates
+        } ?: return
     val options = session.categories
-    if (options.isEmpty()) Hint(tr(R.string.no_faces))
+    if (options.isEmpty()) {
+        Hint(tr(R.string.no_faces))
+        return
+    }
+    val selectedCategory = category?.takeIf { id -> options.any { it.id == id } }
+    OutlinedTextField(
+        query,
+        { query = it.take(80) },
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(tr(R.string.face_catalogue_search)) },
+        singleLine = true,
+    )
     if (options.size > 1) {
-        Choices(options.map { it.name }, categoryIndex) {
-            categoryIndex = it
-            selected = null
+        Choices(
+            listOf(tr(R.string.face_catalogue_all)) + options.map { it.name },
+            options.indexOfFirst { it.id == selectedCategory } + 1,
+        ) {
+            category = options.getOrNull(it - 1)?.id
         }
     }
-    val faces = options.getOrNull(categoryIndex)?.faces.orEmpty()
-    val previews by
-        produceState(emptyMap<Int, ImageBitmap?>(), faces) {
-            value = emptyMap()
-            if (faces.isNotEmpty())
-                value = coroutineScope {
-                    faces
-                        .map { face ->
-                            async(Dispatchers.IO) {
-                                face.id to runCatching { thumbnail(face.preview) }.getOrNull()
-                            }
+    val faces =
+        remember(session, selectedCategory, query) { session.matching(selectedCategory, query) }
+    Hint(
+        if (faces.isEmpty()) tr(R.string.face_catalogue_empty)
+        else tr(R.string.face_catalogue_results, faces.size)
+    )
+    val grid = rememberLazyGridState()
+    LaunchedEffect(query, selectedCategory) { if (faces.isNotEmpty()) grid.scrollToItem(0) }
+    val images = remember(session) { LruCache<String, ImageBitmap>(32) }
+    val fetches = remember { Semaphore(4) }
+    if (faces.isNotEmpty()) {
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(100.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(max = 400.dp),
+            state = grid,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(faces, key = { it.id }) { face ->
+                val image by
+                    produceState(images.get(face.preview), face.preview) {
+                        if (value == null && face.preview.isNotBlank()) {
+                            value =
+                                fetches.withPermit {
+                                    images.get(face.preview)
+                                        ?: withContext(Dispatchers.IO) {
+                                                runCatching { thumbnail(face.preview) }.getOrNull()
+                                            }
+                                            ?.also { images.put(face.preview, it) }
+                                }
                         }
-                        .awaitAll()
-                        .toMap()
-                }
-        }
-    Row(
-        Modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        faces.forEach { face ->
-            val label = face.name.ifBlank { "#${face.id}" }
-            val color =
-                if (selected?.id == face.id) MaterialTheme.colorScheme.primaryContainer
-                else MaterialTheme.colorScheme.surfaceVariant
-            Card(
-                onClick = { selected = face },
-                modifier = Modifier.width(116.dp),
-                colors = CardDefaults.cardColors(containerColor = color),
-            ) {
-                Column(Modifier.padding(8.dp)) {
-                    previews[face.id]?.let { Image(it, label, Modifier.size(100.dp)) }
-                    Text(label)
+                    }
+                Card(onClick = { selected = face }) {
+                    Column(Modifier.padding(8.dp)) {
+                        Box(
+                            Modifier.fillMaxWidth().height(80.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            image?.let { Image(it, null, Modifier.fillMaxSize()) }
+                        }
+                        Text(face.label, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
         }
     }
     selected?.let { face ->
         key(session.version, session.versions, face.id) {
-            CatalogueSelection(w, home, session, face)
+            AlertDialog(
+                onDismissRequest = { selected = null },
+                title = { Text(face.label) },
+                text = {
+                    Column(
+                        Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        CatalogueSelection(w, home, session, face, openStudio)
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { selected = null }) { Text(tr(R.string.done)) }
+                },
+            )
         }
     }
 }
@@ -287,12 +418,12 @@ private fun CatalogueSelection(
     home: () -> Unit,
     session: CatalogueSession,
     face: CatalogueFace,
+    openStudio: (X20FaceTemplate?) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var loading by remember { mutableStateOf(false) }
     var ready by remember { mutableStateOf<X20FacePackage?>(null) }
     var error by remember { mutableIntStateOf(0) }
-    Title(face.name.ifBlank { "#${face.id}" })
     if (ready == null) {
         Action(R.string.face_catalogue_download, !loading && w.facePhase == null) {
             scope.launch {
@@ -317,5 +448,8 @@ private fun CatalogueSelection(
     }
     if (loading) LinearProgressIndicator()
     if (error != 0) Hint(tr(error))
-    ready?.let { InstallFaceAction(w, it, home, catalogueFaceId = face.id) }
+    ready?.let {
+        FaceTemplateAction(it, face.label, w.facePhase == null, openStudio)
+        InstallFaceAction(w, it, home, catalogueFaceId = face.id)
+    }
 }

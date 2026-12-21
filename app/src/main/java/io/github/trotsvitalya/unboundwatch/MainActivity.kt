@@ -156,6 +156,7 @@ class MainActivity : ComponentActivity() {
                 var tab by rememberSaveable { mutableIntStateOf(0) }
                 var page by rememberSaveable { mutableStateOf<WatchPage?>(null) }
                 var returnTab by rememberSaveable { mutableIntStateOf(0) }
+                var templateStudio by rememberSaveable { mutableStateOf(false) }
                 val screenState = rememberSaveableStateHolder()
                 fun navigate(index: Int) {
                     tab = index
@@ -165,6 +166,12 @@ class MainActivity : ComponentActivity() {
                     returnTab = tab
                     tab = destination.tab
                     page = destination
+                }
+                fun openStudio(template: X20FaceTemplate?) {
+                    w.faceTemplate = template
+                    templateStudio = template != null
+                    if (templateStudio) screenState.removeState("STUDIO-template")
+                    open(WatchPage.STUDIO)
                 }
                 fun back() {
                     navigate(if (page != null) returnTab else 0)
@@ -184,7 +191,10 @@ class MainActivity : ComponentActivity() {
                     bottomBar = { WatchNavigation(tabs, tab, ::navigate) },
                 ) { padding ->
                     val destination = page
-                    screenState.SaveableStateProvider(destination?.name ?: "tab-$tab") {
+                    val screenKey =
+                        if (destination == WatchPage.STUDIO && templateStudio) "STUDIO-template"
+                        else destination?.name ?: "tab-$tab"
+                    screenState.SaveableStateProvider(screenKey) {
                         val scroll = rememberScrollState()
                         val scrollModifier =
                             if (destination == WatchPage.STUDIO) Modifier
@@ -229,7 +239,9 @@ class MainActivity : ComponentActivity() {
                             when (destination) {
                                 WatchPage.SLEEP -> SleepScreen(w)
                                 WatchPage.STUDIO ->
-                                    PhotoFaceBuilder(w, Modifier.weight(1f)) { navigate(0) }
+                                    PhotoFaceBuilder(w, Modifier.weight(1f), templateStudio) {
+                                        navigate(0)
+                                    }
                                 null ->
                                     when (tab) {
                                         0 ->
@@ -270,7 +282,7 @@ class MainActivity : ComponentActivity() {
                                                 )
                                             }
                                         1 -> Health(w) { open(WatchPage.SLEEP) }
-                                        2 -> Controls(w, { navigate(0) }) { open(WatchPage.STUDIO) }
+                                        2 -> Controls(w, { navigate(0) }, ::openStudio)
                                         3 -> Alerts(w)
                                         4 -> Options(w)
                                     }

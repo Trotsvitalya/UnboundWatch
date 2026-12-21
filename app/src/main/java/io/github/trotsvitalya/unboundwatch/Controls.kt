@@ -66,7 +66,7 @@ private fun YesNo(w: WatchModel, label: Int, packet: (Int) -> ByteArray) {
 }
 
 @Composable
-fun Controls(w: WatchModel, home: () -> Unit, openStudio: () -> Unit) {
+internal fun Controls(w: WatchModel, home: () -> Unit, openStudio: (X20FaceTemplate?) -> Unit) {
     val s = w.state
     w.revision
     val enabled = w.trusted()

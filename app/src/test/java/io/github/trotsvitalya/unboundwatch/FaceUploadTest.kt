@@ -217,10 +217,10 @@ class FaceUploadTest {
     private val board = bytes(0, 'J'.code, '6'.code, 'O'.code, 6, 1, 0)
     private val template = bytes(255, 255, 88)
 
-    private fun fixture(): ByteArray {
+    private fun fixture(backgroundRow: ByteArray = bytes(0)): ByteArray {
         val background = 36
-        val preview = 2368
-        val data = ByteArray(3768)
+        val preview = (background + 466 * (4 + backgroundRow.size) + 3) and -4
+        val data = ByteArray(preview + 1400)
         fun put(at: Int, number: Int, length: Int = 4) {
             for (i in 0 until length) data[at + i] = (number ushr (8 * i)).toByte()
         }
@@ -232,8 +232,13 @@ class FaceUploadTest {
         put(18, background)
         put(22, 466, 2)
         put(24, 466, 2)
-        for ((start, rows) in listOf(background to 466, preview to 280)) {
-            for (i in 0 until rows) put(start + i * 4, (1 shl 21) or (rows * 4 + i))
+        for ((start, rows, row) in
+            listOf(Triple(background, 466, backgroundRow), Triple(preview, 280, bytes(0)))) {
+            for (i in 0 until rows) {
+                val offset = rows * 4 + i * row.size
+                put(start + i * 4, (row.size shl 21) or offset)
+                row.copyInto(data, start + offset)
+            }
         }
         return data
     }
@@ -269,6 +274,26 @@ class FaceUploadTest {
         assertNull(X20FacePackage.read(valid.copyOf().apply { this[2368 + 4] = 0 }))
         assertNull(X20FacePackage.read(valid.copyOf().apply { this[4] = 0 }))
         assertNull(X20FacePackage.read(valid.copyOf(X20FacePackage.MAX_SIZE + 1)))
+    }
+
+    @Test
+    fun decodesRepeatedAndLiteralBackgroundPixelsWithAlpha() {
+        val redRun = bytes(0xff, 0xff, 0xf8, 0x00)
+        val row =
+            redRun +
+                redRun +
+                redRun +
+                bytes(0xd3, 0x00, 0x00, 0x00) +
+                bytes(2, 0x9f, 0x07, 0xe0, 0xff, 0x00, 0x1f)
+        val decoded = requireNotNull(X20FacePackage.read(fixture(row))?.backdropPixels())
+        assertEquals(466 * 466, decoded.size)
+        assertEquals(0xffff0000.toInt(), decoded[380])
+        assertEquals(0, decoded[381])
+        assertEquals(0x9f00ff00.toInt(), decoded[464])
+        assertEquals(0xff0000ff.toInt(), decoded.last())
+        // A transport-acceptable row can still be unsupported for template decoding.
+        assertNull(X20FacePackage.read(fixture(row.copyOf(row.size - 1)))!!.backdropPixels())
+        assertNull(X20FacePackage.read(fixture(row + bytes(0xff, 0xff, 0, 0)))!!.backdropPixels())
     }
 
     @Test
