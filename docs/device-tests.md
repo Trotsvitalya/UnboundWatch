@@ -2,7 +2,7 @@
 
 ## First device report
 
-A [user-provided screenshot](screenshots/x20-connection-uk.png) of UnboundWatch on a physical Blackview X20 shows a connection, nine GATT services, a timestamped battery level and a decoded step count. The owner reported firmware `MOY-J602-2.0.0`.
+The first device report recorded a connection, nine GATT services, a timestamped battery level and a decoded step count on a physical Blackview X20. The owner reported firmware `MOY-J602-2.0.0`.
 
 The report establishes that both read paths returned data in one session. It does not record the phone's Android version, network state, initial pairing conditions or a comparison with the watch display. The repeatability checks below remain open.
 

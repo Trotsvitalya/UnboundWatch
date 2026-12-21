@@ -4,7 +4,7 @@
 
 An independent Android companion for the **Blackview X20**. Connect over Bluetooth Low Energy, check battery and activity, explore sleep history, and install watch faces. Bluetooth sync, charts and local history work without an account.
 
-[**Download APK**](https://github.com/Trotsvitalya/UnboundWatch/releases/download/v0.3.17-dev/UnboundWatch-0.3.17-dev.apk) · [**0.3.17 development release**](https://github.com/Trotsvitalya/UnboundWatch/releases/tag/v0.3.17-dev) · [**Screenshots**](docs/screenshots/README.md) · [**Changelog**](CHANGELOG.md)
+[**Download APK**](https://github.com/Trotsvitalya/UnboundWatch/releases/download/v0.3.17-dev/UnboundWatch-0.3.17-dev.apk) · [**0.3.17 development release**](https://github.com/Trotsvitalya/UnboundWatch/releases/tag/v0.3.17-dev) · [**Screen previews**](docs/screenshots/README.md) · [**Changelog**](CHANGELOG.md)
 
 ## What you can do
 
@@ -17,12 +17,12 @@ An independent Android companion for the **Blackview X20**. Connect over Bluetoo
 | Phone features | Selected notifications, weather refresh, media controls, camera shutter with a preview open, and an Android Bluetooth pairing shortcut for calls. |
 | Settings and data | Graphite, light and AMOLED themes, six languages, CSV and JSON exports, GPS walk history with GPX export, and optional Health Connect, Tasker and Home Assistant integrations. |
 
-## Screenshots
+## Screen previews
 
-<a href="docs/screenshots/x20-connection-uk.png"><img src="docs/screenshots/x20-connection-uk.png" width="220" alt="UnboundWatch displaying battery level and Bluetooth services for a connected X20"></a>
-<a href="docs/screenshots/watch-faces-uk.png"><img src="docs/screenshots/watch-faces-uk.png" width="220" alt="MoYoung catalogue and local watch face tools in UnboundWatch"></a>
+<a href="docs/screenshots/home-demo.png"><img src="docs/screenshots/home-demo.png" width="220" alt="Illustrative Home screen with example X20 connection, charge and activity"></a>
+<a href="docs/screenshots/health-demo.png"><img src="docs/screenshots/health-demo.png" width="220" alt="Illustrative Health screen with example step and battery charts"></a>
 
-These are captures from earlier Ukrainian builds. The [full gallery](docs/screenshots/README.md) also contains the dark design reference for Home, Sleep and the watch face studio.
+These mockups use fictional readings. The [full gallery](docs/screenshots/README.md) also includes the dark design reference for Home, Sleep and the watch face studio.
 
 ## Get started
 

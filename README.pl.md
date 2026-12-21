@@ -4,7 +4,7 @@
 
 Niezależna aplikacja na Androida do zegarka **Blackview X20**. Połącz zegarek przez Bluetooth, sprawdź baterię i aktywność, przejrzyj sen i instaluj tarcze. Synchronizacja oraz lokalna historia działają bez konta.
 
-[**Pobierz APK**](https://github.com/Trotsvitalya/UnboundWatch/releases/download/v0.3.17-dev/UnboundWatch-0.3.17-dev.apk) · [Wydanie 0.3.17](https://github.com/Trotsvitalya/UnboundWatch/releases/tag/v0.3.17-dev) · [Zrzuty ekranu](docs/screenshots/README.md) · [Historia zmian](CHANGELOG.md)
+[**Pobierz APK**](https://github.com/Trotsvitalya/UnboundWatch/releases/download/v0.3.17-dev/UnboundWatch-0.3.17-dev.apk) · [Wydanie 0.3.17](https://github.com/Trotsvitalya/UnboundWatch/releases/tag/v0.3.17-dev) · [Makiety ekranów](docs/screenshots/README.md) · [Historia zmian](CHANGELOG.md)
 
 ## Funkcje
 

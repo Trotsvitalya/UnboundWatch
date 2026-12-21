@@ -1,18 +1,16 @@
-# Screenshots
+# Screen previews
 
-## Captured on a phone
+The images in this gallery are generated mockups with fictional health and device data. Layout details can vary from the app.
 
-These images were supplied by the project owner. They show earlier UnboundWatch builds with the Ukrainian interface.
-
-| X20 connection and reads | Watch face tools |
+| Home | Health |
 | --- | --- |
-| <a href="x20-connection-uk.png"><img src="x20-connection-uk.png" width="260" alt="Connected Blackview X20 with battery gauge and Bluetooth services"></a> | <a href="watch-faces-uk.png"><img src="watch-faces-uk.png" width="260" alt="MoYoung catalogue settings and local BIN inspection"></a> |
-| Battery, a step reading and discovered Bluetooth services. | Catalogue and local file sections. Installation actions become available after the relevant connection and compatibility checks. |
+| <a href="home-demo.png"><img src="home-demo.png" width="260" alt="Home mockup with an X20 connection, battery, sleep and steps"></a> | <a href="health-demo.png"><img src="health-demo.png" width="260" alt="Health mockup with weekly step and battery charts"></a> |
+| Connection status, charge and activity at a glance. | Week view with value scales, maximums and average markers. |
 
 ## Dark design reference
 
-The concept board below guided the 0.3.16 redesign of Home, Sleep and the watch face studio. It is an illustration with example data.
+The concept board below guided the redesign of Home, Sleep and the watch face studio in version 0.3.16.
 
 [![Design reference for the Home, Sleep and watch face studio screens](dark-design-reference.png)](dark-design-reference.png)
 
-[Back to the project overview](../../README.md)
+[ImageGen prompts](image-prompts.md) · [Project overview](../../README.md)

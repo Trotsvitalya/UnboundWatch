@@ -4,7 +4,7 @@
 
 Незалежний Android-застосунок для **Blackview X20**. Підключайте годинник через Bluetooth, перевіряйте заряд і кроки, переглядайте сон і встановлюйте циферблати. Для синхронізації та локальної історії обліковий запис не потрібен.
 
-[**Завантажити APK**](https://github.com/Trotsvitalya/UnboundWatch/releases/download/v0.3.17-dev/UnboundWatch-0.3.17-dev.apk) · [Реліз 0.3.17](https://github.com/Trotsvitalya/UnboundWatch/releases/tag/v0.3.17-dev) · [Скріншоти](docs/screenshots/README.md) · [Зміни версій](CHANGELOG.md)
+[**Завантажити APK**](https://github.com/Trotsvitalya/UnboundWatch/releases/download/v0.3.17-dev/UnboundWatch-0.3.17-dev.apk) · [Реліз 0.3.17](https://github.com/Trotsvitalya/UnboundWatch/releases/tag/v0.3.17-dev) · [Макети екранів](docs/screenshots/README.md) · [Зміни версій](CHANGELOG.md)
 
 ## Можливості
 
