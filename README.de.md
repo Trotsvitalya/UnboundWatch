@@ -2,71 +2,36 @@
 
 [English](README.md) · [Українська](README.uk.md) · [Español](README.es.md) · **Deutsch** · [Français](README.fr.md) · [Polski](README.pl.md)
 
-**Sicherheitshinweis zu 0.3.1** — Eine X20 startete nach der Übertragung von Wetterdaten und Benachrichtigungen neu. Lassen Sie beide Funktionen in diesem Fall ausgeschaltet. Jede Verbindung beginnt im Lesemodus. Die Weiterleitung setzt eine kompatible Verbindung und eine von der Uhr gemeldete maximale Nachrichtenlänge voraus.
+Ein unabhängiger Android-Begleiter für die **Blackview X20**. Verbinde die Uhr per Bluetooth, prüfe Akku und Aktivität, sieh dir deinen Schlaf an und installiere Zifferblätter. Bluetooth-Synchronisierung und der lokale Verlauf funktionieren ohne Konto.
 
-In **0.3.2** können Sie unter **Uhr** die Freigabe merken und die Verbindung im Hintergrund halten. Öffnen Sie **Uhr → Kamera**, lassen Sie die Vorschau geöffnet und drücken Sie den Auslöser auf der X20. Die automatische Weiterleitung nach dem Verbinden lässt sich unter **Hinweise** aktivieren.
+[**APK herunterladen**](https://github.com/Trotsvitalya/UnboundWatch/releases/download/v0.3.17-dev/UnboundWatch-0.3.17-dev.apk) · [Version 0.3.17](https://github.com/Trotsvitalya/UnboundWatch/releases/tag/v0.3.17-dev) · [Screenshots](docs/screenshots/README.md) · [Änderungen](CHANGELOG.md)
 
-In **0.3.3** lässt sich das Wetter unter **Uhr → Wetter** alle 30, 60 oder 180 Minuten aktualisieren. **Hinweise** bietet Regeln pro App und Ruhezeiten. Der Startbildschirm zeigt den Verbindungsstatus. Die Kamera hat einen Timer mit 3 oder 10 Sekunden. Unter **Gesundheit** bleiben Spaziergänge lokal gespeichert und können als GPX exportiert werden.
+## Funktionen
 
-In **0.3.4** zeigt **Uhr → Zifferblätter** die gemeldeten Plätze an und prüft nach dem Wechsel das aktive Zifferblatt. Lokale Vorschaubilder und BIN-Köpfe lassen sich auf dem Telefon ansehen. Siehe die [Notizen zu X20-Zifferblättern](docs/watch-faces.md).
+- Akkustand, Schritte, letzte Synchronisierung, automatischer Verbindungsaufbau, Hintergrundmodus und Android-Widget.
+- Diagramme nach Tag, Woche, Monat oder Jahr mit Skala, Höchstwert und Durchschnitt. **Mehr → Tagesziel** legt die Obergrenze für Schritte und Kalorien fest.
+- Eigener Schlafbereich mit früheren Nächten. Tippe auf eine Phase, um die Uhrzeit und Dauer zu sehen.
+- MoYoung-Katalog, lokale BIN-Dateien und ein Studio für Foto-Zifferblätter. Ein Einzelbild aus einem GIF lässt sich als Hintergrund verwenden.
+- Ausgewählte Benachrichtigungen, Wetter, Mediensteuerung, Kamera, Bluetooth-Anrufsetup in Android und GPS-Spaziergänge mit GPX-Export.
 
-In **0.3.5** lassen sich lokale BIN-Dateien auf einer erkannten X20 mit JieLi-Plattform installieren. Öffnen Sie bei verbundener Uhr **Uhr → Zifferblätter → Lokale Zifferblattdateien**. Die App prüft Variante, Vorlage und Blockgröße vor der Übertragung. Siehe die [Kompatibilitätshinweise](docs/watch-faces.md).
+## Installation
 
-In **0.3.6** sind Kategorien und Vorschauen aus dem aktuellen MoYoung-Katalog für die X20 wieder verfügbar.
+1. Lade die APK unter **Assets** herunter. Du brauchst Android 8 oder neuer und Bluetooth Low Energy.
+2. Behalte die bestehende Kopplung, schließe die andere Begleit-App und öffne **Start → Uhr suchen**. Aktiviere auf Android 8–11 die Standortdienste für die Suche.
+3. Wähle die X20 und prüfe Akku und Schritte. Die Registerkarte für die Uhr enthält die Einstellungen für Steuerbefehle und Zifferblätter.
 
-In **0.3.7** können Sie ein MoYoung-Zifferblatt auswählen, die BIN in der App laden und nach der Kompatibilitätsprüfung installieren.
+Das Auslesen von Akku und Schritten sowie die Installation eines Katalog- und eines Foto-Zifferblatts wurden auf einer X20 mit `MOY-J602-2.0.0` erprobt. Weitere Hardwarevarianten und die Ersteinrichtung brauchen zusätzliche Tests.
 
-Version **0.3.8** verarbeitet X20-Antworten, die bereits bei der ersten Kompatibilitätsabfrage die Blockgröße melden. Vor dem Senden wird weiterhin die Vorlage direkt auf der Uhr geprüft.
+## Build und Tests
 
-Version **0.3.9** liest JieLi-Vorlagen und die maximale Paketgröße der Uhr, wenn die alte Zifferblattabfrage leer bleibt.
-
-Version **0.3.10** verwendet wie Iowofit 20 ms Abstand zwischen Dateifragmenten und meldet den Grund für Übertragungsabbrüche.
-
-Version **0.3.11** zeigt unter **Gesundheit → Schlaf** eine Zeitleiste der Schlafphasen. Tippe auf eine Phase, um ihre Uhrzeit und Dauer zu sehen, oder blättere durch synchronisierte Nächte. Die Version korrigiert außerdem die Byte-Reihenfolge der Prüfsumme, die der X20 mit Revision `JLQFNIPC1.0` bei der Zifferblattinstallation sendet.
-
-Version **0.3.12** fragt bis zu sechs frühere Nächte von der Uhr ab und zeigt Details zu Schlafphasen und Gesundheitsmesswerten. Lies unter **Gesundheit** das Intervall der Uhr aus, um bei unterstützten Geräten den Puls oder die SpO₂ automatisch zu messen. Synchronisiere gespeicherte Messwerte für die Diagramme.
-
-Version **0.3.13** zeigt Messwerte und Schlafintervalle direkt an der ausgewählten Diagrammposition. Beim gemeldeten JieLi-X20-Modell sendet eine Kataloginstallation nach der CRC-Prüfung die Zifferblatt-ID, aktiviert den Katalogplatz und liest beide Werte zurück.
-
-Version **0.3.14** ergänzt unter **Uhr → Zifferblätter** einen Editor mit runder Fotovorschau, Uhrzeitfarbe, Position und zwei optionalen Feldern. Vor der Übertragung prüft die App das von der X20 gemeldete Fotoformat. **Uhr → Bluetooth-Anrufe** öffnet die Kopplungseinstellungen in Android.
-
-In **0.3.17** zeigen die Gesundheitsdiagramme eine Skala, den Höchstwert und den Durchschnitt. Die Tagesziele für Schritte und Kalorien legen die Obergrenze ihrer Diagramme fest.
-
-**0.3.16** bringt eine graphitfarbene Startseite mit Verbindungsstatus, Akkustand und einem Diagramm für die Schritte des Tages. Im Schlafbereich lassen sich frühere Nächte auswählen und Schlafphasen antippen. Im Zifferblattstudio sind Hintergrund, Komposition und Text in Tabs aufgeteilt. Die Installation auf der X20 bleibt unten erreichbar.
-
-Version **0.3.15** ergänzt Hintergrundvorlagen, Verschieben und Zoomen, Drehung um 90°, Abdunklung, einen Farbring und eigene Farben. In der GIF-Vorschau lässt sich ein Bild als Hintergrund für die X20 auswählen.
-
-UnboundWatch 0.3 ist eine unabhängige Android-App für die Blackview X20. Bluetooth-Synchronisierung, Diagramme und Verlauf funktionieren offline ohne Konto. Wetter, Zifferblattvorschau, Updatesuche und Home Assistant benötigen eine Netzwerkverbindung.
-
-**Gerätetest** — Die vorherige Version zeigte Akkustand und Schritte auf einer X20 mit `MOY-J602-2.0.0` an. Neue Befehle, Maßeinheiten und Ersteinrichtung müssen noch getestet werden.
-
-## Ausprobieren
-
-1. Ab Android 8 die Kopplung beibehalten, Iowolite beenden und die Uhr aufwecken. **Meine Uhr suchen** antippen, Bluetooth-Zugriff erlauben und die X20 auswählen. Unter Android 8–11 den Standort einschalten.
-2. **Synchronisieren** lädt Akkustand und Schritte. **Gesundheit** zeigt den letzten Wert je Zeitraum. Distanz, Kalorien und Schlaf sind experimentell.
-3. Lassen Sie die experimentelle Steuerung zum Auslesen ausgeschaltet. Unter **Uhr** finden Sie die Geräteinformationen.
-4. **Hinweise** leitet nach Freigabe nur ausgewählte Apps weiter. **Mehr** enthält Sprache, Darstellung, optionale Synchronisierung alle fünf Minuten, Sicherungen und Diagnose.
-
-## Daten
-
-Messwerte liegen lokal in SQLite. JSON dient zur Wiederherstellung, CSV zur Auswertung. Exporte enthalten persönliche Daten. Netzwerkzugriffe erfolgen auf Wunsch. Die Updatesuche sendet Bluetooth-Adresse und Firmwareversion an MoYoung. Die App installiert keine Firmware.
-
-## Erstellen und testen
-
-Erforderlich sind JDK 17, Android SDK Platform 34 und Build Tools 34.0.0. Setze `ANDROID_HOME` oder trage `sdk.dir` in `local.properties` ein. Der Gradle Wrapper ist enthalten.
-
-**Windows (PowerShell)**
+Vorausgesetzt werden JDK 17, Android SDK Platform 34 und Build Tools 34.0.0. Setze `ANDROID_HOME` oder trage `sdk.dir` in `local.properties` ein. Die APK liegt unter `app/build/outputs/apk/debug/app-debug.apk`.
 
 ```powershell
 .\gradlew.bat assembleDebug testDebugUnitTest lintDebug
 ```
 
-**Linux / macOS**
-
 ```sh
 ./gradlew assembleDebug testDebugUnitTest lintDebug
 ```
 
-Die Entwicklungs-APK liegt unter `app/build/outputs/apk/debug/app-debug.apk`.
-
-[Projektplan](ROADMAP.md) · [Protokoll](docs/protocol.md) · [Gerätetest](docs/device-tests.md) · [0.3](docs/0.3.md)
+[Installationshilfe](docs/installation.md) · [Daten und Berechtigungen](docs/privacy.md) · [Roadmap](ROADMAP.md) · [Gerätetests](docs/device-tests.md) · [Mitwirken](CONTRIBUTING.md) · [Problem melden](https://github.com/Trotsvitalya/UnboundWatch/issues/new/choose)
